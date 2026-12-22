@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-21
 
 ### Added
 - `Mobile header title` theme setting. When set, the phone header shows it instead of the full site name, at 15px on one line with an ellipsis. Empty falls back to the site name.
@@ -52,7 +52,7 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 ## [1.1.1] - 2026-07-30
 
 ### Added
-- One-command update: `php yii modern-theme/update` rebuilds CSS, flushes cache, and republishes assets.
+- One-command update: `php update.php` rebuilds CSS, flushes cache, and republishes assets.
 
 ### Fixed
 - Reaction summary link visibility: removed `!important` on `display` so JS `.show()`/`.hide()` can control visibility.
