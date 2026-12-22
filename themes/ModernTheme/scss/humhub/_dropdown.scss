@@ -105,15 +105,12 @@
 .controls.controls-header,
 .controls-header {
   position: relative;
-  z-index: $z-dropdown;
   overflow: visible;
 }
 
-// Keep the dropdown toggle and menu in the stacking context above panel content.
 #space-header-controls-menu,
 .profile-header-controls {
   position: relative;
-  z-index: $z-dropdown;
 }
 
 // -----------------------------------------------------------------------
@@ -146,11 +143,10 @@
 
 .space-layout-container > .row:first-child {
   position: relative;
-  z-index: 100;
 }
 
 .space-content {
-  isolation: isolate;
+  isolation: auto;
 }
 
 // Prevent the profile panel's hover transform from creating a stacking
@@ -189,7 +185,7 @@
 .wall-entry.mt2026-dropdown-open,
 .stream-entry.mt2026-dropdown-open {
   transform: translateZ(0);
-  z-index: $z-dropdown;
+  z-index: 950;
 }
 
 .comment_create .btn-group.show .dropdown-menu,
@@ -222,7 +218,7 @@
 // When composer settings menu is open, lift the whole composer above next stream card.
 .mt2026-composer-dropdown-open {
   position: relative;
-  z-index: $z-dropdown !important;
+  z-index: 950 !important;
 }
 
 .s-wall-entry.mt2026-composer-dropdown-open,
@@ -232,7 +228,7 @@
 #contentFormBody.mt2026-composer-dropdown-open,
 #contentFormBodyModal.mt2026-composer-dropdown-open,
 .content-form-body.mt2026-composer-dropdown-open {
-  z-index: $z-dropdown !important;
+  z-index: 950 !important;
 }
 
 // ── MAIL COMPOSER DROPDOWNS ──────────────────────────────────────────────────────
@@ -252,8 +248,7 @@
 .mt2026-mail-composer-dock .btn-group > .dropdown-menu,
 .mail-message-form .dropdown-menu,
 .mail-message-form .btn-group > .dropdown-menu {
-  z-index: 1051 !important;
-  position: absolute !important;
+  z-index: $z-dropdown !important;
 }
 
 // When mail composer menu is open, lift the composer above bottom nav and other content
@@ -268,7 +263,7 @@
 .space-layout-container.mt2026-composer-layout-open,
 .space-content.mt2026-composer-layout-open {
   position: relative;
-  z-index: $z-dropdown !important;
+  z-index: 950 !important;
   overflow: visible !important;
 }
 
@@ -288,7 +283,7 @@
 .space-layout-container.mt2026-composer-layout-open .content-form-body,
 .space-content.mt2026-composer-layout-open .content-form-body {
   position: relative;
-  z-index: $z-dropdown !important;
+  z-index: 950 !important;
 }
 
 // Global guard: while composer settings dropdown is open, ensure stream cards never overlay it.
@@ -306,12 +301,12 @@ body.mt2026-composer-dropdown-open-global #contentFormBodyModal,
 body.mt2026-composer-dropdown-open-global .contentForm_options,
 body.mt2026-composer-dropdown-open-global .contentForm_options .dropdown-menu {
   position: relative;
-  z-index: $z-dropdown !important;
+  z-index: 950 !important;
 }
 
 // Applied by dropdownManager.js to ensure dropdown menus layer above content
 .mt2026-dropdown-menu-front {
-  z-index: 1000;
+  z-index: $z-dropdown;
 }
 
 // Ensure the layout container itself doesn't clip the overflowed dropdown.
@@ -319,4 +314,43 @@ body.mt2026-composer-dropdown-open-global .contentForm_options .dropdown-menu {
 .space-layout-container,
 .space-content {
   overflow: visible !important;
+}
+
+
+// Stream entry hover transform creates a stacking context that traps open menus
+// under the profile header on post detail pages.
+.wall-entry:hover,
+.wall-entry:focus-within,
+.stream-entry:hover,
+.stream-entry:focus-within {
+  transform: none !important;
+}
+.wall-entry.mt2026-dropdown-open,
+.stream-entry.mt2026-dropdown-open,
+.wall-entry:has(.dropdown-menu.show),
+.stream-entry:has(.dropdown-menu.show) {
+  transform: none !important;
+  z-index: 950 !important;
+  position: relative;
+}
+
+
+// JS-positioned menus escape overflow/stacking traps and viewport edges.
+.dropdown-menu.mt2026-dropdown-fixed {
+  position: fixed !important;
+  top: var(--mt2026-dropdown-y, 0px) !important;
+  left: var(--mt2026-dropdown-x, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  z-index: $z-dropdown !important;
+}
+
+
+/* mt2026 desktop-z final search menu cap */
+#dropdown-search.dropdown-menu.mt2026-dropdown-fixed,
+#topbar #dropdown-search.dropdown-menu {
+  width: min(400px, calc(100vw - 16px)) !important;
+  max-width: min(400px, calc(100vw - 16px)) !important;
 }

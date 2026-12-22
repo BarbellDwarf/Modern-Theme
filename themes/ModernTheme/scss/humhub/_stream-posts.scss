@@ -463,11 +463,15 @@
 // all child elements (links, .likeLinkContainer) already have explicit font-sizes.
 .stream-entry-addons .wall-entry-controls.wall-entry-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  row-gap: 4px;
   font-size: 0;
   vertical-align: middle;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .stream-entry-addons .wall-entry-controls.wall-entry-links > * {
@@ -623,7 +627,8 @@
 
 // Post share control (work package 34 B3). Sized to the action row so the
 // footer stays one 32px line next to the Comment/React pills.
-.wall-entry-controls .mt2026-share-btn {
+.wall-entry-controls .mt2026-share-btn,
+.wall-entry-footer > .mt2026-share-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -653,9 +658,7 @@
 
 // streamPolish also appends a copy straight onto .wall-entry-footer, which puts
 // a second share icon at the left of the footer block. One control per row.
-.mt2026-share-btn:not(.wall-entry-controls .mt2026-share-btn) {
-  display: none !important;
-}
+.wall-entry:has(.wall-entry-controls .mt2026-share-btn) .wall-entry-footer > .mt2026-share-btn { display: none !important; }
 
 .mt2026-toast {
   position: fixed;
@@ -676,4 +679,15 @@
 }
 .mt2026-toast.is-visible {
   opacity: 1;
+}
+
+
+/* mt2026 tablet touch target: space link visible only 768-991, keeps h5 hidden on phones */
+@media (min-width: 768px) and (max-width: 991px) {
+  .wall-entry-header .wall-entry-header-info > h5 > .wall-entry-container-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 44px !important;
+    height: auto !important;
+  }
 }

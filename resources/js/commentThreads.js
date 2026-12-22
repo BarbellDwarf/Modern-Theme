@@ -17,6 +17,14 @@
     }
 
     function countOf(link) {
+        var container = containerOf(link);
+        if (container) {
+            var replies = container.querySelectorAll(':scope > .comment > .single-comment');
+            if (replies.length > 0) return replies.length;
+            var nested = container.querySelectorAll(':scope > .nested-comments-root .comment .single-comment');
+            if (nested.length > 0) return nested.length;
+            return 0;
+        }
         var countEl = link.querySelector('.comment-count');
         if (countEl) return parseInt(countEl.getAttribute('data-count'), 10) || 0;
         var match = /\((\d+)\)/.exec(link.textContent);
@@ -55,23 +63,40 @@
         link.classList.remove('d-none');
 
         var countEl = link.querySelector('.comment-count');
-        var count = countOf(link);
-
-        // Strip any stale duplicate "(N)" text, keep the count node for updates.
-        var text = textFor(link, isOpen(link));
-        link.textContent = text;
-        if (countEl) {
-            countEl.textContent = '';
-            countEl.style.setProperty('display', 'none', 'important');
+        if (!countEl) {
+            countEl = document.createElement('span');
+            countEl.className = 'comment-count';
             link.appendChild(countEl);
         }
+        var count = countOf(link);
+        var text = textFor(link, isOpen(link));
 
-        if (count > 0 && !link.querySelector('.mt2026-thread-chevron')) {
+        // Update the leading text node only when it changed. Replacing the
+        // whole textContent on every pass retriggered the MutationObserver.
+        var node = link.firstChild;
+        while (node && node.nodeType === 1) {
+            node = node.nextSibling;
+        }
+        if (node && node.nodeType === 3) {
+            if (node.nodeValue !== text) node.nodeValue = text;
+        } else {
+            link.insertBefore(document.createTextNode(text), link.firstChild);
+        }
+        if (countEl.parentNode !== link) link.appendChild(countEl);
+        if (countEl.textContent !== '') countEl.textContent = '';
+        if (countEl.style.getPropertyValue('display') !== 'none') {
+            countEl.style.setProperty('display', 'none', 'important');
+        }
+
+        var existingChevron = link.querySelector('.mt2026-thread-chevron');
+        if (count > 0 && !existingChevron) {
             var chevron = document.createElement('span');
             chevron.className = 'mt2026-thread-chevron';
             chevron.setAttribute('aria-hidden', 'true');
             chevron.textContent = '\u25BE';
             link.appendChild(chevron);
+        } else if (count === 0 && existingChevron) {
+            existingChevron.remove();
         }
 
         sync(link);
@@ -101,10 +126,16 @@
 
         var target = document.getElementById('layout-content') || document.body;
         var pending = null;
-        new MutationObserver(function () {
-            clearTimeout(pending);
-            pending = setTimeout(function () { enhance(); }, 50);
-        }).observe(target, { childList: true, subtree: true });
+        var observer = new MutationObserver(function () {
+            if (pending) return;
+            pending = setTimeout(function () {
+                pending = null;
+                if (observer) observer.disconnect();
+                enhance();
+                if (observer) observer.observe(target, { childList: true, subtree: true });
+            }, 50);
+        });
+        observer.observe(target, { childList: true, subtree: true });
     }
 
     if (document.readyState === 'loading') {

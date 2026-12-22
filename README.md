@@ -38,8 +38,8 @@ Do you enjoy using HumHub but find the UI a little clunky? Tried the Clean Theme
 
 3. Enable the module and activate the theme via the admin panel, then run the final update:
    ```bash
-   cd /var/www/humhub/protected
-   php yii modern-theme/update
+   cd /var/www/humhub/protected/modules/modern-theme
+   php update.php
    ```
 
 ### Option 2: Manual
@@ -49,15 +49,15 @@ Do you enjoy using HumHub but find the UI a little clunky? Tried the Clean Theme
 3. Compile CSS: `php compile-css.php`
 4. Enable module: Administration → Modules → Modern Theme → Enable
 5. Activate theme: Administration → Design → Select ModernTheme → Save
-6. Finish setup: `php yii modern-theme/update` (from protected directory)
+6. Finish setup: `cd /var/www/humhub/protected/modules/modern-theme && php update.php` (from the module directory)
 
 ## Update Instructions
 
 After any code change (git pull, manual edit, etc.):
 
 ```bash
-cd /var/www/humhub/protected
-php yii modern-theme/update
+cd /var/www/humhub/protected/modules/modern-theme
+php update.php
 ```
 
 This single command rebuilds CSS, runs the standalone compiler, flushes all caches, and republishes theme assets. No manual cache clearing, asset deletion, or theme toggling needed.
@@ -111,7 +111,7 @@ To customize colors and design tokens:
    - Spacing grid
 
 3. After making changes:
-   - Rebuild: `php compile-css.php` then `php yii modern-theme/update` (from protected dir)
+   - Rebuild: `cd /var/www/humhub/protected/modules/modern-theme && php compile-css.php && php update.php` (from the module directory)
 
 ## Theme Customization Panel
 
@@ -200,14 +200,14 @@ The theme includes a dedicated admin panel for customization:
 - Or manually rename: `mv Modern-Theme-2026 modern-theme`
 
 ### Theme not appearing after installation
-- Run `php yii modern-theme/update` from the protected directory
+- Run `php update.php` from the module directory
 - Clear your browser cache
 - Verify ModernTheme is selected in Administration → Design
 - Ensure the module is enabled in Administration → Modules
 - Ensure www-data has proper file permissions on the module directory
 
 ### Styles look broken or incomplete
-- Run `php yii modern-theme/update` from the protected directory
+- Run `php update.php` from the module directory
 - Verify ModernTheme is selected as active theme
 - Check that the CSS file was compiled: `themes/ModernTheme/resources/css/theme.css` exists and is not empty
 

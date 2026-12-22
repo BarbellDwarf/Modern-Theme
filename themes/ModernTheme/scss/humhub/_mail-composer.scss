@@ -3,7 +3,7 @@
 
 .mt2026-mail-composer-dock {
   flex: 0 0 auto;
-  z-index: 1050;
+  z-index: $z-mt2026-composer;
   position: relative;
   background: var(--color-bg-primary);
   border-top: 1px solid var(--color-border-light);
@@ -18,7 +18,7 @@
   flex: 0 0 auto;
   margin: 0;
   position: relative;
-  z-index: 1050;
+  z-index: $z-mt2026-composer;
   padding: 0 8px;
   background: transparent;
   border-top: 0;
@@ -106,12 +106,12 @@
   }
 }
 
-.ProseMirror-menubar {
+.mail-message-form .ProseMirror-menubar {
   display: none;
 }
 
-.ProseMirror-menubar.mt2026-formatting-bar-visible {
-  display: flex;
+.mail-message-form .ProseMirror-menubar.mt2026-formatting-bar-visible {
+  display: flex !important;
 }
 
 // WCAG touch targets

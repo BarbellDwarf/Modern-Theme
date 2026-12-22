@@ -481,3 +481,10 @@
     padding-top: 0;
   }
 }
+
+
+[data-bs-theme="dark"] .fc .fc-center h2,
+[data-bs-theme="dark"] .fc-toolbar-title,
+[data-bs-theme="dark"] .fc-center h2 {
+  color: var(--color-text-primary) !important;
+}

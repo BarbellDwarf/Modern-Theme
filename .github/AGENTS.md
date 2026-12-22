@@ -442,11 +442,12 @@ rm -rf /var/www/humhub/assets/decca576
 ```
 
 **One-Command Update**:
-From the HumHub protected directory, run:
+From the module directory (for example /var/www/humhub/protected/modules/modern-theme), run:
 ```bash
-php yii modern-theme/update
+cd /var/www/humhub/protected/modules/modern-theme
+php update.php
 ```
-This rebuilds CSS via `ThemeHelper`, runs `compile-css.php`, flushes cache, and republishes theme assets. Use this after any code change (git pull, manual edit, etc.).
+This runs `compile-css.php` (reading palette colors from the HumHub DB config), clears runtime cache and stale published theme/module assets, then republishes on next request. Use this after any code change (git pull, manual edit, etc.).
 
 ## ⚠️ CSS Specificity
 

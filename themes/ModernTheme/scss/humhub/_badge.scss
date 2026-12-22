@@ -21,12 +21,12 @@
 }
 
 .badge-success, .label-success {
-  background: var(--color-success);
+  background: var(--color-success-strong, #0b825a);
   color: white;
 }
 
 .badge-info, .label-info {
-  background: var(--color-info);
+  background: var(--color-info-strong, #0a7caf);
   color: white;
 }
 
@@ -36,11 +36,20 @@
 }
 
 .badge-danger, .label-danger {
-  background: var(--color-danger);
+  background: var(--color-danger-strong, #bf3636);
   color: white;
 }
 
 // Pill variant
 .badge-pill {
   border-radius: var(--radius-full);
+}
+
+
+/* mt2026 untyped admin badges need readable contrast in light mode */
+.badge:not([class*="badge-"]):not(.bg-primary):not(.bg-secondary):not(.bg-success):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-light):not(.bg-dark),
+.label:not([class*="label-"]):not(.label-primary):not(.label-success):not(.label-danger):not(.label-warning):not(.label-info),
+span.badge[data-module-id]:not([class*="badge-"]) {
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  color: #fff !important;
 }

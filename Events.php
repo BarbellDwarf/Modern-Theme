@@ -44,6 +44,17 @@ class Events
         // #topbar-second stub that keeps isOverflow() returning false as a belt-and-suspenders guard.
         // Note: unset only works if asset was already queued; the stub approach is the reliable path.
 
+        // Register mail settings for JS (namespaced per HumHub config key).
+        try {
+            $view->registerJsConfig('modernTheme.mailLayout', [
+                'mailEnterToSend' => ConfigController::isMailEnterToSendEnabled() ? '1' : '0',
+                'mailFontScale' => (string)ConfigController::getMailFontScale(),
+                'mailFormattingBar' => ConfigController::isMailFormattingBarEnabled() ? '1' : '0',
+            ]);
+        } catch (\Throwable $e) {
+            Yii::error('Failed to register mail JS config: ' . $e->getMessage(), 'modern-theme');
+        }
+
         // Register theme JavaScript assets
         try {
             ModernThemeAsset::register($view);
@@ -216,6 +227,9 @@ class Events
             // Notification list — teaching empty state
             Yii::getAlias('@humhub/modules/notification') . DIRECTORY_SEPARATOR . 'widgets' . DIRECTORY_SEPARATOR . 'views'
                 => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'notification' . DIRECTORY_SEPARATOR . 'widgets',
+            // Notification settings — accessible card layout and non-floating reset action
+            Yii::getAlias('@humhub/modules/notification') . DIRECTORY_SEPARATOR . 'views'
+                => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'notification' . DIRECTORY_SEPARATOR . 'views',
         ];
 
         $pathMap = $view->theme->pathMap ?? [];

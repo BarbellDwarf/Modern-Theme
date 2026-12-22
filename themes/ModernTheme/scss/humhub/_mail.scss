@@ -4,7 +4,7 @@
 
 // Keep the bottom nav stable in mail fullscreen — no animation, flush to bottom.
 body.mt2026-mail-page .mobile-bottom-nav {
-  z-index: 1035;
+  z-index: $z-mt2026-mobile-nav;
   animation: none !important;
   bottom: 0 !important;
 }
@@ -75,6 +75,10 @@ body.mt2026-mail-page .mobile-bottom-nav {
   text-decoration: none;
   font-weight: 600;
   flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 991px) {
@@ -145,6 +149,12 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
   &:hover {
     background: var(--color-bg-tertiary);
+  }
+}
+
+@media (min-width: 992px) {
+  .mt2026-mail-back-btn {
+    display: none !important;
   }
 }
 
@@ -405,7 +415,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
   .mail-conversation-entry .conversation-entry-content {
     max-width: min(85%, 760px);
-    font-size: 14px;
+    font-size: calc(14px * var(--mt2026-mail-font-scale, 1));
   }
 
   body.mt2026-mail-fullscreen #mail-conversation-root .mt2026-mail-composer-dock {
@@ -465,7 +475,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
   body.mt2026-mail-fullscreen #mail-conversation-root .mt2026-mail-composer-dock {
     position: sticky;
     bottom: 0;
-    z-index: 1010;
+    z-index: $z-mt2026-composer;
   }
 
   body.mt2026-mail-fullscreen #mail-conversation-root .mt2026-mail-composer-dock .mail-message-form {
@@ -541,7 +551,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
   // Composer z-index on mobile
   .mt2026-mail-composer-dock {
-    z-index: 1010;
+    z-index: $z-mt2026-composer;
     position: relative;
   }
 
@@ -550,6 +560,71 @@ body.mt2026-mail-page .mobile-bottom-nav {
   .mail-message-form,
   .mail-message-form * {
     overflow: visible;
+  }
+
+  .mt2026-mail-back-btn,
+  .mt2026-mail-topbar-toggle,
+  .mt2026-mail-settings-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mt2026-mail-composer-dock .btn,
+  .mail-message-form .btn,
+  .mail-message-form button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+// Short landscape phones: keep the conversation usable and composer compact.
+@media (max-width: 991px) and (max-height: 500px) {
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content,
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .container,
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .container-fluid,
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .layout-content-container {
+    height: calc(100dvh - var(--hh-fixed-header-height, 60px) - 56px);
+    max-height: calc(100dvh - var(--hh-fixed-header-height, 60px) - 56px);
+    overflow: hidden;
+    padding: 0;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-fullscreen #mail-conversation-root {
+    height: 100%;
+    min-height: 0;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-fullscreen #mail-conversation-header {
+    min-height: 34px;
+    padding: 2px 8px;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-fullscreen .mail-message-form .richtext-create-input-group {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-fullscreen .mail-message-form .richtext-create-input-group > .field-replyform-message {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-fullscreen .mt2026-mail-composer-dock {
+    padding: 4px 8px;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-fullscreen .mail-message-form .ProseMirror {
+    min-height: 34px;
+    max-height: 72px;
+    overflow-y: auto;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-fullscreen .conversation-entry-list {
+    padding-bottom: 8px;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-fullscreen .mail-conversation-entry .conversation-entry-content {
+    padding: 6px 10px;
   }
 }
 
@@ -746,7 +821,81 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
 @media (max-width: 991px) {
   .mt2026-mail-composer-dock {
-    z-index: 1010;
+    z-index: $z-mt2026-composer;
     position: relative;
   }
+}
+
+
+/* mt2026 mail deep audit fixes */
+@media (min-width: 992px) {
+  #mail-conversation-header .mt2026-mail-topbar-toggle {
+    display: none !important;
+  }
+}
+#mail-conversation-overview .panel-heading {
+  flex-wrap: wrap;
+}
+#mail-conversation-overview .panel-heading > a {
+  flex: 0 1 auto;
+  min-width: max-content;
+}
+#mail-conversation-overview .panel-heading > .inbox-wrapper,
+#mail-conversation-overview .panel-heading .inbox-wrapper {
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  order: 3;
+}
+@media (max-width: 991px) {
+  body.mt2026-mail-page.mt2026-mail-has-conversation.mail-list-open #mail-conversation-overview .panel-heading::after {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+}
+@media (max-width: 767px) {
+  .modal.show .ProseMirror-menubar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    white-space: normal !important;
+  }
+  .modal.show .ProseMirror-menubar > * {
+    flex: 0 0 auto;
+  }
+  .mail-message-form .ProseMirror-menubar.mt2026-formatting-bar-visible {
+    display: flex !important;
+  }
+}
+
+
+/* mt2026 mail modal toolbar wrap after live audit */
+.modal.show .ProseMirror-menubar-wrapper {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+.modal.show .ProseMirror-menu-group {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  height: auto !important;
+}
+.modal.show .ProseMirror-menubar .ProseMirror-menu-group > * { flex: 0 0 auto !important; }
+.modal.show .ProseMirror-menubar {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  flex-wrap: wrap !important;
 }

@@ -126,13 +126,14 @@
 }
 
 .mt2026-config-hex-labels {
-  font-size: 11px;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  color: var(--color-text-secondary);
   margin-bottom: 12px;
   line-height: 1.6;
 
   code {
-    font-size: 10px;
+    font-size: 11px;
+    color: var(--color-text-primary);
   }
 }
 
@@ -153,10 +154,12 @@
 .mt2026-config-meta-text {
   font-size: 13px;
   margin-top: 4px;
+  color: var(--color-text-secondary) !important;
 }
 
 .mt2026-config-sub-text {
   font-size: 12px;
+  color: var(--color-text-secondary);
 }
 
 .mt2026-config-help-block {
@@ -167,3 +170,11 @@
 // Admin grid responsive handled by _admin-gridview.scss (horizontal scroll, min-width: 480px at 575px).
 // Stacked-card layout removed — HumHub's GridView doesn't provide data-label attributes
 // on cells, so `content: attr(data-label)` produces empty labels and destroys the table.
+
+
+.mt2026-config-current-well .text-muted,
+.mt2026-config-current-well .mt2026-config-current-colors,
+.mt2026-config-current-colors.text-muted {
+  color: var(--color-text-secondary) !important;
+  opacity: 1 !important;
+}

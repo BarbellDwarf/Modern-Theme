@@ -81,7 +81,16 @@ humhub.module('modernTheme.peopleFocusGuard', function(module, require, $) {
     }
 
     function closeSearch() {
-        $('#mt2026-search-overlay').removeClass('open');
+        var $overlay = $('#mt2026-search-overlay');
+        if (!$overlay.hasClass('open')) {
+            return;
+        }
+        var hadFocusInside = document.activeElement && $overlay[0].contains(document.activeElement);
+        $overlay.removeClass('open');
+        var fab = document.getElementById('mt2026-search-fab');
+        if (fab && hadFocusInside) {
+            fab.focus();
+        }
     }
 
     function teardown() {

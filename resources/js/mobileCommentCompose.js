@@ -122,25 +122,43 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
         });
     };
 
+    var nestedRootCount = function(el) {
+        var count = 0;
+        var p = el && el.parentElement;
+        while (p) {
+            if (p.classList && p.classList.contains('nested-comments-root')) count++;
+            p = p.parentElement;
+        }
+        return count;
+    };
+
     var showForTrigger = function(triggerEl) {
         var actionClick = triggerEl && triggerEl.getAttribute && triggerEl.getAttribute('data-action-click');
         if (actionClick && actionClick.indexOf('comment.reply') !== -1) return;
         if (triggerEl && (triggerEl.classList.contains('comment-reply-link') || triggerEl.classList.contains('reply-comment-link'))) return;
-        // "View N replies" opens a nested thread: reveal that thread's own
-        // composer instead of the post's.
-        var clickTarget = triggerEl && triggerEl.getAttribute && triggerEl.getAttribute('data-action-click-target');
-        var expanded = clickTarget && document.querySelector(clickTarget);
-        if (expanded && expanded.closest('.nested-comments-root')) {
-            var threadForm = getComposeForm(expanded);
-            if (threadForm) {
-                recentlyShownForms.add(threadForm);
-                setTimeout(function() { recentlyShownForms.delete(threadForm); }, 2000);
-                showCompose(threadForm);
-            }
+        // Thread expand/collapse links just toggle visibility; the core handler owns them.
+        if (triggerEl && (triggerEl.classList.contains('mt2026-thread-open') || triggerEl.querySelector('.mt2026-thread-chevron'))) {
+            setTimeout(syncContainers, 450);
             return;
         }
-        var container = getEntryContainer(triggerEl);
+
+        var clickTarget = triggerEl && triggerEl.getAttribute && triggerEl.getAttribute('data-action-click-target');
+        var expanded = clickTarget && document.querySelector(clickTarget);
+        var container;
+        if (expanded) {
+            // HumHub allows one nested reply level: deeper reply links open the
+            // parent comment's composer instead of the hidden child container.
+            container = nestedRootCount(expanded) >= 2
+                ? (expanded.closest('.comment') && expanded.closest('.comment').closest('.comment-container'))
+                : expanded;
+        } else {
+            container = getEntryContainer(triggerEl);
+        }
         if (!container) return;
+        if (container.classList && container.classList.contains('d-none')) {
+            // Core normally removes this; keep the reply container reachable.
+            container.classList.remove('d-none');
+        }
         var form = getComposeForm(container);
         if (!form) return;
         recentlyShownForms.add(form);
@@ -174,11 +192,16 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
         var timer = setTimeout(function() {
             submittingForms.delete(form);
             submitTimers.delete(form);
-        }, 3000);
+            var editor = form.querySelector('.ProseMirror');
+            var text = editor ? String(editor.textContent || '').replace(/\u200B/g, '').trim() : '';
+            if (!text && !form.querySelector('.loading, .mt2026-comment-submitting')) {
+                hideCompose(form);
+            }
+        }, 900);
         submitTimers.set(form, timer);
     };
 
-    var init = function() {
+    var initCore = function() {
         if (window.innerWidth >= 992) { return; }
         if (_initialized) { return; }
         _initialized = true;
@@ -186,19 +209,9 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
         document.addEventListener('shown.bs.modal', modalHandler);
         document.addEventListener('submit', submitHandler, true);
         syncContainers();
-
-        _mq = window.matchMedia('(min-width: 992px)');
-        _mqHandler = function(e) {
-            if (e.matches) {
-                unload();
-            } else if (!_initialized) {
-                init();
-            }
-        };
-        _mq.addEventListener('change', _mqHandler);
     };
 
-    var unload = function() {
+    var unloadCore = function() {
         _initialized = false;
         document.removeEventListener('click', clickHandler, true);
         document.removeEventListener('shown.bs.modal', modalHandler);
@@ -209,11 +222,35 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
         transitionTimers.clear();
         submittingForms.clear();
         recentlyShownForms.clear();
+    };
 
-        if (_mq && _mqHandler) {
-            _mq.removeEventListener('change', _mqHandler);
+    var ensureMq = function() {
+        if (_mq || typeof window.matchMedia !== 'function') return;
+        _mq = window.matchMedia('(min-width: 992px)');
+        _mqHandler = function(e) {
+            if (e.matches) {
+                unloadCore();
+            } else {
+                initCore();
+            }
+        };
+        if (_mq.addEventListener) {
+            _mq.addEventListener('change', _mqHandler);
+        } else if (_mq.addListener) {
+            _mq.addListener(_mqHandler);
         }
     };
+
+    var init = function() {
+        ensureMq();
+        initCore();
+    };
+
+    var unload = function() {
+        unloadCore();
+    };
+
+    ensureMq();
 
     module.initOnPjaxLoad = true;
     module.export({ init: init, unload: unload });

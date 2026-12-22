@@ -401,6 +401,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
 
   // ── Hide compose box by default; show only when needed via show-on-mobile ──
   .comment-container > .comment_create {
+    display: none;
     max-height: 0;
     overflow: hidden;
     opacity: 0;
@@ -643,5 +644,26 @@ a.mt2026-thread-open .mt2026-thread-chevron {
     )
     > .comment_create.show-on-mobile {
     position: static;
+  }
+}
+
+// HumHub core hides the comment action menu toggle until the dropdown has the
+// .show class, making it unreachable by keyboard and touch. Keep it visible.
+html body .comment-container .comment .single-comment > .nav-pills.preferences > .dropdown > .dropdown-toggle:not(.show),
+html body .comment-container .comment .single-comment .nav-pills.preferences .dropdown > .dropdown-toggle {
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 36px;
+}
+
+@media (max-width: 991px) {
+  html body .comment-container .comment .single-comment > .nav-pills.preferences > .dropdown > .dropdown-toggle:not(.show),
+  html body .comment-container .comment .single-comment .nav-pills.preferences .dropdown > .dropdown-toggle {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

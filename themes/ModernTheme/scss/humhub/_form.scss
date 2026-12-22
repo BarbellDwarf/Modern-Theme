@@ -4,13 +4,24 @@
 // Exclude input[type="color"] — kartik ColorInput renders as type="text" with
 // a colored background swatch; our background-color override makes all swatches
 // appear the same color. Exclude by the kartik wrapper class and the native type.
-.form-control:not([type="color"]):not(.color-picker),
+.form-control:not([type="color"]):not(.color-picker):not([type="checkbox"]):not([type="radio"]),
 input[type="text"]:not(.color-picker),
 input[type="email"], input[type="password"],
 input[type="number"], input[type="tel"], input[type="url"], input[type="search"],
 textarea, select {
   @include input-base;
 }
+
+// Native checkbox/radio should never inherit text-input width or padding.
+input[type="checkbox"].form-control,
+input[type="radio"].form-control {
+  width: 24px !important;
+  height: 24px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 auto;
+}
+
 
 // Native color inputs — let the browser render the swatch naturally
 input[type="color"] {
@@ -175,29 +186,36 @@ input[type="color"] {
 }
 
 // Select styling
-select.form-control {
+select.form-control:not([multiple]) {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
-  background-repeat: no-repeat;
-  background-position: right $space-3 center;
-  background-size: 16px 12px;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right $space-3 center !important;
+  background-size: 16px 12px !important;
   padding-right: $space-8;
 }
 
 // Bootstrap's .form-select kept its own chrome and looked unboxed next to
 // .form-control. Give it the same frame and arrow.
-.form-select {
+.form-select:not([multiple]) {
   @include input-base;
   appearance: none;
   padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 16px 12px;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 16px 12px !important;
 
   &:hover:not(:disabled) {
     border-color: var(--color-border-dark);
   }
+}
+
+select.form-control[multiple],
+select[multiple] {
+  appearance: auto !important;
+  background-image: none !important;
+  padding-right: $space-3;
 }
 
 // Select2 replaces the native select with a span; match the same frame so
@@ -283,4 +301,15 @@ input[type="file"] {
       border-radius: 0 var(--radius) var(--radius) 0;
     }
   }
+}
+
+
+/* mt2026 desktop-z final light muted text and module metadata contrast */
+html:not([data-bs-theme="dark"]) .form-text.text-muted,
+html:not([data-bs-theme="dark"]) .text-muted,
+html:not([data-bs-theme="dark"]) .text-body-secondary,
+html:not([data-bs-theme="dark"]) .form-group .help-block,
+html:not([data-bs-theme="dark"]) .module-list small,
+html:not([data-bs-theme="dark"]) .module-list .text-muted {
+  color: #4b5563 !important;
 }

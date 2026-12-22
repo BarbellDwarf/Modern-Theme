@@ -1,9 +1,14 @@
 humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
 
     var isOpen = false;
+    var lastOpener = null;
 
     var init = function(pjax) {
+        if (isOpen) {
+            closeSwitcher();
+        }
         bindToggleButton();
+        bindCloseButton();
         bindOutsideClick();
         bindKeyboard();
         bindArrowNavigation();
@@ -13,25 +18,40 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         initPeopleFilters();
         initSpaceSidebarMobile();
 
-        if (!pjax) {
-            $(document).on('pjax:end', function() {
-                init(true);
-            });
+        $(document).off('pjax:end.contextSwitcher').on('pjax:end.contextSwitcher', function() {
+            init(true);
+        });
+    };
+
+    var restoreFocus = function() {
+        if (lastOpener && document.documentElement.contains(lastOpener) && lastOpener.getClientRects().length) {
+            try { lastOpener.focus(); } catch (e) {}
+            return;
+        }
+        var $visible = $('#context-switcher-btn, .context-switcher-button, #mt2026-mobile-search').filter(':visible').first();
+        if ($visible.length) {
+            try { $visible.trigger('focus'); } catch (e) {}
         }
     };
 
-    var openSwitcher = function() {
+    var openSwitcher = function(opener) {
         var $menu = $('#context-switcher-menu');
         var $btn = $('.context-switcher-button');
 
         if (!$menu.length) return;
+        if (opener && opener.focus) {
+            lastOpener = opener;
+        } else if (document.activeElement && document.activeElement !== document.body) {
+            lastOpener = document.activeElement;
+        }
 
         $menu.css({visibility:'visible', opacity:'1', pointerEvents:'auto'}).attr('aria-hidden', 'false');
         $btn.attr('aria-expanded', 'true').addClass('active');
         $('#mt2026-mobile-search').attr('aria-expanded', 'true');
+        $('body').addClass('mt2026-context-open');
         isOpen = true;
 
-        if (window.innerWidth < 768) {
+        if (window.innerWidth <= 991) {
             $('body').css('overflow', 'hidden');
         }
 
@@ -50,14 +70,14 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         $('#mt2026-mobile-search').attr('aria-expanded', 'false');
         isOpen = false;
 
-        $('body').css('overflow', '');
+        $('body').removeClass('mt2026-context-open').css('overflow', '');
     };
 
-    var toggleSwitcher = function() {
+    var toggleSwitcher = function(opener) {
         if (isOpen) {
             closeSwitcher();
         } else {
-            openSwitcher();
+            openSwitcher(opener);
         }
     };
 
@@ -65,7 +85,16 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         $(document).off('click.contextSwitcher', '#context-switcher-btn, .context-switcher-button, #mt2026-mobile-search')
             .on('click.contextSwitcher', '#context-switcher-btn, .context-switcher-button, #mt2026-mobile-search', function(e) {
                 e.stopPropagation();
-                toggleSwitcher();
+                toggleSwitcher(this);
+            });
+    };
+
+    var bindCloseButton = function() {
+        $(document).off('click.contextClose', '[data-mt2026-context-close]')
+            .on('click.contextClose', '[data-mt2026-context-close]', function(e) {
+                e.preventDefault();
+                closeSwitcher();
+                restoreFocus();
             });
     };
 
@@ -89,7 +118,10 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
             toggleSwitcher();
         }
         if (e.key === 'Escape') {
-            closeSwitcher();
+            if (isOpen) {
+                closeSwitcher();
+                restoreFocus();
+            }
         }
     };
 
@@ -130,8 +162,15 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
     var bindSearch = function() {
         $(document).off('input.contextSearch', '#context-search-input')
             .on('input.contextSearch', '#context-search-input', function() {
-                var query = $(this).val().toLowerCase().trim();
+                var rawQuery = $(this).val().trim();
+                var query = rawQuery.toLowerCase();
                 var $menu = $('#context-switcher-menu');
+                var sectionCounts = [];
+                var totalMatches = 0;
+
+                $menu.find('.context-section').each(function() {
+                    sectionCounts.push({ el: this, count: 0 });
+                });
 
                 $menu.find('.context-item').each(function() {
                     var $item = $(this);
@@ -141,15 +180,39 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
                     var contains = name.indexOf(query) !== -1 || searchName.indexOf(query) !== -1;
                     var matches = !query || startsWith || contains;
                     $item.toggle(matches);
-                    if (query && startsWith) {
+                    if (matches) {
+                        totalMatches++;
+                        var section = $item.closest('.context-section')[0];
+                        for (var i = 0; i < sectionCounts.length; i++) {
+                            if (sectionCounts[i].el === section) {
+                                sectionCounts[i].count++;
+                                break;
+                            }
+                        }
+                    }
+                    if (query && matches && startsWith) {
                         $item.prependTo($item.parent());
                     }
                 });
 
                 $menu.find('.context-section').each(function() {
-                    var hasVisible = $(this).find('.context-item:visible').length > 0;
-                    $(this).toggle(hasVisible);
+                    var count = 0;
+                    for (var i = 0; i < sectionCounts.length; i++) {
+                        if (sectionCounts[i].el === this) {
+                            count = sectionCounts[i].count;
+                            break;
+                        }
+                    }
+                    $(this).toggle(count > 0);
                 });
+
+                var $noResults = $menu.find('[data-mt2026-context-no-results]');
+                if ($noResults.length) {
+                    $noResults.prop('hidden', !(query && totalMatches === 0));
+                    if (query && totalMatches === 0) {
+                        $noResults.text('No matches for "' + rawQuery + '".');
+                    }
+                }
             });
     };
 
@@ -187,6 +250,7 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
 
         // Recompute active item from current URL (important on PJAX navigation where
         // topbar isn't fully re-rendered).
+        var $serverActive = $('#context-switcher-menu .context-item.active').first();
         $('#context-switcher-menu .context-item').removeClass('active');
         var $activeItem = $('#context-general-list .context-item').filter(function() {
             var href = normalizePath($(this).attr('href') || '');
@@ -204,7 +268,8 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
             $activeItem.addClass('active');
         } else {
             // Fallback to any pre-marked active item from server render.
-            $activeItem = $('#context-switcher-menu .context-item.active').first();
+            $activeItem = $serverActive;
+            $activeItem.addClass('active');
         }
 
         // Never replace the icon class here: server-rendered icon can be an <img>.
@@ -275,10 +340,13 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
     };
 
     var unload = function() {
+        closeSwitcher();
         $(document).off('.contextSwitcher');
         $(document).off('.contextNav');
         $(document).off('.contextSearch');
         $(document).off('.contextExpand');
+        $(document).off('.contextClose');
+        $(document).off('pjax:end.contextSwitcher');
         document.removeEventListener('keydown', handleKeydown);
     };
 

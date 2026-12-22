@@ -9,24 +9,34 @@
   // Primary Colors
   --color-primary: #{$primary};
   --color-primary-rgb: #{red($primary)}, #{green($primary)}, #{blue($primary)};
-  --color-primary-dark: #{$primary-dark};
-  --color-primary-light: #{$primary-light};
-  --color-primary-lighter: #{$primary-lighter};
-  --color-primary-lightest: #{$primary-lightest};
+  --color-primary-dark: color-mix(in srgb, var(--color-primary) 74%, #000);
+  --color-primary-light: color-mix(in srgb, var(--color-primary) 75%, #fff);
+  --color-primary-lighter: color-mix(in srgb, var(--color-primary) 32%, #fff);
+  --color-primary-lightest: color-mix(in srgb, var(--color-primary) 12%, #fff);
   
   // Accent Color
-  --color-accent: #5a8eeb;
+  --color-accent: #{$accent};
 
   // Filled surfaces with white text (>=4.5:1). Links keep --color-primary.
-  --color-primary-strong: #1e6ad6;
-  --color-primary-strong-hover: #1a5dbc;
-  --color-accent-strong: #4a74c1;
-  --color-accent-strong-hover: #3f63a4;
+  --color-primary-strong: #{darken($primary, 8%)};
+  --color-primary-strong-hover: #{darken($primary, 12%)};
+  --color-accent-strong: #{darken($accent, 42%)};
+  --color-accent-strong-hover: #{darken($accent, 46%)};
+  --color-success-strong: #{mix(#000, $success, 30%)};
+  --color-success-strong-hover: #{mix(#000, $success, 40%)};
+  --color-info-strong: #{mix(#000, $info, 25%)};
+  --color-info-strong-hover: #{mix(#000, $info, 35%)};
+  --color-danger-strong: #{mix(#000, $danger, 20%)};
+  --color-danger-strong-hover: #{mix(#000, $danger, 30%)};
+  --color-warning-strong: #{mix(#000, $warning, 10%)};
+  --color-warning-strong-hover: #{mix(#000, $warning, 20%)};
   
   // Secondary Colors
   --color-secondary: #{$secondary};
-  --color-secondary-dark: #{$secondary-dark};
-  --color-secondary-light: #{$secondary-light};
+  --color-secondary-dark: color-mix(in srgb, var(--color-secondary) 75%, #000);
+  --color-secondary-light: color-mix(in srgb, var(--color-secondary) 70%, #fff);
+  --color-secondary-strong: color-mix(in srgb, var(--color-secondary) 70%, #000);
+  --color-secondary-strong-hover: color-mix(in srgb, var(--color-secondary) 62%, #000);
   
   // Semantic Colors
   --color-success: #{$success};
@@ -64,6 +74,8 @@
   
   // Links
   --color-link: #{$link-color};
+  --bs-link-color: var(--color-primary-strong);
+  --bs-link-hover-color: var(--color-primary-strong-hover);
   --color-link-hover: #{$link-hover-color};
   
   // Borders

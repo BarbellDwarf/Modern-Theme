@@ -17,10 +17,30 @@ use yii\helpers\Html;
 
 // Register inline script to detect mobile and add CSS fallback class
 $this->registerJs("
-if (window.innerWidth < 992 || /Mobi|Android/i.test(navigator.userAgent)) {
-    document.body.classList.add('mobile');
-    document.body.setAttribute('data-mobile', 'true');
-}
+(function() {
+    var syncMobileLayout = function() {
+        var isMobile = window.innerWidth < 992;
+        document.body.classList.toggle('mobile', isMobile);
+        if (isMobile) {
+            document.body.setAttribute('data-mobile', 'true');
+        } else {
+            document.body.removeAttribute('data-mobile');
+            document.querySelectorAll('.layout-sidebar-container').forEach(function(el) {
+                el.removeAttribute('style');
+                el.classList.remove('show', 'offcanvas', 'offcanvas-start', 'offcanvas-end');
+            });
+            document.body.classList.remove('mail-list-open', 'mt2026-context-open');
+            document.body.style.removeProperty('overflow');
+        }
+    };
+    syncMobileLayout();
+    window.addEventListener('resize', syncMobileLayout);
+    if (window.matchMedia) {
+        var mq = window.matchMedia('(min-width: 992px)');
+        if (mq.addEventListener) mq.addEventListener('change', syncMobileLayout);
+        else if (mq.addListener) mq.addListener(syncMobileLayout);
+    }
+})();
 ", \yii\web\View::POS_READY);
 ?>
 
@@ -243,35 +263,72 @@ $this->registerJs("
 
         var backdrop = sheet.querySelector('.mobile-sheet-backdrop');
         var closeBtn = sheet.querySelector('.mobile-sheet-close');
+        var lastTrigger = null;
+        var focusSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])';
 
+        function visibleFocusables() {
+            return Array.prototype.slice.call(sheet.querySelectorAll(focusSelector)).filter(function(el) {
+                return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+            });
+        }
+        function focusFirst() {
+            var items = visibleFocusables();
+            if (items.length) {
+                try { items[0].focus({ preventScroll: true }); } catch (e) { items[0].focus(); }
+            }
+        }
         function openSheet() {
+            lastTrigger = document.activeElement;
             sheet.classList.add('open');
             sheet.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
+            focusFirst();
         }
-        function closeSheet() {
+        function closeSheet(restoreFocus) {
+            if (!sheet.classList.contains('open')) return;
             sheet.classList.remove('open');
             sheet.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+            if (restoreFocus !== false && lastTrigger && document.documentElement.contains(lastTrigger)) {
+                try { lastTrigger.focus({ preventScroll: true }); } catch (e) { lastTrigger.focus(); }
+            }
         }
 
         btn.addEventListener('click', function(e) {
             e.preventDefault();
             sheet.classList.contains('open') ? closeSheet() : openSheet();
         });
-        if (backdrop) backdrop.addEventListener('click', closeSheet);
-        if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+        if (backdrop) backdrop.addEventListener('click', function() { closeSheet(); });
+        if (closeBtn) closeBtn.addEventListener('click', function() { closeSheet(); });
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeSheet();
+            if (!sheet.classList.contains('open')) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeSheet();
+                return;
+            }
+            if (e.key === 'Tab') {
+                var items = visibleFocusables();
+                if (!items.length) return;
+                var first = items[0];
+                var last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
         });
         if (itemSelector) {
             sheet.querySelectorAll(itemSelector).forEach(function(link) {
-                link.addEventListener('click', closeSheet);
+                link.addEventListener('click', function() { closeSheet(false); });
             });
         }
         var footerLinks = sheet.querySelectorAll('.mobile-sheet-footer a');
         footerLinks.forEach(function(link) {
-            link.addEventListener('click', closeSheet);
+            link.addEventListener('click', function() { closeSheet(false); });
         });
     }
 
@@ -358,9 +415,9 @@ $this->registerJs("
             activeKey = 'people';
         } else if (first === 'notification') {
             activeKey = 'notifications';
-        } else if (first === 'calendar') {
+        } else if (first === 'calendar' || first === 'mail' || first === 'content') {
             activeKey = 'more';
-        } else if (first === 's' || first === 'space') {
+        } else if (first === 's' || first === 'space' || first === 'spaces') {
             activeKey = 'spaces';
         } else if (first === 'u' || (first === 'user' && (second === 'account' || second === 'profile')) || first === 'admin') {
             activeKey = 'more';

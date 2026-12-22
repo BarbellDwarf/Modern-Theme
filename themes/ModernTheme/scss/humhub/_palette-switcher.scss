@@ -5,9 +5,9 @@
     position: fixed;
     bottom: 80px; // Above mobile bottom nav
     right: 16px;
-    z-index: 1025; // Below modals, above content
+    z-index: 950; // Above content, below dropdowns/topbar/modals
     
-    @media (min-width: 768px) {
+    @media (min-width: 992px) {
         bottom: 24px; // Lower on desktop (no bottom nav)
     }
 }

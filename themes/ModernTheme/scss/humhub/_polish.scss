@@ -164,3 +164,27 @@
 .panel small {
   font-size: 12px !important;
 }
+
+
+.profile-user-photo-container.mt2026-has-initials {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  > a,
+  > img,
+  img {
+    display: none !important;
+  }
+  .mt2026-profile-initials {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    z-index: 2;
+  }
+}

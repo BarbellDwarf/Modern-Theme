@@ -97,6 +97,9 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
         });
     };
 
+    var formattingTimer = null;
+    var formattingRetries = [];
+
     var setupFormattingToggles = function() {
         $('#contentFormBody, .content-form-body').each(function() {
             var $form = $(this);
@@ -110,12 +113,26 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
                 return;
             }
 
+            if ($footer.find('.mt2026-formatting-toggle').length) {
+                $form.data('mt2026Formatting', true);
+                return;
+            }
+
             $footer.prepend(
                 '<button type="button" class="mt2026-formatting-toggle" aria-expanded="false"></button>'
             );
             $footer.find('.mt2026-formatting-toggle').text('Formatting');
 
             $form.data('mt2026Formatting', true);
+        });
+    };
+
+    var scheduleFormattingSetup = function() {
+        window.clearTimeout(formattingTimer);
+        formattingTimer = window.setTimeout(setupFormattingToggles, 150);
+        formattingRetries.forEach(function(t) { window.clearTimeout(t); });
+        formattingRetries = [400, 1000, 2000].map(function(ms) {
+            return window.setTimeout(setupFormattingToggles, ms);
         });
     };
 
@@ -138,45 +155,51 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
             .attr('alt', '');
     };
 
+    var bindDelegated = function() {
+        $(document)
+            .off('click.mt2026MobileHeader', '.mt2026-formatting-toggle')
+            .on('click.mt2026MobileHeader', '.mt2026-formatting-toggle', function() {
+                var $button = $(this);
+                var $form = $button.closest('#contentFormBody, .content-form-body');
+                var open = !$form.hasClass('mt2026-formatting-open');
+
+                $form.toggleClass('mt2026-formatting-open', open);
+                $button.attr('aria-expanded', open ? 'true' : 'false');
+            })
+            .off('click.mt2026MobileHeader', '.mt2026-account-extra[data-mode]')
+            .on('click.mt2026MobileHeader', '.mt2026-account-extra[data-mode]', function() {
+                var mode = $(this).attr('data-mode');
+
+                $('.mt2026-account-extra[data-mode]').removeClass('active');
+                $(this).addClass('active');
+
+                // The dark-mode module updates <html data-bs-theme>; mirror it once
+                // its handler has run.
+                window.setTimeout(syncAppearanceState, 50);
+                if (mode === 'default') {
+                    window.setTimeout(syncAppearanceState, 300);
+                }
+            });
+    };
+
     var init = function() {
         fixBannerAttribute();
         fixMissingAlt();
+        bindDelegated();
 
         var extras = markHeaderExtras();
         addAccountExtras(extras);
         syncAppearanceState();
 
-        setupFormattingToggles();
+        scheduleFormattingSetup();
     };
 
     var unload = function() {
         $(document).off('.mt2026MobileHeader');
+        window.clearTimeout(formattingTimer);
+        formattingRetries.forEach(function(t) { window.clearTimeout(t); });
+        formattingRetries = [];
     };
-
-    $(document)
-        .off('click.mt2026MobileHeader', '.mt2026-formatting-toggle')
-        .on('click.mt2026MobileHeader', '.mt2026-formatting-toggle', function() {
-            var $button = $(this);
-            var $form = $button.closest('#contentFormBody, .content-form-body');
-            var open = !$form.hasClass('mt2026-formatting-open');
-
-            $form.toggleClass('mt2026-formatting-open', open);
-            $button.attr('aria-expanded', open ? 'true' : 'false');
-        })
-        .off('click.mt2026MobileHeader', '.mt2026-account-extra[data-mode]')
-        .on('click.mt2026MobileHeader', '.mt2026-account-extra[data-mode]', function() {
-            var mode = $(this).attr('data-mode');
-
-            $('.mt2026-account-extra[data-mode]').removeClass('active');
-            $(this).addClass('active');
-
-            // The dark-mode module updates <html data-bs-theme>; mirror it once
-            // its handler has run.
-            window.setTimeout(syncAppearanceState, 50);
-            if (mode === 'default') {
-                window.setTimeout(syncAppearanceState, 300);
-            }
-        });
 
     module.initOnPjaxLoad = true;
     module.export({

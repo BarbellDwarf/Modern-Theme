@@ -70,6 +70,7 @@ class ContextSwitcher extends Widget
     private function detectCurrentContext(string $route): string
     {
         if (str_contains($route, 'dashboard')) return 'dashboard';
+        if (str_contains($route, 'user/people') || str_contains($route, 'people')) return 'people';
         if (str_contains($route, 'space/')) return 'space';
         if (str_contains($route, 'user/')) return 'profile';
         return 'dashboard';

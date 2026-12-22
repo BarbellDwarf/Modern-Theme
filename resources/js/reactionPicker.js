@@ -17,29 +17,15 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
         }
     } catch (e) {}
     var CONTAINER_SELECTOR = '.likeLinkContainer';
-    var bootstrapped = false;
+    var hoverTimer = null;
+    var hideTimer = null;
+    var hoverSuppressed = false;
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    function getUrlParams($container) {
-        // On a content detail page the like anchor can be href="#" with no
-        // data-action-url (already-reacted state), so scan both anchors and fall
-        // back to the container id: likeLinkContainer_like_<recordId>.
-        var actionUrl = '';
-        $container.find('a.likeAnchor, a.unlikeAnchor').each(function () {
-            var $a = $(this);
-            var candidate = ($a.attr('data-action-url') || $a.data('action-url') || $a.attr('href') || '').toString();
-            if (candidate && candidate !== '#' && candidate.indexOf('recordId=') > -1) {
-                actionUrl = candidate;
-                return false;
-            }
-        });
-        var query = (actionUrl.split('?')[1] || '').replace(/&amp;/g, '&');
+    function parseQueryParams(query) {
+        query = (query || '').replace(/&amp;/g, '&');
         if (!query) {
-            var idMatch = String($container.attr('id') || '').match(/likeLinkContainer_like_(\d+)/);
-            if (idMatch) {
-                return { recordId: idMatch[1], contentModel: null, contentId: null };
-            }
             return { recordId: null, contentModel: null, contentId: null };
         }
 
@@ -61,6 +47,43 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
             contentModel: modelMatch ? decodeURIComponent(modelMatch[1]) : null,
             contentId: idMatch ? decodeURIComponent(idMatch[1]) : null
         };
+    }
+
+    function getUrlParams($container) {
+        // On a content detail page the like anchor can be href="#" with no
+        // data-action-url (already-reacted state), so scan both anchors and fall
+        // back to the container data/id.
+        var params = null;
+        var fallback = null;
+        $container.find('a.likeAnchor, a.unlikeAnchor').each(function () {
+            var $a = $(this);
+            var candidate = ($a.attr('data-action-url') || $a.data('action-url') || $a.attr('href') || '').toString();
+            if (!candidate || candidate === '#' || candidate.indexOf('?') === -1) {
+                return;
+            }
+            var parsed = parseQueryParams(candidate.split('?')[1] || '');
+            if (hasTarget(parsed)) {
+                params = parsed;
+                return false;
+            }
+            if (!fallback) {
+                fallback = parsed;
+            }
+        });
+        if (params || fallback) {
+            return params || fallback;
+        }
+
+        var dataParams = $container.data('mt2026-params');
+        if (dataParams && hasTarget(dataParams)) {
+            return dataParams;
+        }
+
+        var idMatch = String($container.attr('id') || '').match(/likeLinkContainer_like_(\d+)/);
+        if (idMatch) {
+            return { recordId: idMatch[1], contentModel: null, contentId: null };
+        }
+        return { recordId: null, contentModel: null, contentId: null };
     }
 
     function hasTarget(params) {
@@ -289,8 +312,12 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
 
     function showPicker($c) {
         var $trigger = $c.find('.mt2026-reaction-trigger');
-        // Reuse the teleported body picker
-        var $picker = positionBodyPicker($trigger);
+        // Reuse the teleported body picker. Make it measurable (visible class +
+        // layout box) while keeping it visually hidden, then position it.
+        var $picker = getOrCreateBodyPicker();
+        hoverSuppressed = false;
+        $picker.removeClass('d-none').addClass('visible').css({ display: 'flex', visibility: 'hidden' });
+        positionBodyPicker($trigger);
         $activeContainer = $c;
         $activeTrigger   = $trigger;
         $trigger.addClass('active');
@@ -303,12 +330,16 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
                 return $(this).data('reaction') === currentReaction;
             }).addClass('selected').attr('aria-pressed', 'true');
         }
-        $picker.addClass('visible').show();
+        $picker.css('visibility', 'visible');
     }
 
     function hidePicker() {
+        clearTimeout(hoverTimer);
+        clearTimeout(hideTimer);
+        hoverTimer = null;
+        hideTimer = null;
         if ($bodyPicker) {
-            $bodyPicker.removeClass('visible').hide();
+            $bodyPicker.removeClass('visible').removeClass('d-none').hide();
         }
         if ($activeTrigger) { $activeTrigger.removeClass('active'); }
         $activeContainer = null;
@@ -318,17 +349,16 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
     // ── Init ─────────────────────────────────────────────────────────────────
 
     var init = function() {
+        $(document).off('.mt2026picker');
+        $(window).off('.mt2026picker');
         attach();
-        if (!bootstrapped) {
-            bootstrapped = true;
-            $(document).on('humhub:ready.mt2026picker humhub:stream:afterAppend.mt2026picker humhub:content:afterMove.mt2026picker pjax:end.mt2026picker', function() {
-                setTimeout(attach, 200);
-            });
+        $(document).on('humhub:ready.mt2026picker humhub:stream:afterAppend.mt2026picker humhub:content:afterMove.mt2026picker pjax:end.mt2026picker', function() {
+            setTimeout(attach, 200);
+        });
 
-            $(document).on('ajaxComplete.mt2026picker', function() {
-                setTimeout(attach, 100);
-            });
-        }
+        $(document).on('ajaxComplete.mt2026picker', function() {
+            setTimeout(attach, 100);
+        });
 
         // Toggle picker on trigger click/tap
         // NOTE: the picker is teleported to <body> so we check $bodyPicker directly,
@@ -345,14 +375,18 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
         });
 
         // Desktop hover: open picker after delay
-        var hoverTimer;
         $(document).on('mouseenter.mt2026picker', CONTAINER_SELECTOR, function() {
+            if (hoverSuppressed) return;
             var $c = $(this);
+            clearTimeout(hoverTimer);
+            clearTimeout(hideTimer);
             hoverTimer = setTimeout(function() { showPicker($c); }, 400);
         }).on('mouseleave.mt2026picker', CONTAINER_SELECTOR, function() {
+            hoverSuppressed = false;
             clearTimeout(hoverTimer);
             var $c = $(this);
-            setTimeout(function() {
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(function() {
                 // Only hide if mouse isn't over the body picker
                 if ($bodyPicker && $bodyPicker.is(':hover')) { return; }
                 if ($activeContainer && $activeContainer[0] === $c[0]) { hidePicker(); }
@@ -421,8 +455,13 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
 
         // Close on Escape
         $(document).on('keydown.mt2026picker', function(e) {
-            if (e.key === 'Escape' && $activeContainer) {
-                hidePicker();
+            if (e.key === 'Escape') {
+                hoverSuppressed = true;
+                clearTimeout(hoverTimer);
+                clearTimeout(hideTimer);
+                if ($bodyPicker && $bodyPicker.hasClass('visible')) {
+                    hidePicker();
+                }
             }
         });
 

@@ -11,15 +11,16 @@ $baseTheme: "HumHub";
 
 // Primary Brand Colors (Professional Blue - Default Palette)
 $primary: #1e6ad6 !default;
-$primary-dark: #0f4a9c !default;
-$primary-light: #5a8eeb !default;
-$primary-lighter: #a3c3f5 !default;
-$primary-lightest: #e3eef9 !default;
+$primary-dark: mix(#000, $primary, 26%) !default;
+$primary-light: mix(#fff, $primary, 25%) !default;
+$primary-lighter: mix(#fff, $primary, 68%) !default;
+$primary-lightest: mix(#fff, $primary, 88%) !default;
 
 // Secondary/Accent Colors
 $secondary: #7c3aed !default;
-$secondary-dark: #5b21b6 !default;
-$secondary-light: #a78bfa !default;
+$secondary-dark: mix(#000, $secondary, 25%) !default;
+$secondary-light: mix(#fff, $secondary, 30%) !default;
+$accent: #5a8eeb !default;
 
 // Semantic Colors
 $success: #10b981 !default;
@@ -202,9 +203,9 @@ $z-tooltip: 1070 !default;
 
 // Modern Theme - Component-specific z-index hierarchy (mobile/responsive)
 // Used for: mobile navigation, composer, dropdowns, and overlays
-$z-mt2026-mobile-nav: 1000 !default;          // Mobile bottom navigation
-$z-mt2026-composer: 1010 !default;            // Message composer/sticky form
-$z-mt2026-dropdown: 1035 !default;            // Dropdowns, menus, and attachments
+$z-mt2026-mobile-nav: 900 !default;          // Mobile bottom navigation
+$z-mt2026-composer: 890 !default;            // Message composer/sticky form
+$z-mt2026-dropdown: 1000 !default;            // Dropdowns, menus, and attachments
 $z-mt2026-modal-backdrop: 1050 !default;      // Modal backdrop overlay
 $z-mt2026-modal: 1050 !default;               // Modal dialogs and drawers
 $z-mt2026-drawer: 1090 !default;              // Slide-in drawers (conversation list, settings)

@@ -574,3 +574,20 @@
 .mt2026-admin-content .table tbody tr.active:not(:focus-visible) {
   outline: none;
 }
+
+
+/* On the narrowest phones the pinned name column leaves no room for row actions. */
+@media (max-width: 359px) {
+  .mt2026-admin-content .panel:has(input[name="UserSearch[freeText]"]) .table {
+    th:first-child,
+    td:first-child,
+    th:nth-child(2),
+    td:nth-child(2) {
+      position: static;
+      left: auto;
+      width: auto;
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+}

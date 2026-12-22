@@ -571,9 +571,10 @@ body[data-bs-theme="light"] {
         .mt2026-mobile-brand {
             display: block !important;
             overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            font-size: 15px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+            line-height: 1.15;
             font-weight: 600;
             color: var(--color-text-primary);
             text-decoration: none;
@@ -820,4 +821,56 @@ body[data-bs-theme="light"] {
     outline: 3px solid var(--color-primary, #1e6ad6);
     outline-offset: 2px;
     border-radius: $border-radius-sm;
+}
+
+
+// Desktop/tablet topbar fit: keep all controls on one row at 992-1199px.
+@media (min-width: 992px) and (max-width: 1199px) {
+  #topbar .topbar-brand {
+    max-width: 180px;
+  }
+  #topbar .context-switcher .context-switcher-button {
+    max-width: 150px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  #topbar .context-switcher .context-label {
+    max-width: 72px;
+  }
+  #topbar #top-menu-nav {
+    gap: 0;
+  }
+  #topbar #top-menu-nav > li > a {
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 12.5px;
+  }
+}
+
+#dropdown-search .dropdown-search-list {
+  max-height: calc(100dvh - var(--hh-fixed-header-height, 60px) - 16px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+// Desktop/tablet topbar breathing room: keep nav items from shrinking beneath
+// their labels and truncate a long site title rather than overflowing it.
+@media (min-width: 992px) and (max-width: 1199px) {
+  #topbar #top-menu-nav > li {
+    flex: 0 0 auto !important;
+  }
+}
+
+#topbar .topbar-brand {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* Keep full site title visible at desktop/tablet widths */
+@media (min-width: 992px) {
+  #topbar .topbar-brand {
+    max-width: min(320px, 28vw);
+  }
 }

@@ -114,7 +114,7 @@
     .ProseMirror-menu-dropdown-menu,
     .ProseMirror-menu-submenu {
         position: fixed !important;
-        z-index: 9999 !important;
+        z-index: $z-dropdown !important;
         max-height: 40vh;
         overflow-y: auto;
     }

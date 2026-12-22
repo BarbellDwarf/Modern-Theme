@@ -11,7 +11,8 @@
 // can be run inside a full HumHub project or as a standalone theme repository.
 // Try each candidate; if one exists but lacks scssphp, continue to the next.
 $autoloadCandidates = [
-    __DIR__ . '/../../../vendor/autoload.php', // HumHub project layout
+    __DIR__ . '/../../vendor/autoload.php',   // HumHub module layout (protected/vendor)
+    __DIR__ . '/../../../vendor/autoload.php', // webroot vendor layout
     __DIR__ . '/vendor/autoload.php',         // theme root composer
     __DIR__ . '/../vendor/autoload.php',      // alternate layouts
 ];
@@ -68,43 +69,25 @@ $canonicalOutputDirs = [
     $themeBasePath . '/resources/css',
 ];
 
-// Find the published asset directory for this theme by looking for our theme's
-// compiled CSS (theme.css) inside any assets hash directory.
-$assetDir = null;
+// Find published asset directories for this theme. Published theme assets have
+// resources/css/theme.css (there is no dist/ under published hashes).
+$publishedOutputDirs = [];
 foreach (glob($webroot . '/assets/*/resources/css/theme.css') as $f) {
-    // theme.css → css/ → resources/ → {hash} (3 levels up)
-    $hashDir = dirname($f, 3);
-    // Confirm this belongs to our theme by checking the dist/ directory also
-    if (file_exists($hashDir . '/dist/theme.css')) {
-        $assetDir = $hashDir;
-        break;
+    $contents = @file_get_contents($f);
+    if ($contents !== false && strpos($contents, 'mt2026-') !== false) {
+        $publishedOutputDirs[] = dirname($f);
     }
 }
 
-if (!$assetDir) {
-    // Fall back to writing into the theme folder for standalone development.
-    $outputDir = $themeBasePath . '/dist';
-    if (!is_dir($outputDir) && !mkdir($outputDir, 0755, true) && !is_dir($outputDir)) {
-        echo "ERROR: Could not create output directory: {$outputDir}\n";
-        exit(1);
-    }
-    echo "NOTICE: Published asset directory not found. Falling back to: {$outputDir}\n\n";
-} else {
-    $outputDir = $assetDir . '/resources/css';
-    if (!is_dir($outputDir) && !mkdir($outputDir, 0755, true) && !is_dir($outputDir)) {
-        echo "ERROR: Could not create output directory: {$outputDir}\n";
-        exit(1);
-    }
-    echo "Theme: {$themeBasePath}\n";
-    echo "Output: {$outputDir}\n\n";
-}
-
-$outputDirs = array_values(array_unique(array_merge([$outputDir], $canonicalOutputDirs)));
+$outputDirs = array_values(array_unique(array_merge($canonicalOutputDirs, $publishedOutputDirs)));
 foreach ($outputDirs as $dir) {
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
+    if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+        echo "ERROR: Could not create output directory: {$dir}\n";
+        exit(1);
     }
 }
+echo "Theme: {$themeBasePath}\n";
+echo "Outputs: " . implode(', ', $outputDirs) . "\n\n";
 
 if ($hasScssPhp) {
     $compiler = new \ScssPhp\ScssPhp\Compiler();
@@ -114,25 +97,78 @@ if ($hasScssPhp) {
     $compiler->addImportPath($parentThemeImportPath . '/scss');
     $compiler->addImportPath($themeBasePath . '/scss');
 } else {
-    echo "NOTICE: scssphp library not available via Composer autoload. This script will write aggregated SCSS to '{$outputDir}/theme.scss' for manual compilation.\n\n";
+    echo "NOTICE: scssphp library not available via Composer autoload. This script will write aggregated SCSS to '{$canonicalOutputDirs[0]}/theme.scss' for manual compilation.\n\n";
 }
 
 $scssContent = '';
 
-// Try to read custom colors from DB using environment-provided connection settings
+// Try to read custom colors from DB using environment-provided connection settings,
+// falling back to the HumHub configuration so plain `php update.php` keeps palettes.
 $dbDsn = getenv('HUMHUB_DB_DSN');
 $dbHost = getenv('HUMHUB_DB_HOST');
 $dbName = getenv('HUMHUB_DB_NAME');
 $dbUser = getenv('HUMHUB_DB_USER');
 $dbPassword = getenv('HUMHUB_DB_PASSWORD');
 
+$dbConfigFound = false;
+$dbTablePrefix = getenv('HUMHUB_DB_TABLE_PREFIX') ?: '';
+if (!$dbDsn && !$dbHost) {
+    $commonConfigs = [
+        dirname(__DIR__, 2) . '/config/common.php',
+        $webroot . '/protected/config/common.php',
+    ];
+    foreach ($commonConfigs as $configPath) {
+        if (!is_file($configPath) || !is_readable($configPath)) {
+            continue;
+        }
+        $configSource = file_get_contents($configPath);
+        if ($configSource === false) {
+            continue;
+        }
+        $dbBlock = $configSource;
+        if (preg_match("/['\"]db['\"]\s*=>\s*\[(.*?)\]/s", $configSource, $m)) {
+            $dbBlock = $m[1];
+        }
+        $getConfigValue = static function (string $key) use ($dbBlock): ?string {
+            if (preg_match("/['\"]" . preg_quote($key, '/') . "['\"]\s*=>\s*['\"]([^'\"]+)['\"]/", $dbBlock, $mm)) {
+                return $mm[1];
+            }
+            return null;
+        };
+        $dsn = $getConfigValue('dsn');
+        $user = $getConfigValue('username');
+        $password = $getConfigValue('password');
+        if ($dsn && $user !== null && $password !== null) {
+            $dbDsn = $dsn;
+            $dbUser = $user;
+            $dbPassword = $password;
+            $dbConfigFound = true;
+            $prefix = $getConfigValue('tablePrefix');
+            if ($prefix !== null) {
+                $dbTablePrefix = $prefix;
+            }
+            echo "Using database config from {$configPath}\n";
+            break;
+        }
+        echo "ERROR: Found HumHub config at {$configPath} but could not read DB credentials.\n";
+        exit(1);
+    }
+}
+
+$dbEnvRequested = (bool)(getenv('HUMHUB_DB_DSN') || getenv('HUMHUB_DB_HOST') || getenv('HUMHUB_DB_NAME') || getenv('HUMHUB_DB_USER') !== false || getenv('HUMHUB_DB_PASSWORD') !== false);
 if (!$dbDsn && $dbHost && $dbName) {
     // Validate that host/dbname don't contain DSN-injection characters (semicolons).
     if (strpos($dbHost, ';') !== false || strpos($dbName, ';') !== false) {
-        echo "Warning: Invalid HUMHUB_DB_HOST or HUMHUB_DB_NAME value (contains ';') - skipping DB connection\n";
-    } else {
-        $dbDsn = 'mysql:host=' . $dbHost . ';dbname=' . $dbName;
+        echo "ERROR: Invalid HUMHUB_DB_HOST or HUMHUB_DB_NAME value (contains ';').\n";
+        exit(1);
     }
+    $dbDsn = 'mysql:host=' . $dbHost . ';dbname=' . $dbName;
+}
+
+$dbExpected = $dbConfigFound || $dbEnvRequested;
+if ($dbExpected && (!$dbDsn || !is_string($dbUser) || $dbUser === '' || !is_string($dbPassword))) {
+    echo "ERROR: Database connection was expected but credentials are incomplete.\n";
+    exit(1);
 }
 
 if ($dbDsn && is_string($dbUser) && is_string($dbPassword)) {
@@ -140,26 +176,41 @@ if ($dbDsn && is_string($dbUser) && is_string($dbPassword)) {
         $pdo = new PDO($dbDsn, $dbUser, $dbPassword);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $colorMap = [
-            'themePrimaryColor' => 'primary', 'themeAccentColor' => 'accent',
-            'themeSecondaryColor' => 'secondary', 'themeSuccessColor' => 'success',
-            'themeDangerColor' => 'danger', 'themeWarningColor' => 'warning',
-            'themeInfoColor' => 'info', 'themeLightColor' => 'light', 'themeDarkColor' => 'dark',
+            'themePrimaryColor' => ['var' => 'primary', 'title' => 'Primary'],
+            'themeAccentColor' => ['var' => 'accent', 'title' => 'Accent'],
+            'themeSecondaryColor' => ['var' => 'secondary', 'title' => 'Secondary'],
+            'themeSuccessColor' => ['var' => 'success', 'title' => 'Success'],
+            'themeDangerColor' => ['var' => 'danger', 'title' => 'Danger'],
+            'themeWarningColor' => ['var' => 'warning', 'title' => 'Warning'],
+            'themeInfoColor' => ['var' => 'info', 'title' => 'Info'],
+            'themeLightColor' => ['var' => 'light', 'title' => 'Light'],
+            'themeDarkColor' => ['var' => 'dark', 'title' => 'Dark'],
         ];
-        $tablePrefix = getenv('HUMHUB_DB_TABLE_PREFIX') ?: '';
-        $stmt = $pdo->query("SELECT name, value FROM {$tablePrefix}setting WHERE module_id='core' AND name LIKE 'theme%Color'");
-        $colors = [];
+        $tablePrefix = $dbTablePrefix;
+        $stmt = $pdo->query("SELECT name, value FROM {$tablePrefix}setting WHERE module_id='base' AND (name LIKE 'theme%Color' OR name LIKE 'useDefaultTheme%Color')");
+        $settings = [];
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $colors[$row['name']] = $row['value'];
+            $settings[$row['name']] = $row['value'];
         }
-        foreach ($colorMap as $key => $var) {
-            if (!empty($colors[$key])) {
-                $scssContent .= "\${$var}: {$colors[$key]} !default;\n";
+        $applied = 0;
+        foreach ($colorMap as $key => $info) {
+            $color = $settings[$key] ?? '';
+            $flagName = 'useDefaultTheme' . $info['title'] . 'Color';
+            $useDefault = array_key_exists($flagName, $settings)
+                && in_array(strtolower((string)$settings[$flagName]), ['1', 'true', 'yes'], true);
+            if (!empty($color) && !$useDefault) {
+                $scssContent .= "\${$info['var']}: {$color} !default;\n";
+                $applied++;
             }
         }
-        echo "Applied " . count($colors) . " custom colors from DB\n";
+        echo "Applied {$applied} custom colors from DB\n";
     } catch (Exception $e) {
-        echo "Warning: Could not read colors from DB - using defaults\n";
+        echo "ERROR: Could not read colors from DB: " . $e->getMessage() . "\n";
+        exit(1);
     }
+} elseif ($dbExpected) {
+    echo "ERROR: Database color settings could not be loaded.\n";
+    exit(1);
 } else {
     echo "Warning: Database connection settings not provided - using defaults\n";
 }
@@ -212,5 +263,5 @@ if ($hasScssPhp) {
     echo "  composer require scssphp/scssphp --no-interaction\n";
     echo "  php compile-css.php\n\n";
     echo "After compilation, measure gzipped size:\n";
-    echo "  php -r \"echo strlen(gzencode(file_get_contents('{$outputDir}/theme.css'))).PHP_EOL;\"\n";
+    echo "  php -r \"echo strlen(gzencode(file_get_contents('{$canonicalOutputDirs[0]}/theme.css'))).PHP_EOL;\"\n";
 }

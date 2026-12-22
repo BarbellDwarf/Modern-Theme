@@ -112,8 +112,8 @@
     }
 
     .btn-warning {
-        color: #fff;
-        &:hover, &:focus { filter: brightness(1.05); color: #fff; }
+        color: $gray-900 !important;
+        &:hover, &:focus { filter: brightness(1.05); color: $gray-900 !important; }
     }
 
     .btn-danger {

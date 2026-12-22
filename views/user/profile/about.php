@@ -80,11 +80,15 @@ foreach ($categories as $category) {
         <?php endif; ?>
 
         <?php if (count($sections) > 1): ?>
-            <ul id="tabs" class="nav nav-tabs" data-tabs="tabs">
+            <ul id="tabs" class="nav nav-tabs" data-tabs="tabs" role="tablist">
                 <?php foreach ($sections as $index => $section): ?>
-                    <li class="nav-item">
+                    <li class="nav-item" role="presentation">
                         <a href="#profile-category-<?= $section['category']->id ?>"
+                             id="profile-category-tab-<?= $section['category']->id ?>"
                              class="nav-link<?= $index === 0 ? ' active' : '' ?>"
+                             role="tab"
+                             aria-selected="<?= $index === 0 ? 'true' : 'false' ?>"
+                             aria-controls="profile-category-<?= $section['category']->id ?>"
                              data-bs-toggle="tab"><?= Html::encode(Yii::t($section['category']->getTranslationCategory(), $section['category']->title)) ?></a>
                     </li>
                 <?php endforeach; ?>
@@ -93,7 +97,10 @@ foreach ($categories as $category) {
 
         <div class="tab-content">
             <?php foreach ($sections as $index => $section): ?>
-                <div class="tab-pane <?= $index === 0 ? ' active' : '' ?> container gx-0 overflow-x-hidden" id="profile-category-<?= $section['category']->id ?>">
+                <div class="tab-pane <?= $index === 0 ? ' active' : '' ?> container gx-0 overflow-x-hidden"
+                     id="profile-category-<?= $section['category']->id ?>"
+                     role="tabpanel"
+                     aria-labelledby="profile-category-tab-<?= $section['category']->id ?>">
                     <?php foreach ($section['rows'] as $row): ?>
                         <div class="profile-item row mt-3" data-profile-field-internal-name="<?= $row['field']->internal_name ?>">
                             <label class="col-md-3 field-title text-lg-end">

@@ -188,8 +188,32 @@ print_success "Modules directory found at: $MODULES_DIR"
 # Check if module already exists
 print_step "Checking for existing installation..."
 
-# Detect any existing module installation (case-insensitive)
-FOUND_EXISTING=$(find "$MODULES_DIR" -maxdepth 1 -type d -iname "*modern*theme*2026*" 2>/dev/null | head -1)
+# Refuse to copy a directory onto itself before deleting anything.
+SOURCE_REAL=$(readlink -f "$MODULE_SOURCE" 2>/dev/null || echo "$MODULE_SOURCE")
+DEST_REAL=$(readlink -f "$MODULE_DEST" 2>/dev/null || echo "$MODULE_DEST")
+if [ "$SOURCE_REAL" = "$DEST_REAL" ]; then
+    print_error "Source and destination are the same directory: $MODULE_DEST"
+    exit 1
+fi
+
+# Detect only exact module directory names; never touch worktrees, backups, or
+# arbitrary directories that happen to contain "modern" and "theme".
+FOUND_EXISTING=""
+for candidate in \
+    "$MODULE_DEST" \
+    "$MODULES_DIR/modern-theme-2026" \
+    "$MODULES_DIR/Modern-Theme-2026" \
+    "$MODULES_DIR/MODERN-THEME-2026" \
+    "$MODULES_DIR/Modern-Theme" \
+    "$MODULES_DIR/MODERN-THEME"; do
+    if [ -d "$candidate" ]; then
+        candidate_real=$(readlink -f "$candidate" 2>/dev/null || echo "$candidate")
+        if [ "$candidate_real" != "$SOURCE_REAL" ]; then
+            FOUND_EXISTING="$candidate"
+            break
+        fi
+    fi
+done
 
 if [ -n "$FOUND_EXISTING" ]; then
     FOUND_NAME=$(basename "$FOUND_EXISTING")
@@ -208,9 +232,11 @@ if [ -n "$FOUND_EXISTING" ]; then
     fi
     print_step "Removing existing module..."
     rm -rf "$FOUND_EXISTING"
+elif [ -d "$MODULE_DEST" ]; then
+    print_error "Destination already exists: $MODULE_DEST"
+    exit 1
 fi
 
-# Copy module
 print_step "Copying module to HumHub..."
 cp -r "$MODULE_SOURCE" "$MODULE_DEST"
 print_success "Module copied to: $MODULE_DEST"
@@ -255,11 +281,11 @@ echo "  1. Log in to HumHub as administrator"
 echo "  2. Go to Administration → Modules → Enable 'Modern Theme'"
 echo "  3. Go to Administration → Design → Theme → Select 'ModernTheme' and save"
 echo "  4. Run the one-command update to finish setup:"
-echo "     cd $HUMHUB_PROTECTED"
-echo "     php yii modern-theme/update"
+echo "     cd $MODULE_DEST"
+echo "     php update.php"
 echo "  5. Clear your browser cache"
 echo ""
 print_info "For after any future code change (git pull, manual edit):"
-echo "  cd $HUMHUB_PROTECTED"
-echo "  php yii modern-theme/update"
+echo "  cd $MODULE_DEST"
+echo "  php update.php"
 echo ""

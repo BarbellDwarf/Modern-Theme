@@ -22,17 +22,20 @@ use humhub\widgets\form\ActiveForm;
 /* @var $message Message|null */
 /* @var $fileHandlers BaseFileHandler[] */
 ?>
-<?php $this->registerCss('.mail-conversation-entry.own .conversation-entry-content.own {
-    background: color-mix(in srgb, var(--color-primary, #1e6ad6), #000 15%) !important;
-}') ?>
 <div class="panel panel-default mt2026-mail-shell">
     <?php if ($message === null) : ?>
         <div class="panel-body">
             <?= Yii::t('MailModule.base', 'There are no messages yet.'); ?>
         </div>
     <?php else : ?>
-        <div id="mail-conversation-header" class="panel-heading mt2026-mail-header">
+        <div class="panel-heading mt2026-mail-header-shell">
+    <div id="mail-conversation-header" class="mt2026-mail-header-row">
             <?= ConversationHeader::widget(['message' => $message]) ?>
+                </div>
+
+    <button type="button" class="mt2026-mail-settings-btn" aria-label="<?= Yii::t('MailModule.base', 'Mail settings') ?>" title="<?= Yii::t('MailModule.base', 'Mail settings') ?>">
+                <i class="fa fa-sliders" aria-hidden="true"></i>
+            </button>
         </div>
 
         <?= ConversationTags::widget(['message' => $message]) ?>
@@ -54,6 +57,7 @@ use humhub\widgets\form\ActiveForm;
                         </div>
                     <?php else : ?>
                         <?php $form = ActiveForm::begin(['enableClientValidation' => false, 'acknowledge' => true]) ?>
+<?= Html::hiddenInput('showDateBadge', '1') ?>
 
                         <div class="richtext-create-input-group">
                             <?= $form->field($replyForm, 'message')->widget(MailRichtextEditor::class, [
@@ -83,6 +87,7 @@ use humhub\widgets\form\ActiveForm;
                                     ->submit()
                                     ->action('reply', $replyForm->getUrl())
                                     ->icon('paper-plane-o')
+                                    ->options(['aria-label' => Yii::t('MailModule.base', 'Send'), 'title' => Yii::t('MailModule.base', 'Send')])
                                     ->sm() ?>
                             </div>
                         </div>

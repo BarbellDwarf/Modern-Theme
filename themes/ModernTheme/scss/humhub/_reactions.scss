@@ -53,6 +53,7 @@
 // The reaction emoji injected by reactionPicker.js when the user has reacted.
 .mt2026-trigger-emoji {
   display: inline-block;
+  color: var(--color-text-primary, #0f172a) !important;
   font-size: 14px;
   line-height: 1;
 }
@@ -109,12 +110,11 @@
   overflow: visible !important;
 }
 
-// Ensure the comment stacking context doesn't trap the picker below sibling elements.
+// Keep comment wrappers positionable without creating a stacking context that traps menus.
 .single-comment,
 .comment-container,
 .comment-container .comment {
   position: relative;
-  z-index: 20;
 }
 
 @keyframes mt2026PickerIn {
@@ -336,5 +336,16 @@
 
   .mt2026-reaction-count {
     font-size: 11.5px;
+  }
+}
+
+
+@media (max-width: 991px) {
+  .upvote,
+  .like,
+  .mt2026-reaction-trigger,
+  .wall-entry-controls .mt2026-reaction-trigger {
+    min-height: 44px !important;
+    min-width: 44px !important;
   }
 }

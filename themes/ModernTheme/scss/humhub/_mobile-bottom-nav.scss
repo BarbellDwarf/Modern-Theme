@@ -168,7 +168,7 @@
             right: 0;
             height: env(safe-area-inset-bottom, 0);
             background-color: var(--color-bg-primary, #ffffff);
-            z-index: 1001;
+            z-index: 901;
             pointer-events: none;
         }
     }
@@ -593,4 +593,43 @@ button.mobile-switch-network-btn.mobile-more-item {
 [data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active .nav-label,
 [data-bs-theme="dark"] .mobile-bottom-nav .mobile-nav-item.active .nav-label {
   color: var(--color-primary-light, #5a8eeb) !important;
+}
+
+
+/* mt2026 short landscape nav hide */
+@media (max-width: 991px) and (max-height: 520px) and (orientation: landscape) {
+  body.mobile .mobile-bottom-nav,
+  body[data-mobile="true"] .mobile-bottom-nav,
+  body.mobile-app .mobile-bottom-nav,
+  .mobile-app .mobile-bottom-nav,
+  body .mobile-bottom-nav.mobile-bottom-nav,
+  .mobile-bottom-nav {
+    display: none !important;
+  }
+}
+
+
+/* Chrome touch targets: keep 44px through tablet portrait/landscape */
+.mobile-sheet .mobile-sheet-close {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: 44px;
+  height: 44px;
+  padding: 0 !important;
+}
+.mobile-sheet .mobile-darkmode-btn {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+.mobile-sheet .mobile-sheet-footer .btn,
+.mobile-sheet .mobile-sheet-footer a {
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
 }
