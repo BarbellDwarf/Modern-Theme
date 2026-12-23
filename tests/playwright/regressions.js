@@ -1,7 +1,5 @@
 'use strict';
 
-const lib = require('./lib');
-
 /**
  * Permanent rendered regressions for fixed UI findings.
  *
@@ -25,10 +23,10 @@ module.exports = [
     id: 'UI-0001',
     route: '/mail/mail/index',
     widths: [320],
-    check: async (page) => {
-      // The harness opens 320px at 320x844; this finding is about the 320x640 phone viewport.
+    check: async (page, helpers) => {
+      // The gate opens the route at 320x844; reset to the 320x640 viewport named by the finding, then navigate again.
       await page.setViewportSize({ width: 320, height: 640 });
-      await lib.gotoRoute(page, '/mail/mail/index');
+      await helpers.gotoRoute(page, '/mail/mail/index');
       await page.click('#mail-conversation-create-button');
       await page.waitForSelector('.modal.show .modal-dialog');
       await page.waitForTimeout(400);
