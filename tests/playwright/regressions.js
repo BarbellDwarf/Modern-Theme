@@ -49,6 +49,16 @@ async function openMailComposeModal(page) {
   await page.waitForTimeout(450);
 }
 
+async function openDashboardComments(page) {
+  const toggle = page.locator('.stream-entry-addons a[data-action-click="comment.toggleComment"]:visible').first();
+  await toggle.waitFor({ state: 'visible', timeout: 15000 });
+  if (await page.locator('.single-comment .wall-entry-controls:visible').count() === 0) {
+    await toggle.click();
+    await page.waitForTimeout(1200);
+  }
+  await page.waitForSelector('.single-comment .wall-entry-controls', { state: 'visible', timeout: 10000 });
+}
+
 module.exports = [
   {
     id: 'UI-0001',
@@ -477,6 +487,278 @@ module.exports = [
         };
       });
       const ok = !r.missing && r.name.length > 0 && !/[[\]]/.test(r.name);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0005',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await openDashboardComments(page);
+      const r = await page.evaluate(() => {
+        const a = document.querySelector('.comment .nested-comments-root .comment-header-image > span > a');
+        if (!a) return { missing: true };
+        const rect = a.getBoundingClientRect();
+        const cs = getComputedStyle(a);
+        const after = getComputedStyle(a, '::after');
+        const expanded = { left: rect.left - 8, top: rect.top - 8, right: rect.right + 8, bottom: rect.bottom + 8 };
+        const cx = (rect.left + rect.right) / 2;
+        const cy = (rect.top + rect.bottom) / 2;
+        const pts = [[0, 0], [-20, 0], [20, 0], [0, -20], [0, 20], [-14, -14], [14, -14], [-14, 14], [14, 14]];
+        const hits = pts.map(([dx, dy]) => {
+          const el = document.elementFromPoint(cx + dx, cy + dy);
+          return !!(el && (el === a || a.contains(el)));
+        });
+        const overlap = [];
+        const row = a.closest('.single-comment');
+        if (row) {
+          row.querySelectorAll('a,button').forEach((el) => {
+            if (el === a || a.contains(el) || el.contains(a)) return;
+            const s = getComputedStyle(el);
+            if (s.display === 'none' || s.visibility === 'hidden') return;
+            const b = el.getBoundingClientRect();
+            if (b.width <= 0 || b.height <= 0) return;
+            const intersects = !(b.right <= expanded.left || b.left >= expanded.right || b.bottom <= expanded.top || b.top >= expanded.bottom);
+            if (intersects) overlap.push((el.textContent || '').trim().slice(0, 20));
+          });
+        }
+        return {
+          w: rect.width, h: rect.height, pos: cs.position,
+          afterContent: after.content, afterInset: after.inset, afterW: after.width, afterH: after.height,
+          hitAll: hits.every(Boolean), hits, overlap,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = !r.missing && r.w >= 27 && r.w <= 29 && r.h >= 27 && r.h <= 29 &&
+        r.pos === 'relative' && r.afterW === '44px' && r.afterH === '44px' && r.afterInset === '-8px' &&
+        r.hitAll && r.overlap.length === 0 && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0010',
+    route: '/s/gracebaptist/home',
+    widths: [1024],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/home');
+      const r = await page.evaluate(() => {
+        const el = document.querySelector('#topbar .context-label');
+        if (!el) return { missing: true };
+        const cs = getComputedStyle(el);
+        return {
+          text: (el.textContent || '').trim(), scrollW: el.scrollWidth, clientW: el.clientWidth,
+          maxW: cs.maxWidth, overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = !r.missing && r.text.length > 0 && r.scrollW <= r.clientW + 2 && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0011',
+    route: '/s/gracebaptist/space/manage',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/space/manage');
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const label = [...document.querySelectorAll('label[for="space-name"]')].find(visible);
+        const input = document.querySelector('#space-name');
+        if (!label || !visible(input)) return { missing: true };
+        const lb = label.getBoundingClientRect();
+        const ib = input.getBoundingClientRect();
+        return {
+          labelLeft: lb.left, inputLeft: ib.left, delta: lb.left - ib.left,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = !r.missing && Math.abs(r.delta) <= 2 && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0012',
+    route: '/dashboard',
+    widths: [390, 320],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await openDashboardComments(page);
+      const r = await page.evaluate(() => {
+        const controls = [...document.querySelectorAll('.single-comment .wall-entry-controls a, .single-comment .wall-entry-controls button')].filter((el) => {
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        });
+        const items = controls.map((el) => {
+          const b = el.getBoundingClientRect();
+          return { text: (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24), w: b.width, h: b.height, react: el.classList.contains('mt2026-reaction-trigger') };
+        });
+        return {
+          items,
+          hasReact: controls.some((el) => el.classList.contains('mt2026-reaction-trigger')),
+          hasReply: controls.some((el) => /reply/i.test(el.textContent || '')),
+          hasThread: controls.some((el) => el.classList.contains('mt2026-thread-open') || /hide.*reply/i.test(el.textContent || '')),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const small = r.items.filter((i) => i.w < 44 || i.h < 44);
+      const ok = r.items.length >= 3 && small.length === 0 && r.hasReact && r.hasReply && r.hasThread && !r.overflow;
+      return { ok, detail: JSON.stringify({ count: r.items.length, small, hasReact: r.hasReact, hasReply: r.hasReply, hasThread: r.hasThread, overflow: r.overflow }) };
+    },
+  },
+  {
+    id: 'UI-0013',
+    route: '/people',
+    widths: [390, 320, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/people');
+      const width = page.viewportSize().width;
+      if (width <= 991) {
+        const btn = page.locator('.mt2026-people-invite-mobile .btn:visible').first();
+        await btn.waitFor({ state: 'visible', timeout: 10000 });
+        const box = await btn.boundingBox();
+        const hit = await page.evaluate(() => {
+          const el = document.querySelector('.mt2026-people-invite-mobile .btn');
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !!(t && (t === el || el.contains(t)));
+        });
+        await btn.click();
+        await page.waitForSelector('.modal.show', { timeout: 10000 });
+        const shown = await page.locator('.modal.show').first().isVisible();
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        const ok = !!box && box.width >= 44 && box.height >= 44 && hit && shown && !overflow;
+        return { ok, detail: JSON.stringify({ width, box, hit, shown, overflow }) };
+      }
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const desktop = [...document.querySelectorAll('.mt2026-people-invite-btn .btn')].find(visible);
+        const mobile = document.querySelector('.mt2026-people-invite-mobile');
+        const db = desktop ? desktop.getBoundingClientRect() : null;
+        return {
+          hasDesktop: !!desktop, box: db ? { w: db.width, h: db.height } : null,
+          mobileDisplay: mobile ? getComputedStyle(mobile).display : null,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = r.hasDesktop && r.box.w >= 120 && r.box.h >= 30 && r.mobileDisplay === 'none' && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0033',
+    route: '/mail/mail/index',
+    widths: [1440, 390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry.selected', { timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const parse = (str) => {
+          str = (str || '').trim();
+          let m = str.match(/^rgba?\(([^)]+)\)$/);
+          if (m) {
+            const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+            return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+          }
+          m = str.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          return null;
+        };
+        const sel = document.querySelector('.messagePreviewEntry.selected');
+        const ina = document.querySelector('.messagePreviewEntry:not(.selected):not([aria-current="true"]):not(.active)');
+        if (!sel || !ina) return { missing: true };
+        const sbg = getComputedStyle(sel).backgroundColor;
+        const ibg = getComputedStyle(ina).backgroundColor;
+        const sc = parse(sbg);
+        const ic = parse(ibg);
+        const text = getComputedStyle(sel).color;
+        const rgbDiff = sc && ic ? Math.abs(sc[0] - ic[0]) + Math.abs(sc[1] - ic[1]) + Math.abs(sc[2] - ic[2]) : 0;
+        const alphaDiff = sc && ic ? Math.abs(sc[3] - ic[3]) : 0;
+        return {
+          selectedBg: sbg, inactiveBg: ibg, text,
+          rgbDiff, alphaDiff, selectedAlpha: sc ? sc[3] : null,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = !r.missing && r.selectedAlpha !== null && r.selectedAlpha > 0.01 &&
+        (r.rgbDiff > 5 || r.alphaDiff > 0.01) && !!r.text && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0036',
+    route: '/u/rook-qa/about',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForSelector('#user-profile-about .profile-item .field-title', { timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const pane = document.querySelector('#user-profile-about .tab-pane.container');
+        const label = document.querySelector('#user-profile-about .profile-item .field-title');
+        if (!pane || !label) return { missing: true };
+        const pb = pane.getBoundingClientRect();
+        const lb = label.getBoundingClientRect();
+        return {
+          paneLeft: pb.left, labelLeft: lb.left, delta: lb.left - pb.left,
+          textAlign: getComputedStyle(label).textAlign,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const align = r.textAlign === 'left' || r.textAlign === 'start';
+      const ok = !r.missing && r.delta >= -2 && r.delta <= 16 && align && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0037',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const r = await page.evaluate(() => {
+        const addon = [...document.querySelectorAll('.stream-entry-addons')].find((a) =>
+          a.querySelector('a[data-action-click="comment.toggleComment"]') && a.querySelector('.mt2026-reaction-trigger'));
+        if (!addon) return { missing: true };
+        const comment = addon.querySelector('a[data-action-click="comment.toggleComment"]');
+        const react = addon.querySelector('.mt2026-reaction-trigger');
+        const count = addon.querySelector('.mt2026-reaction-count') || addon.querySelector('.mt2026-summary-link');
+        if (!comment || !react || !count) return { missingControl: true };
+        const cb = comment.getBoundingClientRect();
+        const rb = react.getBoundingClientRect();
+        const nb = count.getBoundingClientRect();
+        const cs = getComputedStyle(comment);
+        const before = getComputedStyle(comment, '::before');
+        return {
+          text: (comment.textContent || '').replace(/\s+/g, ' ').trim(),
+          w: cb.width, h: cb.height, radius: cs.borderTopLeftRadius,
+          paddingTop: cs.paddingTop, paddingRight: cs.paddingRight, borderTopWidth: cs.borderTopWidth,
+          beforeContent: before.content, beforeFamily: before.fontFamily,
+          commentReactGap: rb.left - cb.right, countGap: nb.left - rb.right,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const hasIcon = !!r.beforeContent && r.beforeContent !== 'none' && /FontAwesome/i.test(r.beforeFamily || '');
+      const ok = !r.missing && !r.missingControl && r.h >= 44 && r.radius === '999px' &&
+        r.paddingTop === '0px' && r.paddingRight === '10px' && r.borderTopWidth === '1px' &&
+        hasIcon && r.commentReactGap >= 0 && r.commentReactGap <= 30 &&
+        r.countGap >= 0 && r.countGap <= 30 && !r.overflow;
       return { ok, detail: JSON.stringify(r) };
     },
   },
