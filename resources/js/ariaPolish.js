@@ -88,6 +88,62 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
             if (!$searchInput.attr('aria-label')) $searchInput.attr('aria-label', 'Search');
             if (!$searchInput.attr('placeholder')) $searchInput.attr('placeholder', 'Search');
         }
+        // Normalize invalid search autocomplete tokens and missing icon-button names.
+        document.querySelectorAll('input[autocomplete="search"]').forEach(function(el) {
+            el.setAttribute('autocomplete', 'off');
+        });
+        document.querySelectorAll('.form-button-search').forEach(function(el) {
+            if (!el.getAttribute('aria-label') && !el.getAttribute('title')) {
+                el.setAttribute('aria-label', 'Search');
+                el.setAttribute('title', 'Search');
+            }
+        });
+        // A visible card title + details is already the accessible name.
+        document.querySelectorAll('.card-space-link[aria-label]').forEach(function(el) {
+            if ((el.innerText || '').trim()) el.removeAttribute('aria-label');
+        });
+        // Marketplace card image links are intentionally removed from the tab order.
+        document.querySelectorAll('.container-modules a[tabindex="-1"][aria-hidden]').forEach(function(el) {
+            el.setAttribute('aria-hidden', 'true');
+        });
+        // Color inputs with visually hidden labels still need an explicit name.
+        document.querySelectorAll('#layout-content input[type="color"]').forEach(function(el) {
+            if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return;
+            var label = el.labels && el.labels[0] ? (el.labels[0].textContent || '').trim() : '';
+            if (!label && el.closest('.field-space-color')) label = 'Color';
+            if (label) el.setAttribute('aria-label', label);
+        });
+        // Select2 rendered boxes have no accessible name when core hides their labels.
+        if (window.jQuery) {
+            window.jQuery('select.select2-hidden-accessible').each(function() {
+                var select = this;
+                var instance = window.jQuery(select).data('select2');
+                var container = instance && instance.$container ? instance.$container[0] : null;
+                if (!container) return;
+                var label = (select.labels && select.labels[0] ? select.labels[0].textContent : '')
+                    || select.getAttribute('aria-label') || select.getAttribute('placeholder')
+                    || select.getAttribute('name') || 'Select';
+                label = (label || '').replace(/\s+/g, ' ').trim() || 'Select';
+                var selection = container.querySelector('.select2-selection[role="combobox"]');
+                if (selection) {
+                    selection.removeAttribute('aria-labelledby');
+                    selection.setAttribute('aria-label', label);
+                }
+                var rendered = container.querySelector('.select2-selection__rendered');
+                if (rendered) {
+                    if (rendered.getAttribute('role') === 'textbox') {
+                        rendered.removeAttribute('role');
+                        rendered.removeAttribute('aria-readonly');
+                    }
+                    if (rendered.tagName === 'UL') {
+                        var clears = rendered.querySelectorAll(':scope > .select2-selection__clear');
+                        for (var ci = 0; ci < clears.length; ci++) {
+                            if (rendered.parentElement) rendered.parentElement.appendChild(clears[ci]);
+                        }
+                    }
+                }
+            });
+        }
         if (document.querySelectorAll('h1').length === 0) {
             var title = (document.title || '').replace(/^\s*\(\d+\)\s*/, '').split(' - ')[0].trim();
             if (title) {

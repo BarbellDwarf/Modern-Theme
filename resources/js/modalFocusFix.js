@@ -53,6 +53,18 @@
             return true;
         },
 
+        hasFloatingLayer() {
+            var layers = document.querySelectorAll('.select2-container--open .select2-dropdown, .dropdown-menu.show, .ui-datepicker, .ProseMirror-menu-dropdown[aria-expanded="true"]');
+            for (var i = 0; i < layers.length; i++) {
+                var el = layers[i];
+                var cs = window.getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.02) continue;
+                var r = el.getBoundingClientRect();
+                if (r.width > 1 && r.height > 1) return true;
+            }
+            return false;
+        },
+
         bindModalEvents() {
             document.addEventListener('show.bs.modal', (e) => {
                 this.previouslyFocused = document.activeElement;
@@ -92,10 +104,8 @@
 
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
-                if (document.querySelector('.select2-container--open, .dropdown-menu.show, .ui-datepicker, .ProseMirror-menu-dropdown[aria-expanded="true"]')) {
-                return;
-            }
-            if (document.querySelector('.modal.show')) {
+                if (this.hasFloatingLayer()) return;
+                if (document.querySelector('.modal.show')) {
                     if (this.closeTopModal()) {
                         e.preventDefault();
                     }
@@ -177,11 +187,22 @@
 // Round 7: capture Escape before Select2's focused search field can consume/open it.
 (function () {
     'use strict';
+    function hasVisibleFloatingLayer() {
+        var layers = document.querySelectorAll('.select2-container--open .select2-dropdown, .dropdown-menu.show, .ui-datepicker, .ProseMirror-menu-dropdown[aria-expanded="true"]');
+        for (var i = 0; i < layers.length; i++) {
+            var el = layers[i];
+            var cs = window.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.02) continue;
+            var r = el.getBoundingClientRect();
+            if (r.width > 1 && r.height > 1) return true;
+        }
+        return false;
+    }
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' && e.key !== 'Esc') return;
         var modal = document.querySelector('.modal.show');
         if (!modal) return;
-        if (document.querySelector('.select2-container--open .select2-dropdown, .dropdown-menu.show, .ui-datepicker, .ProseMirror-menu-dropdown[aria-expanded="true"]')) return;
+        if (hasVisibleFloatingLayer()) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         if (window.bootstrap && window.bootstrap.Modal) {

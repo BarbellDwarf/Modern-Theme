@@ -88,7 +88,6 @@ $this->registerJs("
     <a href="<?= Url::to(['/notification/overview']) ?>" 
        class="nav-item<?= $activeItem === 'notifications' ? ' active' : '' ?>"
        data-nav-key="notifications"
-       aria-label="Notifications<?= $notificationCount > 0 ? " ($notificationCount unread)" : '' ?>"
        aria-current="<?= $activeItem === 'notifications' ? 'page' : 'false' ?>">
         <span class="nav-icon">
             <i class="fa fa-bell"></i>
@@ -98,7 +97,7 @@ $this->registerJs("
                 </span>
             <?php endif; ?>
         </span>
-        <span class="nav-label"><?= Html::encode($mobileNavLabels['notifications'] ?? 'Notifications') ?></span>
+        <span class="nav-label"><?= Html::encode($mobileNavLabels['notifications'] ?? 'Notifications') ?><?php if ($notificationCount > 0): ?><span class="sr-only"> (<?= (int)$notificationCount ?> unread)</span><?php endif; ?></span>
     </a>
 
     <!-- More Menu -->

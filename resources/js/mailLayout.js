@@ -339,7 +339,7 @@ function restructureNativeFilter() {
         link.classList.remove('btn-sm');
         link.removeAttribute('data-bs-toggle');
         link.setAttribute('role', 'button');
-        link.setAttribute('aria-label', 'Advanced conversation filters');
+        link.setAttribute('aria-label', 'Filter conversations');
         link.setAttribute('aria-expanded', wasOpen ? 'true' : 'false');
         link.setAttribute('aria-controls', 'mail-filter-menu');
         link.setAttribute('href', '#');

@@ -10,8 +10,7 @@ use humhub\helpers\Html;
 ?>
 <div class="mt2026-dashboard-composer">
     <a class="mt2026-dashboard-composer__trigger"
-       href="<?= Html::encode($composerUrl) ?>"
-       aria-label="<?= Yii::t('ModernTheme.base', 'Write a post') ?>">
+       href="<?= Html::encode($composerUrl) ?>">
         <?php if ($avatarUrl !== ''): ?>
             <?= Html::img($avatarUrl, [
                 'class' => 'mt2026-dashboard-composer__avatar',

@@ -405,7 +405,8 @@
 // At 390px the description keeps 50% and hyphenates ("up-coming"), and the
 // actions float mid-card. Give description and actions a full row each.
 @media (max-width: 767px) {
-  .mt2026-admin-content .modules-group .module-row {
+  .mt2026-admin-content .modules-group .module-row,
+  .space-content .modules-group .module-row {
     > div.col-6:not(.module-actions) {
       flex: 0 0 100%;
       max-width: 100%;
@@ -589,5 +590,19 @@
       min-width: 0;
       white-space: normal;
     }
+  }
+}
+
+
+/* Space manage module rows: actions use a wrapping horizontal row on phones. */
+@media (max-width: 767px) {
+  .space-content .modules-group .module-row > .module-actions {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: 4px;
+    white-space: normal;
   }
 }

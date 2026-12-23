@@ -13,10 +13,16 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - Notification overview header actions and filter toggle no longer overlap or add a large empty top gap, and unread dots stay aligned in the right column.
 - First-login driver.js tour popover renders on an opaque themed surface without fade transparency.
 - Light-mode module update notices meet contrast requirements.
+- Space module management rows keep Configure and Enabled actions inside the card at narrow widths instead of clipping past the right edge.
+- Long checkbox labels stay beside their control, required asterisks stay with label text, and unchecked checkbox/radio borders remain visible in both themes.
+- Marketplace update and filter controls meet contrast requirements, and the People-page FAB clearance no longer leaves 168px of dead space under Spaces or Marketplace card grids.
+- Theme-design upload actions are visible without hover on touch devices, calendar other-month dates are readable, and rich-text toolbars use neutral themed surfaces.
+- Escape closes the calendar event modal even when a hidden datepicker node is present. Select2 clear controls are valid list siblings, and Spaces/People filter selects and icon-only search buttons have accessible names.
 
 ### Changed
 - Mobile header uses the uploaded site logo or site icon as a centered 44px brand mark, with the site name as a centered two-line fallback.
 - Mobile content panels use tighter outer padding while admin sidebar and space/profile navigation panels keep their existing layout.
+- The People search FAB hides while the search bar is open.
 
 ## [1.2.0] - 2026-12-21
 

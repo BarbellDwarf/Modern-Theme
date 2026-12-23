@@ -1316,7 +1316,7 @@ body.mt2026-keyboard-open {
 
 /* mt2026-fab-clearance */
 @media (max-width: 991px) {
-  #layout-content .row.cards {
+  #layout-content .row.cards:has(> .card-people) {
     padding-bottom: 168px !important;
   }
 }
@@ -2296,7 +2296,7 @@ html[data-bs-theme="dark"] kbd {
 }
 .checkbox > label,
 .form-check-label {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
 }
 .form-check .form-text,
@@ -2480,7 +2480,7 @@ html:not([data-bs-theme="dark"]) body #layout-content small {
     min-height: 44px;
     display: block;
     align-content: center;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     padding-left: 0 !important;
     margin: 0 !important;
@@ -3075,4 +3075,127 @@ body,
   .mt2026-notification-filter-toggle {
     margin: 0 0 8px !important;
   }
+}
+
+
+/* mt2026 full audit visual/accessibility fixes */
+#layout-content .required > label.form-label::after {
+  content: "*" !important;
+  margin-left: 3px;
+}
+/* Keep native/custom checkbox and radio boundaries visible in both themes. */
+html body #layout-content input[type="checkbox"]:not(:checked):not(:indeterminate),
+html body #layout-content input[type="radio"]:not(:checked) {
+  border-color: #64748b !important;
+}
+html[data-bs-theme="dark"] body #layout-content input[type="checkbox"]:not(:checked):not(:indeterminate),
+html[data-bs-theme="dark"] body #layout-content input[type="radio"]:not(:checked) {
+  border-color: #94a3b8 !important;
+}
+/* Accent links must keep white button text rather than the generic link colour. */
+html body #layout-content a.btn.btn-accent,
+html body #layout-content a.btn.btn-accent:hover,
+html body #layout-content a.btn.btn-accent:focus {
+  color: #fff !important;
+}
+/* Calendar dimmed adjacent-month days: readable but still secondary. */
+html body #layout-content .fc .fc-other-month {
+  opacity: 1 !important;
+}
+html body #layout-content .fc .fc-other-month .fc-day-number {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+html[data-bs-theme="dark"] body #layout-content .fc .fc-other-month .fc-day-number {
+  color: #94a3b8 !important;
+}
+/* Marketplace update banner and filter buttons: AA contrast on brand orange. */
+html body .container-modules .container-module-updates {
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  color: #fff !important;
+}
+html body #layout-content .container-modules .container-module-updates > .btn-primary,
+html[data-bs-theme="dark"] body #layout-content .container-modules .container-module-updates > .btn-primary {
+  background-color: rgba(0, 0, 0, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #fff !important;
+}
+html body .container-modules .btn-outline-primary {
+  color: var(--color-primary-strong, #c3490a) !important;
+  border-color: var(--color-primary-strong, #c3490a) !important;
+}
+html body .container-modules .btn-outline-primary.active,
+html body .container-modules .btn-outline-primary:hover,
+html body .container-modules .btn-outline-primary:focus {
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  border-color: var(--color-primary-strong, #c3490a) !important;
+  color: #fff !important;
+}
+html[data-bs-theme="dark"] body .container-modules .btn-outline-primary {
+  color: var(--color-primary-light, #fdba74) !important;
+  border-color: var(--color-primary-light, #fdba74) !important;
+}
+html[data-bs-theme="dark"] body .container-modules .btn-outline-primary.active,
+html[data-bs-theme="dark"] body .container-modules .btn-outline-primary:hover,
+html[data-bs-theme="dark"] body .container-modules .btn-outline-primary:focus {
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  border-color: var(--color-primary-strong, #c3490a) !important;
+  color: #fff !important;
+}
+/* Inline legal/info links need an underline to identify them without relying on colour. */
+#layout-content .panel-body a[target="_blank"]:not(.btn) {
+  text-decoration: underline !important;
+}
+/* Calendar event-form tabs keep a 44px touch target. */
+#calendar-entry-form .calendar-entry-form-tabs .nav-link {
+  min-height: 44px !important;
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 991px), (hover: none) {
+  /* Theme-design upload fields: touch devices have no hover, keep actions visible. */
+  #layout-content .field-admin-logo-file-upload + .image-upload-container .image-upload-buttons,
+  #layout-content .field-admin-icon-file-upload + .image-upload-container .image-upload-buttons,
+  #layout-content .field-admin-loginBg-file-upload + .image-upload-container .image-upload-buttons,
+  #layout-content .field-admin-mailHeader-file-upload + .image-upload-container .image-upload-buttons {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+  }
+  #layout-content .field-admin-logo-file-upload + .image-upload-container .image-upload-buttons .btn,
+  #layout-content .field-admin-icon-file-upload + .image-upload-container .image-upload-buttons .btn,
+  #layout-content .field-admin-loginBg-file-upload + .image-upload-container .image-upload-buttons .btn,
+  #layout-content .field-admin-mailHeader-file-upload + .image-upload-container .image-upload-buttons .btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+
+/* Rich-text formatting toolbars follow neutral themed surfaces in every modal/page. */
+html body .ProseMirror-menubar {
+  background-color: var(--color-bg-secondary, #f3f4f6) !important;
+  color: var(--color-text-primary, #111827) !important;
+  border-color: var(--color-border, #e5e7eb) !important;
+}
+html[data-bs-theme="dark"] body .ProseMirror-menubar {
+  background-color: var(--color-bg-tertiary, #334155) !important;
+  color: var(--color-text-primary, #f1f5f9) !important;
+  border-color: var(--color-border, #334155) !important;
+}
+html body .ProseMirror-menubar .ProseMirror-icon,
+html body .ProseMirror-menubar button,
+html body .ProseMirror-menubar .ProseMirror-menu-dropdown,
+html body .ProseMirror-menubar .ProseMirror-menu-dropdown-item a {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+
+
+/* Search overlay replaces the floating People search button while open. */
+body:has(#mt2026-search-overlay.open) .mt2026-search-fab {
+  display: none !important;
 }
