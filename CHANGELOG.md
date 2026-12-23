@@ -27,6 +27,7 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - Mobile header uses the uploaded site logo or site icon as a centered 44px brand mark, with the site name as a centered two-line fallback.
 - Mobile content panels use tighter outer padding while admin sidebar and space/profile navigation panels keep their existing layout.
 - The People search FAB hides while the search bar is open.
+- On phones, comment rows are more compact: one action line with plain text Reply and React links, the comment menu on that line for replies and on the heading line for comments that hold replies, replies indented 16px with a reply mark, name and date on one line in the post header, a smaller comment box, and only one comment box open at a time.
 
 ## [1.2.0] - 2026-12-21
 
