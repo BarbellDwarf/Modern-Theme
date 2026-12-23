@@ -50,6 +50,133 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
         return window.location.href;
     };
 
+    var ensureVisibleLabels = function() {
+        var specs = [
+            { selector: '#createmessage-recipient', text: 'Recipients', required: true, container: '.field-createmessage-recipient' },
+            { selector: '#createmessage-title', text: 'Subject', container: '.field-createmessage-title' },
+            { selector: '#createmessage-message', text: 'Message', required: true, container: '.field-createmessage-message', message: true },
+            { selector: '#emails', text: 'Email addresses', required: true, container: '.field-emails', helpSelector: '.form-text' },
+            { selector: '#usersearch-freetext', text: 'Search users' },
+            { selector: '#usersearch-status', text: 'Status' },
+            { selector: '#spacesearch-freetext', text: 'Search spaces' },
+            { selector: '#spacesearch-visibility', text: 'Visibility' },
+            { selector: '#membershipsearch-freetext', text: 'Search members' },
+            { selector: '#membershipsearch-group_id', text: 'Group' },
+            { selector: '#addtopicform-name', text: 'Topic name', required: true },
+            { selector: '#messagetag-name', text: 'Tag name' },
+            { selector: '.mt2026-mail-search-input', text: 'Search conversations', id: 'mt2026-mail-search', wrapSelector: '.mt2026-mail-search-field' },
+            { selector: '#topicsettingsform-pickervisibility', helpOnly: true, container: '.field-topicsettingsform-pickervisibility', helpSelector: '.form-text' }
+        ];
+
+        var isVisible = function(el) {
+            if (!el) return false;
+            var rect = el.getBoundingClientRect();
+            var style = getComputedStyle(el);
+            return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+        };
+
+        var hasVisibleLabel = function(el) {
+            if (!el || !el.id) return false;
+            var labels = document.querySelectorAll('label[for]');
+            for (var i = 0; i < labels.length; i++) {
+                var candidate = labels[i];
+                if (candidate.htmlFor === el.id && (candidate.textContent || '').trim() && isVisible(candidate)) return true;
+            }
+            var wrapping = el.closest('label');
+            return !!(wrapping && (wrapping.textContent || '').trim() && isVisible(wrapping));
+        };
+
+        var attachHelp = function(el, spec) {
+            if (!spec.helpSelector) return;
+            var scope = spec.container ? el.closest(spec.container) : el.parentElement;
+            var help = scope ? scope.querySelector(spec.helpSelector) : null;
+            if (!help) return;
+            if (!help.id) help.id = 'mt2026-help-' + String(spec.selector).replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
+            var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            if (ids.indexOf(help.id) === -1) ids.push(help.id);
+            el.setAttribute('aria-describedby', ids.join(' '));
+        };
+
+        for (var s = 0; s < specs.length; s++) {
+            var spec = specs[s];
+            var el = document.querySelector(spec.selector);
+            if (!el) continue;
+            if (spec.id && !el.id) el.id = spec.id;
+            if (spec.required) {
+                if (!el.hasAttribute('aria-required') && !el.required) el.setAttribute('aria-required', 'true');
+            }
+            attachHelp(el, spec);
+            if (spec.helpOnly) continue;
+
+            if (spec.message) {
+                var messageLabelId = 'mt2026-createmessage-message-label';
+                var wrapper = el.closest('.field-createmessage-message') || el.parentElement;
+                if (!wrapper) continue;
+                var label = wrapper.querySelector('#' + messageLabelId);
+                if (!label) {
+                    label = document.createElement('label');
+                    label.id = messageLabelId;
+                    label.className = 'form-label mt2026-field-label';
+                    label.setAttribute('data-mt2026-field-label', '1');
+                    label.textContent = spec.text;
+                    if (spec.required) {
+                        var mStar = document.createElement('span');
+                        mStar.className = 'required';
+                        mStar.setAttribute('aria-hidden', 'true');
+                        mStar.textContent = '*';
+                        label.appendChild(mStar);
+                    }
+                    wrapper.insertBefore(label, wrapper.firstChild);
+                }
+                var prose = el.querySelector('.ProseMirror[contenteditable="true"], .ProseMirror');
+                var editable = prose || el;
+                editable.setAttribute('aria-labelledby', messageLabelId);
+                el.setAttribute('aria-labelledby', messageLabelId);
+                editable.removeAttribute('aria-label');
+                if (spec.required) {
+                    editable.setAttribute('aria-required', 'true');
+                    el.setAttribute('aria-required', 'true');
+                }
+                continue;
+            }
+
+            if (hasVisibleLabel(el)) continue;
+            if (el.getAttribute('data-mt2026-labeled') === '1') continue;
+
+            var fieldLabel = document.createElement('label');
+            fieldLabel.className = 'form-label mt2026-field-label';
+            if (el.id) fieldLabel.setAttribute('for', el.id);
+            fieldLabel.setAttribute('data-mt2026-field-label', '1');
+            fieldLabel.textContent = spec.text;
+            if (spec.required) {
+                var star = document.createElement('span');
+                star.className = 'required';
+                star.setAttribute('aria-hidden', 'true');
+                star.textContent = '*';
+                fieldLabel.appendChild(star);
+            }
+
+            var mount = null;
+            if (spec.wrapSelector) {
+                var wrap = el.closest(spec.wrapSelector);
+                if (wrap && wrap.parentElement) mount = { parent: wrap.parentElement, before: wrap };
+            }
+            if (!mount && spec.container) {
+                var container = el.closest(spec.container);
+                if (container) mount = { parent: container, before: container.firstChild };
+            }
+            if (!mount) {
+                var group = el.closest('.input-group');
+                if (group && group.parentElement) mount = { parent: group.parentElement, before: group };
+                else if (el.parentElement) mount = { parent: el.parentElement, before: el };
+            }
+            if (mount && mount.parent) {
+                mount.parent.insertBefore(fieldLabel, mount.before);
+                el.setAttribute('data-mt2026-labeled', '1');
+            }
+        }
+    };
+
     var fixSemantics = function() {
         $('[tabindex]').each(function() {
             var t = parseInt($(this).attr('tabindex'), 10);
@@ -137,12 +264,17 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
                     raw = raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim();
                     if (raw) label = raw.charAt(0).toUpperCase() + raw.slice(1);
                 }
-                label = String(label || '').replace(/\s+/g, ' ').trim() || 'Select';
+                label = String(label || '').replace(/\*/g, ' ').replace(/\s+/g, ' ').trim() || 'Select';
                 var selection = container.querySelector('.select2-selection[role="combobox"]');
                 if (selection) {
                     selection.removeAttribute('aria-labelledby');
                     selection.setAttribute('aria-label', label);
+                    if (select.required || select.getAttribute('aria-required') === 'true') selection.setAttribute('aria-required', 'true');
+                    var describedBy = select.getAttribute('aria-describedby');
+                    if (describedBy) selection.setAttribute('aria-describedby', describedBy);
                 }
+                var searchField = container.querySelector('.select2-search__field');
+                if (searchField) searchField.setAttribute('aria-label', label);
                 var rendered = container.querySelector('.select2-selection__rendered');
                 if (rendered) {
                     if (rendered.getAttribute('role') === 'textbox') {
@@ -158,17 +290,23 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
                 }
             });
         }
-        if (document.querySelectorAll('h1').length === 0) {
+        var generatedH1s = document.querySelectorAll('h1[data-mt2026-generated-h1]');
+        var realH1s = Array.prototype.filter.call(document.querySelectorAll('h1'), function(h) {
+            return !h.hasAttribute('data-mt2026-generated-h1');
+        });
+        if (realH1s.length > 0) {
+            for (var gh = 0; gh < generatedH1s.length; gh++) generatedH1s[gh].parentNode.removeChild(generatedH1s[gh]);
+            if (window.location.pathname.indexOf('/content/search') === 0) $(realH1s[0]).text('Search');
+        } else if (generatedH1s.length === 0) {
             var title = (document.title || '').replace(/^\s*\(\d+\)\s*/, '').split(' - ')[0].trim();
             if (title) {
-                $('<h1 class="sr-only"></h1>').text(title).prependTo('#layout-content');
+                $('<h1 class="sr-only" data-mt2026-generated-h1="1"></h1>').text(title).prependTo('#layout-content');
             }
-        } else if (window.location.pathname.indexOf('/content/search') === 0) {
-            $('h1').first().text('Search');
         }
     };
 
     var injectShareAndAria = function() {
+        ensureVisibleLabels();
         fixSemantics();
         fixInteractiveControls();
         ensureNotificationFilters();
@@ -333,36 +471,48 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
             }
         }
 
-        var headings = document.querySelectorAll('#layout-content h1, #layout-content h2, #layout-content h3, #layout-content h4, #layout-content h5, #layout-content h6');
-        var headingStack = [];
-        for (var hn = 0; hn < headings.length; hn++) {
-            var heading = headings[hn];
-            if (heading.hasAttribute('data-mt2026-heading-level')) {
-                heading.removeAttribute('aria-level');
-                heading.removeAttribute('data-mt2026-heading-level');
+        var headings = document.querySelectorAll('#layout-content h1, #layout-content h2, #layout-content h3, #layout-content h4, #layout-content h5, #layout-content h6, .modal.show h1, .modal.show h2, .modal.show h3, .modal.show h4, .modal.show h5, .modal.show h6');
+        var headingList = [];
+        var hasRealH1 = false;
+        for (var hx = 0; hx < headings.length; hx++) {
+            var candidate = headings[hx];
+            if (candidate.hasAttribute('data-mt2026-heading-level')) {
+                candidate.removeAttribute('aria-level');
+                candidate.removeAttribute('data-mt2026-heading-level');
             }
-            if (heading.closest('.sr-only,.visually-hidden,.visually-hidden-focusable,.d-none,[hidden]')) continue;
-            var hStyle = getComputedStyle(heading);
-            if (hStyle.display === 'none' || hStyle.visibility === 'hidden' || hStyle.opacity === '0') continue;
-            var hRect = heading.getBoundingClientRect();
-            if (hRect.width <= 1 || hRect.height <= 1) continue;
+            if (candidate.closest('.d-none,[hidden]')) continue;
+            var cStyle = getComputedStyle(candidate);
+            if (cStyle.display === 'none' || cStyle.visibility === 'hidden' || cStyle.opacity === '0') continue;
+            var cRect = candidate.getBoundingClientRect();
+            var cSrOnly = candidate.closest('.sr-only,.visually-hidden');
+            if ((cRect.width <= 1 || cRect.height <= 1) && !cSrOnly) continue;
+            headingList.push(candidate);
+            if (candidate.tagName === 'H1' && !candidate.hasAttribute('data-mt2026-generated-h1')) hasRealH1 = true;
+        }
+        var headingStack = [];
+        var seenLevelOne = false;
+        for (var hn = 0; hn < headingList.length; hn++) {
+            var heading = headingList[hn];
             var rawLevel = parseInt(heading.tagName.charAt(1), 10) || 1;
             while (headingStack.length && headingStack[headingStack.length - 1].tag >= rawLevel) {
                 headingStack.pop();
             }
-            var existingLevel = parseInt(heading.getAttribute('aria-level'), 10);
+            var isRealH1 = rawLevel === 1 && !heading.hasAttribute('data-mt2026-generated-h1');
             var effectiveLevel;
-            if (existingLevel) {
-                effectiveLevel = existingLevel;
+            if (isRealH1 && !seenLevelOne) {
+                effectiveLevel = 1;
             } else if (!headingStack.length) {
-                effectiveLevel = rawLevel <= 2 ? rawLevel : 1;
+                effectiveLevel = (seenLevelOne || hasRealH1) ? 2 : 1;
             } else {
                 effectiveLevel = headingStack[headingStack.length - 1].level + 1;
             }
-            if (!existingLevel && effectiveLevel !== rawLevel) {
+            if (effectiveLevel !== rawLevel) {
                 heading.setAttribute('aria-level', String(effectiveLevel));
                 heading.setAttribute('data-mt2026-heading-level', '1');
+            } else if (heading.hasAttribute('aria-level')) {
+                heading.removeAttribute('aria-level');
             }
+            if (effectiveLevel === 1) seenLevelOne = true;
             headingStack.push({ tag: rawLevel, level: effectiveLevel });
         }
         var currentPath = window.location.pathname.replace(/\/+$/, '').replace(/\/index$/, '') || '/';
@@ -533,6 +683,22 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
                 this.click();
             }
         });
+        $(document).off('.mt2026PointerFocus').on('pointerdown.mt2026PointerFocus keydown.mt2026PointerFocus', function(e) {
+            if (e.type === 'pointerdown') document.documentElement.classList.add('mt2026-pointer-focus');
+            else document.documentElement.classList.remove('mt2026-pointer-focus');
+        });
+        var focusMainContent = function() {
+            var main = document.getElementById('main-content');
+            if (!main) return;
+            try { main.focus({ preventScroll: true }); } catch (e) { main.focus(); }
+        };
+        $(document).off('.mt2026SkipLink').on('click.mt2026SkipLink', 'a[href="#main-content"], .skip-to-content', function() {
+            window.setTimeout(focusMainContent, 0);
+        });
+        $(window).off('.mt2026SkipHash').on('hashchange.mt2026SkipHash', function() {
+            if (window.location.hash === '#main-content') focusMainContent();
+        });
+        if (window.location.hash === '#main-content') window.setTimeout(focusMainContent, 0);
         $(document).off('.mt2026PolishEvents')
             .on('humhub:ready.mt2026PolishEvents humhub:stream:afterAppend.mt2026PolishEvents pjax:end.mt2026PolishEvents humhub:navigate.mt2026PolishEvents', function() {
                 injectShareAndAria();
@@ -555,6 +721,10 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
         $(document).off('.mt2026TableCell');
         $(document).off('.mt2026NotificationFilters');
         $(document).off('.mt2026Interactive');
+        $(document).off('.mt2026PointerFocus');
+        $(document).off('.mt2026SkipLink');
+        $(window).off('.mt2026SkipHash');
+        document.documentElement.classList.remove('mt2026-pointer-focus');
         $(document).off('.mt2026PolishEvents');
         if (observer) {
             observer.disconnect();

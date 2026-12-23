@@ -330,7 +330,7 @@ body.mt2026-mail-page .messagePreviewEntry {
   transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 .messagePreviewEntry:hover { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 5%, transparent) !important; }
-.messagePreviewEntry:focus-visible { outline: 2px solid var(--color-primary, #c3490a) !important; outline-offset: -2px !important; }
+.messagePreviewEntry:focus-visible { outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: -2px !important; box-shadow: none !important; }
 body.mt2026-mail-page .messagePreviewEntry.selected,
 body.mt2026-mail-page .messagePreviewEntry[aria-current="true"],
 body.mt2026-mail-page .messagePreviewEntry.active {
@@ -567,7 +567,7 @@ body.mt2026-mail-page #conversation-settings-button {
 }
 #conversation-settings-button:hover,
 #conversation-settings-button:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
-#conversation-settings-button:focus-visible { outline: 2px solid var(--color-primary, #c3490a) !important; outline-offset: 2px !important; }
+#conversation-settings-button:focus-visible { outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
 
 .mt2026-mail-settings-btn,
 body.mt2026-mail-page .mt2026-mail-settings-btn {
@@ -590,7 +590,7 @@ body.mt2026-mail-page .mt2026-mail-settings-btn {
 }
 .mt2026-mail-settings-btn:hover,
 .mt2026-mail-settings-btn:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
-.mt2026-mail-settings-btn:focus-visible { outline: 2px solid var(--color-primary, #c3490a) !important; outline-offset: 2px !important; }
+.mt2026-mail-settings-btn:focus-visible { outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
 
 body.mt2026-mail-page .mt2026-mail-back-btn,
 body.mt2026-mail-page .mt2026-mail-topbar-toggle { display: none !important; }
@@ -896,7 +896,7 @@ body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 30px !i
 body.mt2026-mail-page .richtext-create-buttons .fileinput-button:hover,
 body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle:hover { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 9%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
 body.mt2026-mail-page .richtext-create-buttons .fileinput-button:focus-visible,
-body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 9%, transparent) !important; color: var(--color-primary, #c3490a) !important; outline: 2px solid var(--color-primary, #c3490a) !important; outline-offset: 2px !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #c3490a) 24%, transparent) !important; }
+body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 9%, transparent) !important; color: var(--color-primary, #c3490a) !important; outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
 body.mt2026-mail-page .richtext-create-buttons .fileinput-button input[type="file"] { display: none !important; }
 body.mt2026-mail-page .richtext-create-buttons .reply-button,
 body.mt2026-mail-page .reply-button {
@@ -919,7 +919,7 @@ body.mt2026-mail-page .reply-button {
   cursor: pointer !important;
 }
 body.mt2026-mail-page .richtext-create-buttons .reply-button:hover,
-body.mt2026-mail-page .richtext-create-buttons .reply-button:focus-visible { background: color-mix(in srgb, var(--color-primary-strong, #b14008), #fff 10%) !important; color: #fff !important; outline: 2px solid var(--color-primary, #c3490a) !important; outline-offset: 2px !important; }
+body.mt2026-mail-page .richtext-create-buttons .reply-button:focus-visible { background: color-mix(in srgb, var(--color-primary-strong, #b14008), #fff 10%) !important; color: #fff !important; outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
 body.mt2026-mail-page .richtext-create-buttons .reply-button .fa { font-size: 17px !important; }
 
 body.mt2026-mail-page .mt2026-mail-upload-progress { margin: 6px 4px 0 !important; }

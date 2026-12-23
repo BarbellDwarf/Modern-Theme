@@ -116,7 +116,7 @@ $this->registerJs("
 </nav>
 
 <!-- Spaces Bottom Sheet -->
-<div id="mobile-spaces-sheet" class="mobile-sheet" role="dialog" aria-label="<?= Yii::t('ModernTheme.base', 'Your Spaces') ?>" aria-hidden="true">
+<div id="mobile-spaces-sheet" class="mobile-sheet" role="dialog" aria-modal="true" aria-label="<?= Yii::t('ModernTheme.base', 'Your Spaces') ?>" aria-hidden="true">
     <div class="mobile-sheet-backdrop"></div>
     <div class="mobile-sheet-content">
         <div class="mobile-sheet-handle"></div>
@@ -156,7 +156,7 @@ $this->registerJs("
 </div>
 
 <!-- More Menu Bottom Sheet -->
-<div id="mobile-more-sheet" class="mobile-sheet" role="dialog" aria-label="More options" aria-hidden="true">
+<div id="mobile-more-sheet" class="mobile-sheet" role="dialog" aria-modal="true" aria-label="More options" aria-hidden="true">
     <div class="mobile-sheet-backdrop"></div>
     <div class="mobile-sheet-content">
         <div class="mobile-sheet-handle"></div>
@@ -263,7 +263,30 @@ $this->registerJs("
         var backdrop = sheet.querySelector('.mobile-sheet-backdrop');
         var closeBtn = sheet.querySelector('.mobile-sheet-close');
         var lastTrigger = null;
+        var inerted = [];
         var focusSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])';
+
+        function setBackgroundInert(active) {
+            if (active) {
+                inerted = [];
+                var node = sheet;
+                while (node && node.parentElement && node.parentElement !== document.documentElement) {
+                    var parent = node.parentElement;
+                    Array.prototype.forEach.call(parent.children, function(sibling) {
+                        if (sibling === node) return;
+                        var tag = sibling.tagName;
+                        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK') return;
+                        if (sibling.hasAttribute('inert')) return;
+                        sibling.setAttribute('inert', '');
+                        inerted.push(sibling);
+                    });
+                    node = parent;
+                }
+            } else {
+                inerted.forEach(function(el) { el.removeAttribute('inert'); });
+                inerted = [];
+            }
+        }
 
         function visibleFocusables() {
             return Array.prototype.slice.call(sheet.querySelectorAll(focusSelector)).filter(function(el) {
@@ -281,6 +304,7 @@ $this->registerJs("
             sheet.classList.add('open');
             sheet.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
+            setBackgroundInert(true);
             focusFirst();
         }
         function closeSheet(restoreFocus) {
@@ -288,6 +312,7 @@ $this->registerJs("
             sheet.classList.remove('open');
             sheet.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+            setBackgroundInert(false);
             if (restoreFocus !== false && lastTrigger && document.documentElement.contains(lastTrigger)) {
                 try { lastTrigger.focus({ preventScroll: true }); } catch (e) { lastTrigger.focus(); }
             }

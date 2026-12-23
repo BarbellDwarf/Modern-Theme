@@ -20,6 +20,7 @@
   // Filled surfaces with white text (>=4.5:1). Links keep --color-primary.
   --color-primary-strong: #{darken($primary, 8%)};
   --color-primary-strong-hover: #{darken($primary, 12%)};
+  --color-focus-ring: var(--color-primary-strong);
   --color-accent-strong: #{darken($accent, 42%)};
   --color-accent-strong-hover: #{darken($accent, 46%)};
   --color-success-strong: #{mix(#000, $success, 30%)};

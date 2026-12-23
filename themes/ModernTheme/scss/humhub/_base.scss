@@ -150,8 +150,9 @@ button:focus-visible,
 .nav-link:focus-visible,
 .dropdown-toggle:focus-visible,
 .wall-entry .nav-link.dropdown-toggle:focus-visible {
-  outline: 2px solid var(--color-primary-strong, var(--color-primary)) !important;
+  outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary))) !important;
   outline-offset: 2px !important;
+  box-shadow: none !important;
 }
 
 

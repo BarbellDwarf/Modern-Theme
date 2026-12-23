@@ -109,7 +109,9 @@ try {
         </div>
         <!-- end: top navigation bar -->
 
-        <?= $content ?>
+        <main id="main-content" tabindex="-1">
+            <?= $content ?>
+        </main>
 
         <?php $this->endBody() ?>
     <?= Html::endTag('body') ?>

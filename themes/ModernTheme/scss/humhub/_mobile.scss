@@ -2827,8 +2827,8 @@ html body .select2-container.select2-container--open .select2-selection--multipl
 html body .select2-container .select2-selection--multiple:focus,
 html body .select2-selection--single:focus {
   border-color: var(--color-primary, #c3490a) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #c3490a) 20%, transparent) !important;
-  outline: 2px solid transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 html[data-bs-theme="dark"] body .select2-container .select2-selection--multiple,
 html[data-bs-theme="dark"] body .modal .select2-container .select2-selection--multiple {
@@ -2938,9 +2938,9 @@ html[data-bs-theme="dark"] body #layout-content .alert-danger .alert-link {
 html body #layout-content .btn:focus-visible,
 html body #layout-content .fileinput-button:focus-visible,
 html body #layout-content .dropdown-toggle:focus-visible {
-  outline: 2px solid var(--color-primary, #c3490a) !important;
+  outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important;
   outline-offset: 2px !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #c3490a) 24%, transparent) !important;
+  box-shadow: none !important;
 }
 
 
