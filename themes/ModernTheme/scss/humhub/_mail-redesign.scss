@@ -118,7 +118,7 @@ body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
   gap: 8px;
   min-width: 0;
   color: var(--color-text-primary, #0f172a) !important;
-  font-size: 19px !important;
+  font-size: var(--font-size-xl) !important;
   font-weight: 700 !important;
   letter-spacing: -0.025em;
   line-height: 1.2;
@@ -126,7 +126,7 @@ body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
   padding: 4px 2px !important;
 }
 .mt2026-mail-sidebar-title:hover { color: var(--color-primary, #c3490a) !important; }
-.mt2026-mail-sidebar-title .fa-bars { font-size: 15px; }
+.mt2026-mail-sidebar-title .fa-bars { font-size: var(--font-size-base); }
 
 #mail-conversation-create-button.mt2026-mail-new-btn,
 .mt2026-mail-new-btn {
@@ -142,7 +142,7 @@ body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
   border-radius: 10px !important;
   background: var(--color-primary-strong, #b14008) !important;
   color: #fff !important;
-  font-size: 13px !important;
+  font-size: var(--font-size-sm) !important;
   font-weight: 600 !important;
   line-height: 1 !important;
   white-space: nowrap;
@@ -152,7 +152,7 @@ body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
 }
 .mt2026-mail-new-btn:hover,
 .mt2026-mail-new-btn:focus { background: color-mix(in srgb, var(--color-primary-strong, #b14008), #000 10%) !important; color: #fff !important; }
-.mt2026-mail-new-btn .fa { font-size: 12px; }
+.mt2026-mail-new-btn .fa { font-size: var(--font-size-xs); }
 
 .mt2026-mail-filter-wrapper {
   margin: 0 !important;
@@ -216,7 +216,7 @@ body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
   background-position: 11px center !important;
   background-size: 15px 15px !important;
   color: var(--color-text-primary, #0f172a) !important;
-  font-size: 14px !important;
+  font-size: var(--font-size-sm) !important;
   line-height: 1.3 !important;
   box-shadow: none !important;
   outline: none !important;
@@ -244,14 +244,14 @@ body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
   border-radius: 10px !important;
   background: transparent !important;
   color: var(--color-text-secondary, #64748b) !important;
-  font-size: 14px !important;
+  font-size: var(--font-size-sm) !important;
   text-decoration: none !important;
   z-index: 3 !important;
 }
 .mt2026-mail-filter-toggle:hover,
 .mt2026-mail-filter-toggle:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
 #mail-filter-root.mt2026-advanced-open .mt2026-mail-filter-toggle { color: var(--color-primary, #c3490a) !important; background: color-mix(in srgb, var(--color-primary, #c3490a) 12%, transparent) !important; }
-.mt2026-mail-filter-toggle .filterCount { position: absolute; top: 2px; right: 2px; font-size: 9px; font-weight: 700; line-height: 1; color: #fff; background: var(--color-primary-strong, #b14008); border-radius: 999px; padding: 1px 4px; }
+.mt2026-mail-filter-toggle .filterCount { position: absolute; top: 2px; right: 2px; font-size: var(--font-size-xs); font-weight: 700; line-height: 1; color: #fff; background: var(--color-primary-strong, #b14008); border-radius: 999px; padding: 1px 4px; }
 
 .mt2026-mail-filter-advanced {
   display: none !important;
@@ -309,7 +309,7 @@ body.mt2026-mail-page #mail-conversation-overview #inbox {
   padding: 24px 12px !important;
   text-align: center;
   color: var(--color-text-secondary, #64748b);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   line-height: 1.45;
 }
 
@@ -363,7 +363,7 @@ body.mt2026-mail-page .messagePreviewEntry.active {
   gap: 6px;
   margin: 0 0 2px !important;
   padding: 0 !important;
-  font-size: 13px !important;
+  font-size: var(--font-size-sm) !important;
   font-weight: 600 !important;
   line-height: 1.25 !important;
   color: var(--color-text-primary, #0f172a) !important;
@@ -373,7 +373,7 @@ body.mt2026-mail-page .messagePreviewEntry.active {
 }
 .messagePreviewEntry h4 time {
   margin-left: auto;
-  font-size: 11px !important;
+  font-size: var(--font-size-xs) !important;
   font-weight: 500 !important;
   color: var(--color-text-secondary, #64748b) !important;
   white-space: nowrap;
@@ -382,7 +382,7 @@ body.mt2026-mail-page .messagePreviewEntry.active {
 .messagePreviewEntry h5 {
   margin: 0 0 2px !important;
   padding: 0 !important;
-  font-size: 13.5px !important;
+  font-size: var(--font-size-sm) !important;
   font-weight: 650 !important;
   line-height: 1.3 !important;
   color: var(--color-text-primary, #0f172a) !important;
@@ -392,7 +392,7 @@ body.mt2026-mail-page .messagePreviewEntry.active {
 }
 .messagePreviewEntry .mail-last-entry {
   margin: 0 !important;
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
   font-weight: 400 !important;
   line-height: 1.35 !important;
   color: var(--color-text-secondary, #64748b) !important;
@@ -499,7 +499,7 @@ body.mt2026-mail-page #mail-conversation-header h1 {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  font-size: 16px !important;
+  font-size: var(--font-size-base) !important;
   font-weight: 650 !important;
   line-height: 1.25 !important;
   color: var(--color-text-primary, #0f172a) !important;
@@ -516,7 +516,7 @@ body.mt2026-mail-page #mail-conversation-header small {
   padding: 0 !important;
   max-width: 100%;
   min-width: 0;
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
   line-height: 1.25 !important;
   color: var(--color-text-secondary, #64748b) !important;
   white-space: nowrap;
@@ -529,7 +529,7 @@ body.mt2026-mail-page #mail-conversation-header small {
   align-items: center;
   max-width: 100%;
   color: var(--color-text-secondary, #64748b) !important;
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
   line-height: 1.25 !important;
   text-decoration: none !important;
   vertical-align: middle;
@@ -562,7 +562,7 @@ body.mt2026-mail-page #conversation-settings-button {
   border-radius: 10px !important;
   background: transparent !important;
   color: var(--color-text-secondary, #64748b) !important;
-  font-size: 14px !important;
+  font-size: var(--font-size-sm) !important;
   cursor: pointer !important;
 }
 #conversation-settings-button:hover,
@@ -585,7 +585,7 @@ body.mt2026-mail-page .mt2026-mail-settings-btn {
   border-radius: 10px !important;
   background: transparent !important;
   color: var(--color-text-secondary, #64748b) !important;
-  font-size: 14px !important;
+  font-size: var(--font-size-sm) !important;
   cursor: pointer !important;
 }
 .mt2026-mail-settings-btn:hover,
@@ -606,7 +606,7 @@ body.mt2026-mail-page .mt2026-mail-back-btn {
   border-radius: 10px;
   color: var(--color-text-primary, #0f172a) !important;
   text-decoration: none !important;
-  font-size: 20px;
+  font-size: var(--font-size-xl);
   line-height: 1;
   flex: 0 0 auto;
 }
@@ -666,7 +666,7 @@ body.mt2026-mail-page .mail-conversation-entry > .d-flex {
   border-radius: 50% !important;
   background: transparent !important;
   color: var(--color-text-secondary, #64748b) !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
   text-decoration: none !important;
 }
 .mail-conversation-entry .conversation-edit-button:hover,
@@ -704,7 +704,7 @@ body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content {
   border: 1px solid var(--color-border-light, #e2e8f0) !important;
   background: var(--color-bg-secondary, #f1f5f9) !important;
   color: var(--color-text-primary, #0f172a) !important;
-  font-size: 14.5px !important;
+  font-size: var(--font-size-base) !important;
   line-height: 1.45 !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
   overflow-wrap: anywhere;
@@ -728,7 +728,7 @@ body.mt2026-mail-page .conversation-entry-content .markdown-render a { color: in
 body.mt2026-mail-page .conversation-entry-content .author-label {
   display: block;
   margin-bottom: 3px;
-  font-size: 11px !important;
+  font-size: var(--font-size-xs) !important;
   font-weight: 600;
   line-height: 1.2;
   opacity: 0.8;
@@ -738,7 +738,7 @@ body.mt2026-mail-page .conversation-entry-time {
   float: none !important;
   margin-top: 4px !important;
   padding: 0 !important;
-  font-size: 10.5px !important;
+  font-size: var(--font-size-xs) !important;
   line-height: 1 !important;
   color: inherit !important;
   opacity: 0.72;
@@ -747,7 +747,7 @@ body.mt2026-mail-page .conversation-entry-time {
 }
 body.mt2026-mail-page .conversation-entry-content:not(.own) .conversation-entry-time { color: var(--color-text-secondary, #64748b) !important; opacity: 1; }
 body.mt2026-mail-page .conversation-entry-badge { text-align: center; padding: 12px 0 6px !important; }
-body.mt2026-mail-page .conversation-entry-badge span { box-shadow: none !important; border: 1px solid var(--color-border-light, #e2e8f0); background: var(--color-bg-secondary, #f1f5f9) !important; color: var(--color-text-secondary, #64748b) !important; border-radius: 999px !important; padding: 3px 10px !important; font-size: 11px !important; font-weight: 600; text-transform: none !important; }
+body.mt2026-mail-page .conversation-entry-badge span { box-shadow: none !important; border: 1px solid var(--color-border-light, #e2e8f0); background: var(--color-bg-secondary, #f1f5f9) !important; color: var(--color-text-secondary, #64748b) !important; border-radius: 999px !important; padding: 3px 10px !important; font-size: var(--font-size-xs) !important; font-weight: 600; text-transform: none !important; }
 
 /* composer */
 body.mt2026-mail-page .mt2026-mail-composer-dock {
@@ -834,7 +834,7 @@ body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror {
   border-radius: 0 !important;
   background: transparent !important;
   color: var(--color-text-primary, #0f172a) !important;
-  font-size: 15px !important;
+  font-size: var(--font-size-base) !important;
   line-height: 1.45 !important;
   outline: none !important;
   box-shadow: none !important;
@@ -887,12 +887,12 @@ body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle {
   background: transparent !important;
   box-shadow: none !important;
   color: var(--color-text-secondary, #64748b) !important;
-  font-size: 16px !important;
+  font-size: var(--font-size-base) !important;
   line-height: 1 !important;
   cursor: pointer !important;
   position: relative;
 }
-body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 30px !important; min-width: 30px !important; font-size: 12px !important; }
+body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 30px !important; min-width: 30px !important; font-size: var(--font-size-xs) !important; }
 body.mt2026-mail-page .richtext-create-buttons .fileinput-button:hover,
 body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle:hover { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 9%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
 body.mt2026-mail-page .richtext-create-buttons .fileinput-button:focus-visible,
@@ -913,14 +913,14 @@ body.mt2026-mail-page .reply-button {
   border-radius: 50% !important;
   background: var(--color-primary-strong, #b14008) !important;
   color: #fff !important;
-  font-size: 17px !important;
+  font-size: var(--font-size-lg) !important;
   line-height: 1 !important;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2) !important;
   cursor: pointer !important;
 }
 body.mt2026-mail-page .richtext-create-buttons .reply-button:hover,
 body.mt2026-mail-page .richtext-create-buttons .reply-button:focus-visible { background: color-mix(in srgb, var(--color-primary-strong, #b14008), #fff 10%) !important; color: #fff !important; outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
-body.mt2026-mail-page .richtext-create-buttons .reply-button .fa { font-size: 17px !important; }
+body.mt2026-mail-page .richtext-create-buttons .reply-button .fa { font-size: var(--font-size-lg) !important; }
 
 body.mt2026-mail-page .mt2026-mail-upload-progress { margin: 6px 4px 0 !important; }
 body.mt2026-mail-page .mt2026-mail-upload-preview { margin: 8px 0 0 !important; }
@@ -1097,7 +1097,7 @@ html[data-bs-theme="dark"] .mt2026-mail-page .modal-footer { background: #111827
   body.mt2026-mail-page .mt2026-mail-settings-btn { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
   body.mt2026-mail-page .mt2026-mail-index .conversation-entry-list { padding: 14px 12px 6px !important; }
   body.mt2026-mail-page .conversation-entry-content,
-  body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content { max-width: 82% !important; font-size: 15px !important; padding: 9px 12px !important; }
+  body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content { max-width: 82% !important; font-size: var(--font-size-base) !important; padding: 9px 12px !important; }
   body.mt2026-mail-page .mail-conversation-entry .conversation-menu { opacity: 0.7 !important; }
   body.mt2026-mail-page .mail-conversation-entry .conversation-edit-button,
   body.mt2026-mail-page .mail-conversation-entry .conversation-menu .btn { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }
@@ -1187,11 +1187,11 @@ body.mt2026-mail-page .mt2026-mail-filter-toggle {
 }
 body.mt2026-mail-page .mt2026-mail-filter-toggle > .fa,
 body.mt2026-mail-page .mt2026-mail-filter-toggle > i {
-  font-size: 15px !important;
+  font-size: var(--font-size-base) !important;
   line-height: 1 !important;
 }
 body.mt2026-mail-page .mt2026-mail-filter-toggle .filterCount {
-  font-size: 9px !important;
+  font-size: var(--font-size-xs) !important;
 }
 body.mt2026-mail-page #conversation-tags-root {
   display: flex !important;
@@ -1211,7 +1211,7 @@ body.mt2026-mail-page #conversation-tags-root:empty { display: none !important; 
 body.mt2026-mail-page #conversation-tags-root .my-tags-label {
   display: inline-flex !important;
   align-items: center !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
   font-weight: 600 !important;
   color: var(--color-text-secondary, #64748b) !important;
   padding: 0 !important;
@@ -1228,7 +1228,7 @@ body.mt2026-mail-page #conversation-tags-root .badge {
   border-radius: 999px !important;
   background: color-mix(in srgb, var(--color-primary, #c3490a) 12%, transparent) !important;
   color: var(--color-primary, #c3490a) !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
   line-height: 1 !important;
   box-shadow: none !important;
 }
@@ -1247,7 +1247,7 @@ body.mt2026-mail-page #conversation-tags-root .badge {
     box-shadow: none !important;
   }
   body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-edit-button .fa {
-    font-size: 14px !important;
+    font-size: var(--font-size-sm) !important;
   }
   body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-menu {
     opacity: 0.85 !important;
@@ -1327,7 +1327,7 @@ html body.mt2026-mail-page #mail-conversation-root #conversation-tags-root > .my
   margin: 0 !important;
   padding: 0 !important;
   min-height: 0 !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
   color: var(--color-text-secondary, #64748b) !important;
@@ -1344,7 +1344,7 @@ html body.mt2026-mail-page #mail-conversation-root #conversation-tags-root .badg
   box-shadow: none !important;
   background: color-mix(in srgb, var(--color-primary, #c3490a) 12%, transparent) !important;
   color: var(--color-primary, #c3490a) !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
 }
 @media (max-width: 991px) {
   html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .conversation-edit-button.time.badge.btn-icon-only,
@@ -1363,7 +1363,7 @@ html body.mt2026-mail-page #mail-conversation-root #conversation-tags-root .badg
   }
   html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .conversation-edit-button .fa,
   html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .btn .fa {
-    font-size: 14px !important;
+    font-size: var(--font-size-sm) !important;
   }
   html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu {
     opacity: 0.85 !important;
@@ -1401,7 +1401,7 @@ html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #convers
   margin: 0 !important;
   padding: 0 !important;
   color: var(--color-text-secondary, #64748b) !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
   font-weight: 600 !important;
   line-height: 1 !important;
 }
@@ -1444,7 +1444,7 @@ html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #convers
     box-shadow: none !important;
   }
   html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .conversation-edit-button .fa {
-    font-size: 14px !important;
+    font-size: var(--font-size-sm) !important;
   }
 }
 
@@ -1495,7 +1495,7 @@ body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-co
   border: 0 !important;
   background: transparent !important;
   color: var(--color-text-primary, #0f172a) !important;
-  font-size: 14px !important;
+  font-size: var(--font-size-sm) !important;
   line-height: 1.4 !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1514,7 +1514,7 @@ body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-co
   border-radius: 999px !important;
   background: var(--color-bg-secondary, #f1f5f9) !important;
   color: var(--color-text-primary, #0f172a) !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
   line-height: 1.4 !important;
 }
 body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-selection__choice__remove {
@@ -1543,7 +1543,7 @@ body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .message-ta
   width: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
 }
 body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .manage-tags-link {
   display: inline-flex !important;
@@ -1557,7 +1557,7 @@ body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .manage-tag
   border-radius: 8px !important;
   background: transparent !important;
   color: var(--color-primary, #c3490a) !important;
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
   font-weight: 600 !important;
   line-height: 1 !important;
   text-decoration: none !important;
@@ -1635,7 +1635,7 @@ body.mt2026-mail-page .mail-conversation-entry.own .conversation-entry-content .
 @media (max-width: 767px) {
   html body.mt2026-mail-page .mt2026-mail-search-input,
   html body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-search__field {
-    font-size: 16px !important;
+    font-size: var(--font-size-base) !important;
   }
 }
 

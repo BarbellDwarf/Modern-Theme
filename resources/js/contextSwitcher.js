@@ -241,12 +241,26 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         return path.replace(/\/+$/, '') || '/';
     };
 
+    var getRouteContext = function(path) {
+        if (/^\/mail(?:\/|$)/.test(path)) {
+            return { label: 'Messages', icon: '<i class="fa fa-envelope" aria-hidden="true"></i>' };
+        }
+        if (/^\/calendar(?:\/|$)/.test(path)) {
+            return { label: 'Calendar', icon: '<i class="fa fa-calendar" aria-hidden="true"></i>' };
+        }
+        if (/^\/(?:user\/)?people(?:\/|$)/.test(path) || path === '/people') {
+            return { label: 'Directory', icon: '<i class="fa fa-users" aria-hidden="true"></i>' };
+        }
+        return null;
+    };
+
     var updateActiveState = function() {
         var $label = $('.context-switcher-button .context-label');
         var $icon = $('.context-switcher-button .context-icon');
         var path = normalizePath(window.location.pathname);
 
         if (!$label.length) return;
+        var routeContext = getRouteContext(path);
 
         // Recompute active item from current URL (important on PJAX navigation where
         // topbar isn't fully re-rendered).
@@ -264,12 +278,22 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
             }).first();
         }
 
+        if (!$activeItem.length && routeContext) {
+            $activeItem = $('#context-general-list .context-item[data-context-key="people"]').first();
+        }
+
         if ($activeItem.length) {
             $activeItem.addClass('active');
-        } else {
+        } else if (!routeContext) {
             // Fallback to any pre-marked active item from server render.
             $activeItem = $serverActive;
             $activeItem.addClass('active');
+        }
+
+        if (routeContext) {
+            $label.text(routeContext.label);
+            if ($icon.length) $icon.html(routeContext.icon);
+            return;
         }
 
         // Never replace the icon class here: server-rendered icon can be an <img>.

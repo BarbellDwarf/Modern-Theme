@@ -158,7 +158,7 @@
   .wall-entry-header-info > h4 {
     font-weight: $font-weight-semibold;
     color: var(--color-text-primary);
-    font-size: 14.5px;
+    font-size: var(--font-size-base);
     line-height: 1.3;
     margin: 0 0 2px;
   }
@@ -184,7 +184,7 @@
     gap: 6px;
     min-width: 0;
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 500;
     line-height: 1.35;
     color: var(--color-text-muted);
@@ -196,7 +196,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 12px;
+      font-size: var(--font-size-xs);
       font-weight: 500;
     }
 
@@ -231,7 +231,7 @@
 
     time.tt.timeago {
       flex: 0 0 auto;
-      font-size: 12px;
+      font-size: var(--font-size-xs);
       font-weight: 500;
       color: var(--color-text-muted);
     }
@@ -280,7 +280,7 @@
 
     > h5 .wall-entry-icons {
       margin-left: 4px;
-      font-size: 12px;
+      font-size: var(--font-size-xs);
     }
   }
 }
@@ -409,7 +409,7 @@
   min-height: 36px;
   padding-top: 8px;
   padding-bottom: 8px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   line-height: 1.2;
 }
 
@@ -449,7 +449,7 @@
   visibility: visible !important;
 
   &::before {
-    font-size: 18px !important;
+    font-size: var(--font-size-lg) !important;
     color: var(--color-text-secondary, #4b5563) !important;
   }
 
@@ -475,7 +475,7 @@
 }
 
 .stream-entry-addons .wall-entry-controls.wall-entry-links > * {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 // Post footer comment/addon links: one pill treatment at every width.
@@ -490,7 +490,7 @@
     border-radius: 999px;
     border: 1px solid var(--color-border, #e5e7eb);
     color: var(--color-text-secondary, #4b5563) !important;
-    font-size: 12.5px !important;
+    font-size: var(--font-size-xs) !important;
     font-weight: 500;
     text-decoration: none;
     background: transparent;
@@ -508,7 +508,7 @@
 
     .comment-count {
       color: var(--color-primary, #1e6ad6);
-      font-size: 12px !important;
+      font-size: var(--font-size-xs) !important;
     }
   }
 
@@ -517,7 +517,7 @@
     display: inline-block;
     font-family: FontAwesome;
     margin-right: 4px;
-    font-size: 14px !important;
+    font-size: var(--font-size-sm) !important;
     vertical-align: -2px;
   }
 }
@@ -535,7 +535,7 @@
   visibility: visible !important;
 
   &::before {
-    font-size: 18px !important;
+    font-size: var(--font-size-lg) !important;
     color: var(--color-text-secondary, #4b5563) !important;
   }
 
@@ -550,14 +550,14 @@
 }
 
 .wall-entry-controls .likeCount {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   line-height: 1.2;
 }
 
 // Dashboard single-stream return control.
 .back_button_holder .btn {
   min-height: 36px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 // Space feed filter was a 70x19 target with a 10.5px label.
@@ -567,7 +567,7 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 10px;
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   line-height: 1;
 }
 
@@ -625,14 +625,14 @@
   .stream-entry .timestamp,
   .stream-entry .time,
   .stream-entry-meta {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.4;
   }
 
   // Icons in the same meta row stay at 12px so the row still fits one line.
   .wall-entry .wall-entry-header h4 .time i,
   .wall-entry .wall-entry-header h4 .time span {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -649,7 +649,7 @@
   .wall-entry-header-info h5 time,
   .wall-entry-header-info h5 .wall-entry-icons,
   .wall-entry-header-info h5 .wall-entry-icons i {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -663,7 +663,7 @@
 
   &::after {
     content: "Save";
-    font-size: 12.5px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     margin-left: 6px;
   }
@@ -686,7 +686,7 @@
   background: transparent;
   color: var(--color-text-secondary, #4b5563);
   cursor: pointer;
-  font-size: 18px;
+  font-size: var(--font-size-lg);
   line-height: 1;
   flex: 0 0 auto;
 
@@ -696,7 +696,7 @@
   }
 
   .fa {
-    font-size: 18px;
+    font-size: var(--font-size-lg);
   }
 }
 
@@ -716,7 +716,7 @@
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   padding: 8px 14px;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms ease-in-out;

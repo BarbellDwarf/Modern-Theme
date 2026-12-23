@@ -84,7 +84,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
 @media (max-width: 991px) {
   body.mt2026-mail-page.mt2026-mail-has-conversation.mail-list-open #mail-conversation-overview .panel-heading::after {
     content: '✕';
-    font-size: 20px;
+    font-size: var(--font-size-xl);
     cursor: pointer;
     color: var(--color-text-secondary);
     padding: 8px;
@@ -113,7 +113,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
   h4 {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--font-size-base);
     font-weight: 600;
     color: var(--color-text-primary);
     white-space: nowrap;
@@ -123,7 +123,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
   p {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     white-space: nowrap;
     overflow: hidden;
@@ -141,7 +141,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
   border: none;
   background: transparent;
   color: var(--color-text-primary);
-  font-size: 18px;
+  font-size: var(--font-size-lg);
   cursor: pointer;
   border-radius: 6px;
   flex-shrink: 0;
@@ -168,7 +168,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
   border: none;
   background: transparent;
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: var(--font-size-xl);
   cursor: pointer;
   border-radius: 6px;
   flex-shrink: 0;
@@ -189,7 +189,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
   border: none;
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 16px;
+  font-size: var(--font-size-base);
   cursor: pointer;
   border-radius: 6px;
   flex-shrink: 0;
@@ -221,7 +221,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
     border-radius: 18px;
     background: var(--color-bg-primary);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-family: inherit;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
     -webkit-appearance: none;
@@ -243,7 +243,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
     left: 10px;
     pointer-events: none;
     color: var(--color-text-muted, #6b7280);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     z-index: 1;
   }
 }
@@ -415,7 +415,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
   .mail-conversation-entry .conversation-entry-content {
     max-width: min(85%, 760px);
-    font-size: calc(14px * var(--mt2026-mail-font-scale, 1));
+    font-size: calc(var(--font-size-sm) * var(--mt2026-mail-font-scale, 1));
   }
 
   body.mt2026-mail-fullscreen #mail-conversation-root .mt2026-mail-composer-dock {
@@ -464,7 +464,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
   }
 
   .mail-header-title h4 {
-    font-size: 14px;
+    font-size: var(--font-size-sm);
   }
 
   .mail-header-title p {
@@ -716,12 +716,12 @@ body.mt2026-mail-page .mobile-bottom-nav {
   padding: 40px 20px;
   text-align: center;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   line-height: 1.5;
   min-height: 120px;
 
   .mt2026-mail-empty-state__icon {
-    font-size: 36px;
+    font-size: var(--font-size-4xl);
     margin-bottom: 12px;
     opacity: 0.5;
   }
@@ -734,7 +734,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
   .mt2026-mail-empty-state__text {
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
   }
 }
 
@@ -763,7 +763,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
   border-radius: 10px;
   background: var(--color-primary-strong);
   color: #fff;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1;
   box-shadow: 0 0 0 2px var(--color-bg-primary), 0 2px 4px rgba(30, 106, 214, 0.35);

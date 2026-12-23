@@ -21,7 +21,7 @@
   padding: 10px 14px;
   margin: 0;
   position: relative;
-  font-size: calc(14px * var(--mt2026-mail-font-scale, 1));
+  font-size: calc(var(--font-size-sm) * var(--mt2026-mail-font-scale, 1));
 
   // Own message — Telegram-style primary bubble
   &.own {
@@ -73,7 +73,7 @@
   text-align: right;
   white-space: nowrap;
   line-height: 1.1;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .mail-conversation-entry.own > .d-flex {

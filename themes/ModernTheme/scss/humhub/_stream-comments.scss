@@ -124,7 +124,7 @@
       color: var(--color-text-muted);
 
       > * {
-        font-size: 12.5px;
+        font-size: var(--font-size-xs);
         line-height: 1;
       }
 
@@ -170,7 +170,7 @@ html body .comment .single-comment .wall-entry-controls a[data-action-click="com
   margin-right: 0;
   border: 0;
   background: transparent;
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
   line-height: 1;
   color: var(--color-text-muted) !important;
   text-decoration: none;
@@ -190,7 +190,7 @@ html body .comment .single-comment .wall-entry-controls a[data-action-click="com
 
 .mt2026-thread-chevron {
   display: inline-block;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   transition: transform var(--transition-fast);
 }
 
@@ -212,7 +212,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
   text-align: left;
 
   > * {
-    font-size: 12.5px;
+    font-size: var(--font-size-xs);
     line-height: 1;
   }
 
@@ -315,14 +315,14 @@ a.mt2026-thread-open .mt2026-thread-chevron {
   flex: 0 0 auto;
   min-height: 40px;
   padding: var(--space-1) var(--space-3);
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
 }
 
 .content_edit .richtext-create-buttons .btn-comment-submit {
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
 }
 
 .content_edit .mt2026-edit-cancel {
@@ -333,7 +333,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
   min-height: 44px;
   margin-right: 8px;
   padding: var(--space-1) var(--space-3);
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -557,11 +557,11 @@ a.mt2026-thread-open .mt2026-thread-chevron {
 }
 
 .nested-comments-root .comment-heading {
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
 }
 
 .nested-comments-root .content {
-  font-size: 13px !important;
+  font-size: var(--font-size-sm) !important;
 }
 
 // Reply composer: same shape as the main one, sized for the thread column.
@@ -719,7 +719,7 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
                 min-height: 44px !important;
                 min-width: 44px;
                 padding: 0 2px !important;
-                font-size: 12.5px !important;
+                font-size: var(--font-size-xs) !important;
             }
         }
     }
@@ -731,7 +731,7 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
         border: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
-        font-size: 12.5px !important;
+        font-size: var(--font-size-xs) !important;
     }
 
     .comment .nested-comments-root {

@@ -78,7 +78,7 @@
     }
 
     .profile-header-tags {
-        font-size: 0.85rem;
+        font-size: var(--font-size-sm);
         color: var(--color-text-secondary, #6b7280);
     }
 }
@@ -241,11 +241,11 @@
 @media (min-width: 992px) {
     .panel-profile .panel-profile-header .img-profile-data {
         h1 a {
-            font-size: 26px;
+            font-size: var(--font-size-3xl);
         }
 
         h2 {
-            font-size: 14px;
+            font-size: var(--font-size-sm);
         }
     }
 
@@ -382,7 +382,7 @@
     }
 
     .panel-profile .panel-profile-header .profile-user-photo-container .space-acronym span {
-        font-size: 18px !important;
+        font-size: var(--font-size-lg) !important;
         line-height: 1 !important;
     }
 
@@ -405,7 +405,7 @@
         h1 {
             max-width: 100% !important;
             margin: 0 0 2px !important;
-            font-size: 18px !important;
+            font-size: var(--font-size-lg) !important;
             line-height: 1.3 !important;
             white-space: normal !important;
             overflow: hidden !important;
@@ -416,7 +416,7 @@
             display: -webkit-box;
             overflow: hidden;
             color: var(--color-text-primary, #111827) !important;
-            font-size: 18px !important;
+            font-size: var(--font-size-lg) !important;
             font-weight: 700 !important;
             line-height: 1.3 !important;
             text-shadow: none !important;
@@ -432,7 +432,7 @@
             margin: 0 !important;
             overflow: hidden !important;
             color: var(--color-text-muted, #6b7280) !important;
-            font-size: 14px !important;
+            font-size: var(--font-size-sm) !important;
             font-weight: 400 !important;
             line-height: 1.4 !important;
             white-space: normal !important;
@@ -505,13 +505,13 @@
 
     .panel-profile .statistics .entry .count {
         color: var(--color-text-primary, #111827);
-        font-size: 13px;
+        font-size: var(--font-size-sm);
         font-weight: 600;
     }
 
     .panel-profile .statistics .entry .title {
         color: var(--color-text-muted, #6b7280);
-        font-size: 13px;
+        font-size: var(--font-size-sm);
     }
 }
 

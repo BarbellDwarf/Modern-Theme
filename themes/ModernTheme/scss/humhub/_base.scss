@@ -65,7 +65,7 @@ body > .profile-layout-container {
     }
     
     body {
-        font-size: 17px;
+        font-size: var(--font-size-lg);
     }
     
     // Compact panels on mobile
@@ -129,7 +129,7 @@ body > .profile-layout-container {
 // Ultra-wide (4K+) optimizations
 @media (min-width: 2560px) {
     body {
-        font-size: 17px;
+        font-size: var(--font-size-lg);
     }
 }
 

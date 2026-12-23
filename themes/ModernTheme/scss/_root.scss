@@ -123,15 +123,16 @@
   --font-family-headings: #{$font-family-headings};
   --font-family-monospace: #{$font-family-monospace};
   
-  --font-size-xs: #{$font-size-xs};
-  --font-size-sm: #{$font-size-sm};
-  --font-size-base: #{$font-size-base};
-  --font-size-lg: #{$font-size-lg};
-  --font-size-xl: #{$font-size-xl};
-  --font-size-2xl: #{$font-size-2xl};
-  --font-size-3xl: #{$font-size-3xl};
-  --font-size-4xl: #{$font-size-4xl};
-  --font-size-5xl: #{$font-size-5xl};
+  // DESIGN.md scale in px so rendered computed values do not shrink under HumHub's 14px root.
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+  --font-size-4xl: 36px;
+  --font-size-5xl: 48px;
   
   // ============================================
   // BORDER RADIUS TOKENS

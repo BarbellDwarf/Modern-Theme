@@ -42,6 +42,10 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                 ]) ?>
             <?php elseif ($currentContext === 'people'): ?>
                 <i class="fa fa-users" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'mail'): ?>
+                <i class="fa fa-envelope" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'calendar'): ?>
+                <i class="fa fa-calendar" aria-hidden="true"></i>
             <?php else: ?>
                 <span class="context-initial">
                     D
@@ -56,7 +60,11 @@ use humhub\modules\space\widgets\Image as SpaceImage;
         } elseif ($currentContext === 'space') {
             $buttonLabel = 'Space';
         } elseif ($currentContext === 'people') {
-            $buttonLabel = 'People';
+            $buttonLabel = 'Directory';
+        } elseif ($currentContext === 'mail') {
+            $buttonLabel = Yii::t('base', 'Messages');
+        } elseif ($currentContext === 'calendar') {
+            $buttonLabel = Yii::t('base', 'Calendar');
         } elseif ($currentContext === 'profile') {
             $buttonLabel = $user->displayName ?? 'Navigate';
         } else {
@@ -122,7 +130,7 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                    data-search-name="people directory members">
                     <span class="item-icon"><i class="fa fa-users"></i></span>
                     <span class="item-label">
-                        <span class="item-name"><?= Yii::t('base', 'People') ?></span>
+                        <span class="item-name"><?= Yii::t('base', 'Directory') ?></span>
                     </span>
                 </a>
                 <a href="<?= Html::encode($profileUrl ?? Url::to(['/user/profile'])) ?>"

@@ -93,7 +93,7 @@
 
 .mt2026-profile-initials {
   color: #fff;
-  font-size: 2rem;
+  font-size: var(--font-size-3xl);
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -138,25 +138,25 @@
   .tt.timeago,
   time.tt,
   .time {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   .comment-count {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   .badge {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
     padding: 3px 8px; // larger type without pushing a tab past 44px
   }
 
   .btn-outline-accent b,
   .btn-sm b {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   small {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   // Small button variants, plus the accent/warning defaults on admin pages,
@@ -165,24 +165,24 @@
   .btn-accent,
   .btn-warning,
   .btn-outline-accent {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   // Mail conversation list uses bare <time>; calendar uses bare spans in the
   // FullCalendar day header. Neither carries a class the rules above can catch.
   time,
   .fc-day-header span {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   .modules-updates-info {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 }
 
 .card small,
 .panel small {
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
 }
 
 html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {

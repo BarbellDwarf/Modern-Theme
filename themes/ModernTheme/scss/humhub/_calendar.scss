@@ -82,7 +82,7 @@ html body #layout-content .fc {
     .fc-timeGridWeek-button,
     .fc-timeGridDay-button,
     .fc-listWeek-button {
-      font-size: 12px;
+      font-size: var(--font-size-xs);
     }
 
     .fc-toolbar-title {
@@ -436,7 +436,7 @@ html body #layout-content .fc {
     color: #fff;
     background: var(--color-primary-strong);
     border-radius: 9999px;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     line-height: 1;
   }

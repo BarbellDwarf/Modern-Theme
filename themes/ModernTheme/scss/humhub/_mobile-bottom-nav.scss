@@ -52,7 +52,7 @@
             }
 
             .nav-icon {
-                font-size: 22px;
+                font-size: var(--font-size-2xl);
                 margin-bottom: 3px;
                 transition: transform $transition-fast, font-size $transition-fast;
                 position: relative;
@@ -72,7 +72,7 @@
             }
 
             .nav-label {
-                font-size: 13px;
+                font-size: var(--font-size-sm);
                 font-weight: 500;
                 line-height: 1.2;
                 white-space: nowrap;
@@ -90,7 +90,7 @@
                 min-height: 18px;
                 height: auto;
                 padding: 0 5px;
-                font-size: 11px;
+                font-size: var(--font-size-xs);
                 font-weight: 600;
                 line-height: 1.1;
                 font-variant-numeric: tabular-nums;
@@ -129,7 +129,7 @@
                 }
 
                 .nav-icon {
-                    font-size: 22px;
+                    font-size: var(--font-size-2xl);
                 }
 
                 .nav-label {
@@ -427,14 +427,14 @@
 
 .mobile-space-initials {
     color: #fff;
-    font-size: 14px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 
 .mobile-space-name {
     flex: 1;
     font-weight: 500;
-    font-size: 0.9375rem;
+    font-size: var(--font-size-base);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -501,19 +501,19 @@
   border-radius: 10px;
   background: var(--color-primary-strong);
   color: #fff;
-  font-size: 16px;
+  font-size: var(--font-size-base);
   flex-shrink: 0;
 }
 
 .mobile-more-label {
   flex: 1;
-  font-size: 16px;
+  font-size: var(--font-size-base);
   font-weight: $font-weight-medium;
 }
 
 .mobile-more-arrow {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 // Dark mode inline toggle row
@@ -553,7 +553,7 @@
   border: none;
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 16px;
+  font-size: var(--font-size-base);
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
   -webkit-tap-highlight-color: transparent;

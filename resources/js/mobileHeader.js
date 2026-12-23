@@ -19,6 +19,7 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
                 || $(this).find('[data-action-click*="dark-mode"], a[href*="/dark-mode"]').length > 0;
         });
 
+        $mail.addClass('mt2026-header-mail-extra');
         $mail.add($dark).addClass('mt2026-header-extra');
 
         return {mail: $mail, dark: $dark};

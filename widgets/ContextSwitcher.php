@@ -69,6 +69,8 @@ class ContextSwitcher extends Widget
 
     private function detectCurrentContext(string $route): string
     {
+        if (str_contains($route, 'mail')) return 'mail';
+        if (str_contains($route, 'calendar')) return 'calendar';
         if (str_contains($route, 'dashboard')) return 'dashboard';
         if (str_contains($route, 'user/people') || str_contains($route, 'people')) return 'people';
         if (str_contains($route, 'space/')) return 'space';
@@ -225,6 +227,15 @@ class ContextSwitcher extends Widget
         if ($context === 'space' && $currentSpace) {
             return $currentSpace->name;
         }
+        if ($context === 'mail') {
+            return Yii::t('base', 'Messages');
+        }
+        if ($context === 'calendar') {
+            return Yii::t('base', 'Calendar');
+        }
+        if ($context === 'people') {
+            return Yii::t('base', 'Directory');
+        }
         if ($context === 'profile') {
             return Yii::t('base', 'Profile');
         }
@@ -233,6 +244,15 @@ class ContextSwitcher extends Widget
 
     private function buildRecentIcon(string $context): string
     {
+        if ($context === 'mail') {
+            return 'envelope';
+        }
+        if ($context === 'calendar') {
+            return 'calendar';
+        }
+        if ($context === 'people') {
+            return 'users';
+        }
         if ($context === 'space') {
             return 'users';
         }

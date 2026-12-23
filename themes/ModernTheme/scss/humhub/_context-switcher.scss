@@ -71,7 +71,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
+        font-size: var(--font-size-xs);
         font-weight: 700;
         background: var(--cs-icon-bg);
         color: var(--cs-text);
@@ -155,7 +155,7 @@
 
       .section-header {
         padding: 6px 10px 4px;
-        font-size: 11px;
+        font-size: var(--font-size-xs);
         font-weight: $font-weight-semibold;
         color: var(--cs-text-muted);
         text-transform: uppercase;
@@ -193,7 +193,7 @@
           border-radius: var(--radius);
           background: var(--cs-icon-bg);
           color: var(--cs-text);
-          font-size: 13px;
+          font-size: var(--font-size-sm);
 
           .item-initial {
             width: 100%;
@@ -201,7 +201,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
+            font-size: var(--font-size-sm);
             font-weight: 700;
             background: var(--cs-icon-bg);
             color: var(--cs-text);
@@ -231,12 +231,12 @@
           .item-name {
             @include text-truncate;
             font-weight: $font-weight-medium;
-            font-size: 14px;
+            font-size: var(--font-size-sm);
           }
 
           .item-meta {
             display: block;
-            font-size: 11px;
+            font-size: var(--font-size-xs);
             color: var(--cs-text-muted);
             @include text-truncate;
             margin-top: 1px;
@@ -263,7 +263,7 @@
     .keyboard-hint {
       padding: 8px 12px;
       border-top: 1px solid var(--cs-border);
-      font-size: 11px;
+      font-size: var(--font-size-xs);
       color: var(--cs-text-muted);
       text-align: center;
 
@@ -273,7 +273,7 @@
         border: 1px solid var(--cs-border);
         border-radius: 3px;
         font-family: var(--font-family-monospace);
-        font-size: 10px;
+        font-size: var(--font-size-xs);
         color: var(--cs-text);
       }
     }
@@ -375,7 +375,7 @@ body[data-bs-theme="light"] .context-switcher {
       border-radius: var(--radius);
       background: transparent;
       color: var(--cs-text);
-      font-size: 18px;
+      font-size: var(--font-size-lg);
       cursor: pointer;
 
       &:hover,
@@ -385,7 +385,7 @@ body[data-bs-theme="light"] .context-switcher {
     }
 
     .context-mobile-title {
-      font-size: 15px;
+      font-size: var(--font-size-base);
       font-weight: 600;
       color: var(--cs-text);
     }
@@ -475,7 +475,7 @@ body[data-bs-theme="light"] .context-switcher {
   .context-switcher .context-search-input,
   #context-search-input {
     min-height: 44px;
-    font-size: 16px;
+    font-size: var(--font-size-base);
   }
 }
 

@@ -64,7 +64,7 @@
     color: var(--color-text-primary, #111827) !important;
     transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 
     &:hover {
       background: var(--color-bg-tertiary, #f3f4f6) !important;
@@ -85,7 +85,7 @@
 
 @media (max-width: 767px) {
   .mt2026-config-page-title {
-    font-size: 18px;
+    font-size: var(--font-size-lg);
   }
 }
 
@@ -138,7 +138,7 @@
 }
 
 .mt2026-config-palette-header-title {
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .mt2026-config-swatches-row {
@@ -149,13 +149,13 @@
 }
 
 .mt2026-config-hex-labels {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
   margin-bottom: 12px;
   line-height: 1.6;
 
   code {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-primary);
   }
 }
@@ -175,19 +175,19 @@
 }
 
 .mt2026-config-meta-text {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   margin-top: 4px;
   color: var(--color-text-secondary) !important;
 }
 
 .mt2026-config-sub-text {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
 
 .mt2026-config-help-block {
   margin: 2px 0 0 20px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 // Admin grid responsive handled by _admin-gridview.scss (horizontal scroll, min-width: 480px at 575px).
