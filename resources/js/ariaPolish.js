@@ -107,7 +107,7 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
             el.setAttribute('aria-hidden', 'true');
         });
         // Color inputs with visually hidden labels still need an explicit name.
-        document.querySelectorAll('#layout-content input[type="color"]').forEach(function(el) {
+        document.querySelectorAll('input[type="color"]').forEach(function(el) {
             if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return;
             var label = el.labels && el.labels[0] ? (el.labels[0].textContent || '').trim() : '';
             if (!label && el.closest('.field-space-color')) label = 'Color';
@@ -120,10 +120,24 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
                 var instance = window.jQuery(select).data('select2');
                 var container = instance && instance.$container ? instance.$container[0] : null;
                 if (!container) return;
-                var label = (select.labels && select.labels[0] ? select.labels[0].textContent : '')
-                    || select.getAttribute('aria-label') || select.getAttribute('placeholder')
-                    || select.getAttribute('name') || 'Select';
-                label = (label || '').replace(/\s+/g, ' ').trim() || 'Select';
+                var label = (select.labels && select.labels[0] ? select.labels[0].textContent : '');
+                if (!label) {
+                    var wrapper = select.closest('.form-group, .mb-3, [class*="field-"]');
+                    var wrapperLabel = wrapper ? wrapper.querySelector('label') : null;
+                    if (wrapperLabel) label = wrapperLabel.textContent || '';
+                }
+                if (!label) {
+                    label = select.getAttribute('title') || select.getAttribute('data-placeholder')
+                        || select.getAttribute('aria-label') || select.getAttribute('placeholder') || '';
+                }
+                if (!label) {
+                    var nm = (select.getAttribute('name') || '').replace(/\[\s*\]$/, '');
+                    var match = nm.match(/\[([^\]]+)\]$/);
+                    var raw = match ? match[1] : nm;
+                    raw = raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (raw) label = raw.charAt(0).toUpperCase() + raw.slice(1);
+                }
+                label = String(label || '').replace(/\s+/g, ' ').trim() || 'Select';
                 var selection = container.querySelector('.select2-selection[role="combobox"]');
                 if (selection) {
                     selection.removeAttribute('aria-labelledby');

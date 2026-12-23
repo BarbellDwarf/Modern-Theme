@@ -899,3 +899,8 @@ body.mt2026-mail-page .mobile-bottom-nav {
   overflow: visible !important;
   flex-wrap: wrap !important;
 }
+.modal.show .ProseMirror-menubar .d-none,
+.modal.show .ProseMirror-menubar .ProseMirror-menu-trigger.d-none,
+.modal.show .ProseMirror-menubar .ProseMirror-menu-group.d-none {
+  display: none !important;
+}

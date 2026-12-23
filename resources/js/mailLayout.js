@@ -423,6 +423,43 @@ function restructureNativeFilter() {
     // The richtext editor writes into the hidden [message] textarea on focusout.
     // Submit paths that fire before focusout (Enter or a Reply click) therefore
     // need this sync, otherwise the request carries an empty message.
+    function stripWidgetsFromHtml(html) {
+        return String(html || '')
+            .replace(/<div[^>]*ProseMirror-widget[^>]*>[\s\S]*?<\/div>/gi, '')
+            .replace(/<img[^>]*ProseMirror-separator[^>]*>/gi, '')
+            .replace(/<br[^>]*ProseMirror-trailingBreak[^>]*>/gi, '');
+    }
+
+    function cleanEditorText(editorEl) {
+        if (!editorEl) return '';
+        var clone = editorEl.cloneNode(true);
+        clone.querySelectorAll('.ProseMirror-widget, .atwho-placeholder, img.ProseMirror-separator, br.ProseMirror-trailingBreak').forEach(function(el) {
+            el.remove();
+        });
+        return String(clone.textContent || '').replace(/\u200B/g, '').trim();
+    }
+
+    function formHasContent(form) {
+        if (!form) return false;
+        var editorEl = form.querySelector('.ProseMirror');
+        if (editorEl) {
+            if (cleanEditorText(editorEl) !== '') return true;
+            return form.querySelector('.file-preview img') !== null;
+        }
+        var messageInput = form.querySelector('[name$="[message]"]');
+        return !!messageInput && String(messageInput.value || '').trim() !== '';
+    }
+
+    function updateReplyButton(form) {
+        if (!form) return;
+        var submitBtn = form.querySelector('.reply-button');
+        if (submitBtn) submitBtn.disabled = !formHasContent(form);
+    }
+
+    function updateReplyButtons() {
+        document.querySelectorAll('.mail-message-form').forEach(updateReplyButton);
+    }
+
     function syncReplyEditor(editorEl, form) {
         if (!editorEl || !form) return;
         try {
@@ -431,13 +468,22 @@ function restructureNativeFilter() {
         editorEl.blur();
 
         var messageInput = form.querySelector('[name$="[message]"]');
-        if (messageInput && !String(messageInput.value || '').trim()) {
-            var plainText = String(editorEl.textContent || '').replace(/\u200B/g, '').trim();
-            if (plainText.length > 0) {
-                messageInput.value = plainText;
-                try { $(messageInput).trigger('change').trigger('blur'); } catch (err) {}
-            }
+        var hasText = cleanEditorText(editorEl) !== '';
+        var hasAttachment = form.querySelector('.file-preview img') !== null;
+        var value = messageInput ? String(messageInput.value || '') : '';
+
+        if (value) value = stripWidgetsFromHtml(value);
+        if (!hasText && !hasAttachment) {
+            value = '';
+        } else if (!value.trim() && hasText) {
+            value = stripWidgetsFromHtml(String(editorEl.innerHTML || '')).trim() || cleanEditorText(editorEl);
         }
+
+        if (messageInput && messageInput.value !== value) {
+            messageInput.value = value;
+            try { $(messageInput).trigger('input').trigger('change'); } catch (err) {}
+        }
+        updateReplyButton(form);
     }
 
     function handleEnterToSend(e) {
@@ -459,10 +505,10 @@ function restructureNativeFilter() {
             var editorEl = editor;
             var form = editorEl.closest('.mail-message-form');
             if (form) {
+                syncReplyEditor(editorEl, form);
+                if (!formHasContent(form)) return;
                 var submitBtn = form.querySelector('.reply-button');
                 if (submitBtn) {
-                    syncReplyEditor(editorEl, form);
-
                     window.setTimeout(function() {
                         try { submitBtn.click(); } catch (err) {}
                         scrollConversationToLatest();
@@ -481,6 +527,18 @@ function restructureNativeFilter() {
         }
     }
 
+    function handleFormSubmit(e) {
+        var form = e.target && e.target.closest ? e.target.closest('.mail-message-form') : null;
+        if (!form) return;
+        var editor = form.querySelector('.ProseMirror');
+        if (editor) syncReplyEditor(editor, form);
+        if (!formHasContent(form)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        }
+    }
+
     // Capture phase: sync before HumHub's delegated click handler submits.
     function handleReplyClick(e) {
         var button = e.target && e.target.closest
@@ -492,6 +550,11 @@ function restructureNativeFilter() {
         if (!form) return;
 
         syncReplyEditor(form.querySelector('.ProseMirror'), form);
+        if (!formHasContent(form)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        }
     }
 
 
@@ -501,6 +564,7 @@ function restructureNativeFilter() {
         $(window).off('.mt2026Mail');
         document.removeEventListener('keydown', handleEnterToSend, true);
         document.removeEventListener('click', handleReplyClick, true);
+        document.removeEventListener('submit', handleFormSubmit, true);
         if (onMailEscapeKey) {
             document.removeEventListener('keydown', onMailEscapeKey);
         }
@@ -549,6 +613,13 @@ function restructureNativeFilter() {
 
         document.addEventListener('keydown', handleEnterToSend, true);
         document.addEventListener('click', handleReplyClick, true);
+        document.addEventListener('submit', handleFormSubmit, true);
+        $(document).on('input.mt2026Mail keyup.mt2026Mail paste.mt2026Mail drop.mt2026Mail change.mt2026Mail',
+            '.mail-message-form .ProseMirror, .mail-message-form textarea',
+            function() {
+                var form = this.closest('.mail-message-form');
+                if (form) updateReplyButton(form);
+            });
 
         onMailEscapeKey = function(e) {
             if (e.key === 'Escape') {
@@ -581,6 +652,7 @@ function restructureNativeFilter() {
             ensureHeaderToggle(4);
             ensureBackButton();
             labelComposeButton();
+            updateReplyButtons();
             var savedFont = getMailConfig('mailFontScale', '100');
             applyFontScale(parseInt(savedFont, 10) || 100);
             var savedFmt = getMailConfig('mailFormattingBar', '0');
@@ -825,6 +897,7 @@ function restructureNativeFilter() {
         }
         setFullscreenMode(true);
         labelComposeButton();
+        updateReplyButtons();
 
         if (hasActiveConversation()) {
             setConversationActive(true);
@@ -895,6 +968,7 @@ function restructureNativeFilter() {
         $(window).off('.mt2026Mail');
         document.removeEventListener('keydown', handleEnterToSend, true);
         document.removeEventListener('click', handleReplyClick, true);
+        document.removeEventListener('submit', handleFormSubmit, true);
         document.removeEventListener('keydown', onMailEscapeKey);
         if (onMailOverlayClick) {
             document.body.removeEventListener('click', onMailOverlayClick);

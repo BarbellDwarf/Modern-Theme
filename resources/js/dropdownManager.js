@@ -119,6 +119,23 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
     var lastDateInput = null;
     var datepickerClass = 'mt2026-datepicker-fixed';
     var select2Class = 'mt2026-select2-fixed';
+    var listboxObserver = null;
+    var suppressEscapeKeyup = false;
+
+    function fixSelect2Aria(dropdown, container) {
+        if (!dropdown) return;
+        var combobox = container ? container.querySelector('.select2-selection[role="combobox"]') : null;
+        var listbox = dropdown.querySelector('.select2-results__options, [role="listbox"]');
+        if (combobox && listbox && listbox.id) {
+            combobox.setAttribute('aria-controls', listbox.id);
+        }
+        if (listbox) {
+            Array.prototype.forEach.call(listbox.querySelectorAll(':scope > [role="alert"]'), function(el) {
+                el.setAttribute('role', 'option');
+                el.setAttribute('aria-disabled', 'true');
+            });
+        }
+    }
 
     function limits() {
         var vw = window.innerWidth || document.documentElement.clientWidth;
@@ -191,8 +208,14 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
     }
 
     function cleanupSelect2() {
+        if (listboxObserver) {
+            listboxObserver.disconnect();
+            listboxObserver = null;
+        }
         if (!activeSelect2) return;
         var d = activeSelect2.dropdown;
+        var combobox = activeSelect2.container ? activeSelect2.container.querySelector('.select2-selection[role="combobox"]') : null;
+        if (combobox) combobox.removeAttribute('aria-controls');
         if (d) {
             d.classList.remove(select2Class);
             d.style.removeProperty('--mt2026-select2-x');
@@ -235,6 +258,14 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
             };
             dropdown.classList.add(select2Class);
             dropdown.style.setProperty('--mt2026-select2-z', String(z));
+            fixSelect2Aria(dropdown, container);
+            if (window.MutationObserver) {
+                if (listboxObserver) listboxObserver.disconnect();
+                listboxObserver = new MutationObserver(function() {
+                    if (activeSelect2) fixSelect2Aria(activeSelect2.dropdown, activeSelect2.container);
+                });
+                listboxObserver.observe(dropdown, { childList: true, subtree: true });
+            }
             positionSelect2();
         }, 0);
     }
@@ -253,9 +284,18 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
         var w = dr.width || 241;
         var h = dr.height || 260;
         var z = contextZ(anchor, 1015);
-        dp.classList.add(datepickerClass);
-        dp.style.setProperty('--mt2026-datepicker-z', String(z));
-        placeFixed(dp, ar, w, h, 'mt2026-datepicker');
+        // Pause the observer while positioning: the style/class mutations below
+        // would otherwise re-enter positionDatepicker forever and freeze the page.
+        if (datepickerObserver) datepickerObserver.disconnect();
+        try {
+            dp.classList.add(datepickerClass);
+            dp.style.setProperty('--mt2026-datepicker-z', String(z));
+            placeFixed(dp, ar, w, h, 'mt2026-datepicker');
+        } finally {
+            if (datepickerObserver) {
+                datepickerObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+            }
+        }
     }
 
     function positionPmMenus() {
@@ -304,10 +344,14 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
             e.stopPropagation();
             if (e.stopImmediatePropagation) e.stopImmediatePropagation();
             var sel = activeSelect2.select;
+            suppressEscapeKeyup = true;
             if (window.jQuery && window.jQuery(sel).data('select2')) {
                 window.jQuery(sel).select2('close');
             }
             cleanupSelect2();
+            // Select2's search field reopens on the matching keyup unless it is
+            // swallowed too; clear the flag if no keyup arrives.
+            window.setTimeout(function() { suppressEscapeKeyup = false; }, 500);
             var dp = document.getElementById('ui-datepicker-div');
             if (dp) dp.classList.remove(datepickerClass);
             return;
@@ -331,6 +375,15 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
             $toggle.dropdown('toggle');
             if (trigger && trigger.focus) trigger.focus();
         }
+    };
+
+    var onKeyupCapture = function(e) {
+        if (!suppressEscapeKeyup) return;
+        if (e.key !== 'Escape' && e.key !== 'Esc') return;
+        suppressEscapeKeyup = false;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     };
 
     var init = function() {
@@ -429,6 +482,7 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
             window.setTimeout(positionPmMenus, 0);
         });
         document.addEventListener('keydown', onKeydownCapture, true);
+        document.addEventListener('keyup', onKeyupCapture, true);
     };
 
     var unload = function() {
@@ -436,6 +490,7 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
         $(document).off('.mt2026-pm');
         $(window).off('.mt2026-dropdown-manager');
         document.removeEventListener('keydown', onKeydownCapture, true);
+        document.removeEventListener('keyup', onKeyupCapture, true);
         cleanupSelect2();
         if (menuObserver) { menuObserver.disconnect(); menuObserver = null; }
         var dp = document.getElementById('ui-datepicker-div');

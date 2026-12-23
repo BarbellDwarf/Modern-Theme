@@ -184,6 +184,19 @@
     });
 })();
 
+// Krajee timepicker intercepts Tab to cycle its own hour/minute/meridian
+// units and traps focus. Stop only its handler so native Tab moves on.
+(function () {
+    'use strict';
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+        var target = e.target;
+        if (!target || !target.closest || !target.matches('input[data-krajee-timepicker]')) return;
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    }, true);
+})();
+
 // Round 7: capture Escape before Select2's focused search field can consume/open it.
 (function () {
     'use strict';

@@ -288,6 +288,18 @@ html body #layout-content .fc {
     border-color: #64748b !important;
   }
 
+  // Active tabs and the timezone link sit on tinted/neutral surfaces; keep
+  // their text on the primary text token so both themes clear WCAG AA.
+  .calendar-entry-form-tabs .nav-link.active,
+  .calendar-entry-form-tabs .nav-link[aria-selected="true"] {
+    color: var(--color-text-primary) !important;
+  }
+
+  .timeZoneToggle.text-info,
+  .timeZoneField .timeZoneToggle {
+    color: var(--color-primary-strong) !important;
+  }
+
   .ProseMirror-menubar-wrapper {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -334,8 +346,14 @@ html body #layout-content .fc {
         &[aria-selected="true"] {
           background: var(--color-bg-tertiary);
           border-color: color-mix(in srgb, var(--color-border) 76%, var(--color-primary) 24%);
+          color: var(--color-text-primary) !important;
         }
       }
+    }
+
+    .timeZoneToggle.text-info,
+    .timeZoneField .timeZoneToggle {
+      color: var(--color-primary-lighter) !important;
     }
 
     .ProseMirror-menubar-wrapper {
@@ -634,4 +652,26 @@ html body #layout-content .fc {
     margin: 0 !important;
     padding: 0 !important;
   }
+}
+
+// Calendar event modal: active tab and timezone toggle text need AA contrast
+// on their tinted/neutral surfaces in both themes (modal is portaled).
+.modal.show .calendar-entry-form-tabs .nav-link.active,
+.modal.show .calendar-entry-form-tabs .nav-link[aria-selected="true"] {
+  color: var(--color-text-primary) !important;
+}
+
+.modal.show .timeZoneToggle.text-info,
+.modal.show .timeZoneField .timeZoneToggle {
+  color: var(--color-primary-strong) !important;
+}
+
+[data-bs-theme="dark"] .modal.show .calendar-entry-form-tabs .nav-link.active,
+[data-bs-theme="dark"] .modal.show .calendar-entry-form-tabs .nav-link[aria-selected="true"] {
+  color: var(--color-text-primary) !important;
+}
+
+[data-bs-theme="dark"] .modal.show .timeZoneToggle.text-info,
+[data-bs-theme="dark"] .modal.show .timeZoneField .timeZoneToggle {
+  color: var(--color-primary-lighter) !important;
 }

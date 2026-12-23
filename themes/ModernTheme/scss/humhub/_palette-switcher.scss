@@ -2,14 +2,11 @@
 // Floating color theme selector
 
 .palette-switcher {
-    position: fixed;
-    bottom: 80px; // Above mobile bottom nav
-    right: 16px;
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 var(--space-4);
     z-index: 950; // Above content, below dropdowns/topbar/modals
-    
-    @media (min-width: 992px) {
-        bottom: 24px; // Lower on desktop (no bottom nav)
-    }
 }
 
 .palette-trigger {
@@ -40,7 +37,7 @@
 
 .palette-popover {
     position: absolute;
-    bottom: 52px;
+    top: 52px;
     right: 0;
     width: 160px;
     background: #fff;
