@@ -32,6 +32,8 @@ CardsAsset::register($this);
 
 </div>
 
+<div class="mt2026-people-invite-mobile"><?= PeopleHeadingButtons::widget() ?></div>
+
 <div class="row cards" aria-live="polite" aria-atomic="false">
     <?php if (!$people->exists()): ?>
         <div class="col-lg-12">

@@ -19,6 +19,14 @@
   }
 }
 
+// The space create form renders a group-level "Name" label above the flex
+// input group while the color swatch occupies the left 64px column.
+// shortcut: offset assumes the 64px swatch and -1px field overlap; revisit if
+// the space form color group layout changes.
+#spaceIndexForm > label[for="space-name"] {
+  margin-left: 62px;
+}
+
 // Collapsible field group (the "Theme customization" disclosure section)
 .collapsible-fields-group {
   border: 1px solid var(--color-border, #e5e7eb);

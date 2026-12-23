@@ -713,10 +713,11 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
             margin-top: 2px !important;
             gap: 14px !important;
             padding-right: 52px !important;
-            min-height: 40px;
+            min-height: 44px;
 
             a.link {
-                min-height: 40px !important;
+                min-height: 44px !important;
+                min-width: 44px;
                 padding: 0 2px !important;
                 font-size: 12.5px !important;
             }
@@ -724,8 +725,8 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
     }
 
     html body .single-comment .wall-entry-controls .mt2026-reaction-trigger {
-        min-height: 40px !important;
-        min-width: 0 !important;
+        min-height: 44px !important;
+        min-width: 44px !important;
         padding: 0 2px !important;
         border: 0 !important;
         background: transparent !important;
@@ -926,5 +927,18 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
     height: 28px !important;
     min-height: 28px !important;
     padding: 0 !important;
+  }
+}
+
+// Keep the 28px reply avatar visual while extending its touch target to 44px.
+@media (max-width: 767.98px) {
+  html body .comment .nested-comments-root .comment-header-image > span > a {
+    position: relative !important;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
   }
 }

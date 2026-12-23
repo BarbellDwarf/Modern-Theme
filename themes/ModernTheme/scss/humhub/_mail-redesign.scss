@@ -331,9 +331,9 @@ body.mt2026-mail-page .messagePreviewEntry {
 }
 .messagePreviewEntry:hover { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 5%, transparent) !important; }
 .messagePreviewEntry:focus-visible { outline: 2px solid var(--color-primary, #c3490a) !important; outline-offset: -2px !important; }
-.messagePreviewEntry.selected,
-.messagePreviewEntry[aria-current="true"],
-.messagePreviewEntry.active {
+body.mt2026-mail-page .messagePreviewEntry.selected,
+body.mt2026-mail-page .messagePreviewEntry[aria-current="true"],
+body.mt2026-mail-page .messagePreviewEntry.active {
   background: color-mix(in srgb, var(--color-primary, #c3490a) 9%, var(--color-bg-primary, #fff)) !important;
   border-color: color-mix(in srgb, var(--color-primary, #c3490a) 22%, transparent) !important;
 }
@@ -1000,7 +1000,8 @@ html[data-bs-theme="dark"] .mt2026-mail-search-input {
 }
 html[data-bs-theme="dark"] .messagePreviewEntry:hover { background: rgba(148, 163, 184, 0.1) !important; }
 html[data-bs-theme="dark"] .messagePreviewEntry.selected,
-html[data-bs-theme="dark"] .messagePreviewEntry[aria-current="true"] {
+html[data-bs-theme="dark"] .messagePreviewEntry[aria-current="true"],
+html[data-bs-theme="dark"] .messagePreviewEntry.active {
   background: rgba(251, 146, 60, 0.14) !important;
   border-color: rgba(251, 146, 60, 0.38) !important;
 }

@@ -888,12 +888,12 @@ body[data-bs-theme="light"] {
     max-width: 180px;
   }
   #topbar .context-switcher .context-switcher-button {
-    max-width: 150px;
+    max-width: none;
     padding-left: 6px;
     padding-right: 6px;
   }
   #topbar .context-switcher .context-label {
-    max-width: 72px;
+    max-width: min(180px, 20vw);
   }
   #topbar #top-menu-nav {
     gap: 0;
