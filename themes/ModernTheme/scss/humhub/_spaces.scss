@@ -24,7 +24,7 @@
         // Solid backdrop for spaces with no cover image, so the white title
         // overlay never lands on the page background.
         min-height: 140px;
-        background-color: #334155;
+        background-color: var(--color-bg-tertiary);
 
         .img-profile-header-background {
             width: 100%;
@@ -544,4 +544,23 @@
 // show a white band. Uploaded banners keep their own colours.
 [data-bs-theme="dark"] .profile-banner-image-container img.img-profile-header-background[src*="default_banner"] {
   filter: brightness(0.55) saturate(0.75);
+}
+
+// Space cards: keep the banner placeholder and band on themed surface tokens.
+.card.card-space {
+    .card-panel {
+        background-color: var(--color-bg-primary) !important;
+    }
+
+    .card-bg-image {
+        background-color: var(--color-bg-secondary) !important;
+    }
+
+    .card-space-link {
+        color: var(--color-text-accent) !important;
+    }
+}
+
+[data-bs-theme="dark"] .card.card-space .card-panel {
+    background-color: var(--color-bg-secondary) !important;
 }

@@ -27,16 +27,16 @@ html body #layout-content .fc {
   .fc-timeGridWeek-button.active,
   .fc-timeGridDay-button.active,
   .fc-listWeek-button.active {
-    background-color: var(--color-primary-strong) !important;
+    background-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg-primary)) !important;
     border-color: var(--color-primary-strong) !important;
-    color: #fff !important;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+    color: var(--color-text-accent) !important;
+    box-shadow: none;
 
     &:hover,
     &:focus {
-      background-color: var(--color-primary-strong-hover) !important;
-      border-color: var(--color-primary-strong-hover) !important;
-      color: #fff !important;
+      background-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-bg-primary)) !important;
+      border-color: var(--color-primary-strong) !important;
+      color: var(--color-text-accent) !important;
     }
   }
 

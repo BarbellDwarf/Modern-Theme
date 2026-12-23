@@ -45,37 +45,37 @@
   @include button-variant(var(--color-secondary-strong), var(--color-secondary-strong-hover));
 }
 
-// Accent — maps to the theme accent colour (similar to primary but distinct)
+// Accent actions use the same filled primary treatment as .btn-primary.
 // HumHub's Button::accent() generates .btn-accent
 .btn-accent {
-  background-color: var(--color-accent-strong, #4a74c1);
-  border-color: var(--color-accent-strong, #4a74c1);
+  background-color: var(--color-primary-strong);
+  border-color: var(--color-primary-strong);
   color: #fff;
   @include shadow('sm');
 
   &:hover:not(:disabled):not(.disabled) {
-    background-color: var(--color-accent-strong-hover, #3f63a4);
-    border-color: var(--color-accent-strong-hover, #3f63a4);
+    background-color: var(--color-primary-strong-hover);
+    border-color: var(--color-primary-strong-hover);
     color: #fff;
     @include shadow('md');
   }
 
   &:active:not(:disabled):not(.disabled),
   &:focus {
-    background-color: var(--color-accent-strong-hover, #3f63a4);
-    border-color: var(--color-accent-strong-hover, #3f63a4);
+    background-color: var(--color-primary-strong-hover);
+    border-color: var(--color-primary-strong-hover);
     color: #fff;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-strong, #4a74c1) 30%, transparent) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
   }
 
   [data-bs-theme="dark"] & {
-    background-color: var(--color-accent-strong, #4a74c1);
-    border-color: var(--color-accent-strong, #4a74c1);
+    background-color: var(--color-primary-strong);
+    border-color: var(--color-primary-strong);
     color: #fff;
 
     &:hover:not(:disabled):not(.disabled) {
-      background-color: var(--color-accent-strong-hover, #3f63a4);
-      border-color: var(--color-accent-strong-hover, #3f63a4);
+      background-color: var(--color-primary-strong-hover);
+      border-color: var(--color-primary-strong-hover);
     }
   }
 }

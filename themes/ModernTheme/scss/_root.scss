@@ -72,6 +72,7 @@
   --color-text-muted: #{$text-color-muted};
   --color-text-light: #{$text-color-light};
   --color-text-inverse: #{$text-color-inverse};
+  --color-text-accent: var(--color-primary-strong);
   
   // Links
   --color-link: #{$link-color};
@@ -193,7 +194,7 @@
   --color-primary: #059669;
   --color-primary-rgb: 5, 150, 105;
   --color-accent: #34d399;
-  --color-primary-strong: #04875e;
+  --color-primary-strong: #04835b;
   --color-primary-strong-hover: #047552;
   --color-accent-strong: #218560;
   --color-accent-strong-hover: #1b6c4e;
@@ -223,7 +224,7 @@
   --color-primary: #ea580c;
   --color-primary-rgb: 234, 88, 12;
   --color-accent: #fb923c;
-  --color-primary-strong: #cc4d0a;
+  --color-primary-strong: #c64b0a;
   --color-primary-strong-hover: #b04209;
   --color-accent-strong: #ab6329;
   --color-accent-strong-hover: #8d5222;
@@ -238,7 +239,7 @@
   --color-primary: #db2777;
   --color-primary-rgb: 219, 39, 119;
   --color-accent: #f472b6;
-  --color-primary-strong: #db2777;
+  --color-primary-strong: #d72675;
   --color-primary-strong-hover: #c12269;
   --color-accent-strong: #b55487;
   --color-accent-strong-hover: #974771;
@@ -253,7 +254,7 @@
   --color-primary: #0891b2;
   --color-primary-rgb: 8, 145, 178;
   --color-accent: #22d3ee;
-  --color-primary-strong: #07819e;
+  --color-primary-strong: #077d99;
   --color-primary-strong-hover: #067089;
   --color-accent-strong: #158191;
   --color-accent-strong-hover: #116775;
@@ -268,7 +269,7 @@
   --color-primary: #6366f1;
   --color-primary-rgb: 99, 102, 241;
   --color-accent: #818cf8;
-  --color-primary-strong: #6265ef;
+  --color-primary-strong: #5f62e8;
   --color-primary-strong-hover: #5659d2;
   --color-accent-strong: #666fc4;
   --color-accent-strong-hover: #565ea6;
@@ -283,7 +284,7 @@
   --color-primary: #d97706;
   --color-primary-rgb: 217, 119, 6;
   --color-accent: #fbbf24;
-  --color-primary-strong: #b26205;
+  --color-primary-strong: #ad5f05;
   --color-primary-strong-hover: #985304;
   --color-accent-strong: #947115;
   --color-accent-strong-hover: #765a11;
@@ -328,7 +329,7 @@
   --color-primary: #8b5cf6;
   --color-primary-rgb: 139, 92, 246;
   --color-accent: #c4b5fd;
-  --color-primary-strong: #8558ec;
+  --color-primary-strong: #8256e7;
   --color-primary-strong-hover: #754dcf;
   --color-accent-strong: #7a709d;
   --color-accent-strong-hover: #625a7e;

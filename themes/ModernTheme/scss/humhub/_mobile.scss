@@ -1391,7 +1391,7 @@ body.mt2026-keyboard-open {
 [data-bs-theme="dark"] .comment-count,
 [data-bs-theme="dark"] .comment-count a,
 [data-bs-theme="dark"] .nav-link.active {
-  color: var(--color-primary-light) !important;
+  color: var(--color-text-accent) !important;
 }
 
 .mt2026-mobile-brand,
@@ -1550,7 +1550,7 @@ body.mt2026-keyboard-open {
 [data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active,
 [data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active .mobile-nav-label,
 [data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active .nav-label {
-  color: var(--color-primary-light) !important;
+  color: var(--color-text-accent) !important;
 }
 
 @media (min-width: 768px) and (max-width: 991px) {
@@ -1632,7 +1632,7 @@ html body .mt2026-drawer-settings .mt2026-setting-font-scale {
 [data-bs-theme="dark"] h3.card-title,
 [data-bs-theme="dark"] .wall-stream-filter-toggle,
 [data-bs-theme="dark"] #conversation-filter-link {
-  color: var(--color-primary-light) !important;
+  color: var(--color-text-accent) !important;
 }
 [data-bs-theme="dark"] .card-details {
   color: #cbd5e1 !important;
@@ -1878,7 +1878,7 @@ a[href*="/admin/setting/design"] {
 [data-bs-theme="dark"] .count.link-accent,
 [data-bs-theme="dark"] span.count.link-accent,
 [data-bs-theme="dark"] .link-accent {
-  color: var(--color-primary-light) !important;
+  color: var(--color-text-accent) !important;
 }
 [data-bs-theme="dark"] .card-details {
   color: #cbd5e1 !important;
@@ -1924,7 +1924,7 @@ html[data-bs-theme="dark"] .link-accent,
 html[data-bs-theme="dark"] .count.link-accent,
 html[data-bs-theme="dark"] span.count.link-accent,
 html[data-bs-theme="dark"] .wall-entry-container-link.link-accent {
-  color: var(--color-primary-light) !important;
+  color: var(--color-text-accent) !important;
 }
 html[data-bs-theme="dark"] .highlight {
   color: #fdba74 !important;
@@ -2770,7 +2770,7 @@ body.mt2026-notification-overview-page #layout-content time.timeago {
 }
 html[data-bs-theme="dark"] body.mt2026-notification-overview-page #layout-content time.tt.timeago,
 html[data-bs-theme="dark"] body.mt2026-notification-overview-page #layout-content time.timeago {
-  color: var(--color-primary-light, #fdba74) !important;
+  color: var(--color-text-accent, #fdba74) !important;
 }
 .form-search .form-control {
   padding-right: 52px !important;
@@ -3131,8 +3131,8 @@ html body .container-modules .btn-outline-primary:focus {
   color: #fff !important;
 }
 html[data-bs-theme="dark"] body .container-modules .btn-outline-primary {
-  color: var(--color-primary-light, #fdba74) !important;
-  border-color: var(--color-primary-light, #fdba74) !important;
+  color: var(--color-text-accent, #fdba74) !important;
+  border-color: var(--color-text-accent, #fdba74) !important;
 }
 html[data-bs-theme="dark"] body .container-modules .btn-outline-primary.active,
 html[data-bs-theme="dark"] body .container-modules .btn-outline-primary:hover,
@@ -3197,4 +3197,13 @@ html body .ProseMirror-menubar .ProseMirror-menu-dropdown-item a {
 /* Search overlay replaces the floating People search button while open. */
 body:has(#mt2026-search-overlay.open) .mt2026-search-fab {
   display: none !important;
+}
+
+/* mt2026 accent and muted role consistency in dark mode */
+[data-bs-theme="dark"] .wall-entry-header-info > h4 > a:not([class]) {
+  color: var(--color-text-accent) !important;
+}
+[data-bs-theme="dark"] .wall-entry-header-info > h5 > .wall-entry-container-link,
+[data-bs-theme="dark"] .wall-entry-container-link.link-accent {
+  color: var(--color-text-muted) !important;
 }

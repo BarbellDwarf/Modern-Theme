@@ -26,6 +26,7 @@
     --color-text-muted:     #a3b1c4; // AA on the tertiary dark surface too
     --color-text-light:     #64748b;
     --color-text-inverse:   #0f172a;
+    --color-text-accent:    color-mix(in srgb, var(--color-primary) 45%, #fff);
 
     // Links
     --color-link:       #7cb4f8;
