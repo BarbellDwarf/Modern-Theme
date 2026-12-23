@@ -17,7 +17,11 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - Long checkbox labels stay beside their control, required asterisks stay with label text, and unchecked checkbox/radio borders remain visible in both themes.
 - Marketplace update and filter controls meet contrast requirements, and the People-page FAB clearance no longer leaves 168px of dead space under Spaces or Marketplace card grids.
 - Theme-design upload actions are visible without hover on touch devices, calendar other-month dates are readable, and rich-text toolbars use neutral themed surfaces.
-- Escape closes the calendar event modal even when a hidden datepicker node is present. Select2 clear controls are valid list siblings, and Spaces/People filter selects and icon-only search buttons have accessible names.
+- Escape closes the calendar event modal even when a hidden datepicker node is present. Select2 clear controls are valid list siblings, and Spaces/People filter selects and icon-only search buttons have accessible names.- Dark mode no longer shows a white band for the default profile and space banner, the Conversations header in the messages dropdown is readable, and the active appearance row in the account menu keeps white text on the primary background.
+- Account menu appearance rows are proper list items without a stray divider on phones, and the Show all messages link no longer carries a mismatched label.
+- Post and comment menus use the themed dropdown surface in light mode instead of the orange primary background with white text.
+- Bare links use the strong primary colour in light mode so they meet contrast requirements, and visited links keep the same colour.
+- Space card Member buttons show their colour and outline in both themes, and the focus halo follows the active palette.
 
 ### Changed
 - Mobile header uses the uploaded site logo or site icon as a centered 44px brand mark, with the site name as a centered two-line fallback.

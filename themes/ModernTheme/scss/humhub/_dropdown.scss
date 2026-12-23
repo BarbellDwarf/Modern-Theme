@@ -66,6 +66,67 @@
   }
 }
 
+// HumHub core paints menus inside .nav-pills, .nav-tabs and .account in the primary
+// colour with white items. The account menu is reset in _topbar.scss; this resets the
+// post and comment menus to the neutral themed menu.
+.nav-pills .dropdown-menu,
+.nav-tabs .dropdown-menu {
+  background: var(--color-bg-primary) !important;
+  border: 1px solid var(--color-border-light) !important;
+
+  li {
+    border-left: none !important;
+
+    &:hover,
+    &.selected {
+      background-color: transparent !important;
+      border-left: none !important;
+      color: inherit !important;
+    }
+  }
+
+  .dropdown-item {
+    color: var(--color-text-secondary) !important;
+    padding: var(--space-2) var(--space-3) !important;
+
+    &:hover,
+    &:focus {
+      background: var(--color-bg-secondary) !important;
+      color: var(--color-text-primary) !important;
+    }
+
+    &.active {
+      background: var(--color-primary-strong) !important;
+      color: #fff !important;
+    }
+  }
+
+  li .dropdown-divider {
+    margin: var(--space-2) 0 !important;
+    background-color: var(--color-border-light);
+    border: none;
+  }
+}
+
+[data-bs-theme="dark"] .nav-pills .dropdown-menu,
+[data-bs-theme="dark"] .nav-tabs .dropdown-menu {
+  background: var(--color-bg-secondary) !important;
+  border-color: var(--color-border) !important;
+
+  .dropdown-item {
+    color: var(--color-text-primary) !important;
+
+    &:hover,
+    &:focus {
+      background: var(--color-bg-tertiary) !important;
+    }
+
+    &.active {
+      color: #fff !important;
+    }
+  }
+}
+
 // Ensure panels/cards that contain dropdowns allow menus to visually overflow.
 // This overrides any Bootstrap overflow:hidden on ancestor containers.
 // .nav-item.dropdown is the structure used by HumHub's wallEntryControls,

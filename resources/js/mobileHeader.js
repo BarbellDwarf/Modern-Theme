@@ -68,10 +68,8 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
                     var icon = mode === 'light' ? 'fa-sun-o' : (mode === 'dark' ? 'fa-moon-o' : 'fa-adjust');
                     $clone.prepend($('<i class="fa ' + icon + '" aria-hidden="true"></i>'));
                 }
-                $items = $items.add($clone);
+                $items = $items.add($('<li class="mt2026-account-extra-item"></li>').append($clone));
             });
-
-            $items = $items.add('<li class="mt2026-account-extra"><hr class="dropdown-divider"></li>');
         }
 
         if (!$items.length) {

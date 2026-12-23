@@ -37,6 +37,11 @@
         .dropdown-header {
             color: var(--color-text-muted);
         }
+
+        // Mail module CSS sets this header to #000; it sits outside .dropdown-menu.
+        #dropdown-messages .dropdown-header {
+            color: var(--color-text-muted);
+        }
     }
 
     // --- List groups ----------------------------------------------------

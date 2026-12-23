@@ -191,6 +191,8 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
             $('#topbar a[href*="/mail"]').attr('aria-label', 'Messages').attr('title', 'Messages');
         $('#topbar #create-message-button, #create-message-button').attr('aria-label', 'New message').attr('title', 'New message');
         $('#topbar #icon-messages').attr('aria-label', 'Messages').attr('title', 'Messages');
+        // Visible text is "Show all messages"; the core aria-label of "Messages" does not match it.
+        $('#dropdown-messages a[aria-label="Messages"]').removeAttr('aria-label');
         }
         $('#topbar a, #topbar button').each(function() {
             var $el = $(this);

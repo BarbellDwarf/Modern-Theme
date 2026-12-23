@@ -42,7 +42,7 @@ select:focus-visible,
 textarea:focus-visible {
     outline: 3px solid var(--color-primary, #1e6ad6);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgba(30, 106, 214, 0.2);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary, #1e6ad6) 20%, transparent);
 }
 
 // High contrast text for better readability
@@ -58,17 +58,13 @@ body {
 
 // Link contrast
 a {
-    color: var(--color-primary, #1e6ad6);
+    // Strong token keeps links at AA contrast on light surfaces in every palette.
+    color: var(--color-primary-strong, var(--color-primary, #1e6ad6));
     
     &:hover,
     &:focus {
-        color: var(--color-primary-dark, #1558b0);
+        color: var(--color-primary-strong-hover, var(--color-primary-dark, #1558b0));
         text-decoration: underline;
-    }
-    
-    // Ensure visited links are distinguishable
-    &:visited {
-        color: var(--color-secondary);
     }
 }
 
@@ -316,7 +312,7 @@ img:not([alt]) {
     *:focus {
         outline: 3px solid var(--color-primary, #1e6ad6);
         outline-offset: 3px;
-        box-shadow: 0 0 0 6px rgba(30, 106, 214, 0.2);
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary, #1e6ad6) 20%, transparent);
     }
 }
 

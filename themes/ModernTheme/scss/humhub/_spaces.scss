@@ -539,3 +539,9 @@
     rgba(15, 23, 42, 0.9) 100%
   ) !important;
 }
+
+// Core's default banner is a light image; dim it in dark mode so the header does not
+// show a white band. Uploaded banners keep their own colours.
+[data-bs-theme="dark"] .profile-banner-image-container img.img-profile-header-background[src*="default_banner"] {
+  filter: brightness(0.55) saturate(0.75);
+}

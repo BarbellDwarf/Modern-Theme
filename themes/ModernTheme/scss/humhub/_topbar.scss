@@ -729,11 +729,13 @@ body[data-bs-theme="light"] {
     }
 
     // Mail and appearance stay reachable from the avatar menu on phones.
-    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra {
+    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra,
+    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra-item {
         display: block;
     }
 
-    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra .dropdown-item {
+    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra .dropdown-item,
+    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra-item .dropdown-item {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -859,6 +861,11 @@ body[data-bs-theme="light"] {
 
         &:hover {
             background: var(--color-bg-tertiary) !important;
+        }
+
+        // Active appearance row: white text on the strong primary keeps AA contrast.
+        &.active {
+            color: #fff !important;
         }
     }
 }
