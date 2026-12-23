@@ -1223,4 +1223,378 @@ module.exports = [
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
   },
+  {
+    id: 'UI-0022',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const tzPattern = /,\s*\d{1,2}:\d{2}\s*[AP]M\s+[A-Z]{2,5}$/;
+      const failures = [];
+      const collectTimes = (target) => target.evaluate(() => Array.from(document.querySelectorAll('time[datetime]')).map((el) => ({
+        datetime: el.getAttribute('datetime'),
+        text: (el.textContent || '').trim().replace(/\s+/g, ' '),
+        title: el.getAttribute('title') || '',
+        aria: el.getAttribute('aria-label') || '',
+      })));
+      const baseTimes = await collectTimes(page);
+      if (!baseTimes.length) failures.push('no dashboard times');
+      for (const t of baseTimes) {
+        if (!t.title || t.title !== t.aria || !tzPattern.test(t.title)) failures.push('dashboard label ' + t.datetime);
+      }
+
+      const state = await page.context().storageState();
+      const tokyoContext = await page.context().browser().newContext({
+        ignoreHTTPSErrors: true,
+        storageState: state,
+        viewport: { width: 1440, height: 900 },
+        colorScheme: 'light',
+        timezoneId: 'Asia/Tokyo',
+      });
+      let tokyoTimes = [];
+      try {
+        const tokyoPage = await tokyoContext.newPage();
+        await tokyoPage.goto(helpers.baseUrl + '/dashboard', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await tokyoPage.waitForTimeout(900);
+        tokyoTimes = await collectTimes(tokyoPage);
+      } finally {
+        await tokyoContext.close();
+      }
+      const tokyoMap = new Map(tokyoTimes.map((t) => [t.datetime + '|' + t.text, t]));
+      for (const t of baseTimes) {
+        const other = tokyoMap.get(t.datetime + '|' + t.text);
+        if (!other || other.title !== t.title || other.aria !== t.aria || other.text !== t.text) failures.push('tokyo mismatch ' + t.datetime);
+        if (/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t.text) && !t.title.startsWith(t.text)) failures.push('visible mismatch ' + t.datetime);
+      }
+
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry time[datetime]', { timeout: 10000 }).catch(() => {});
+      const mail = await page.evaluate(() => ({
+        list: Array.from(document.querySelectorAll('.messagePreviewEntry time')).map((el) => ({
+          text: (el.textContent || '').trim(),
+          datetime: el.getAttribute('datetime'),
+          title: el.getAttribute('title') || '',
+          aria: el.getAttribute('aria-label') || '',
+        })),
+        related: Array.from(document.querySelectorAll('.conversation-date-badge time, .conversation-entry-time time')).map((el) => ({
+          text: (el.textContent || '').trim(),
+          datetime: el.getAttribute('datetime'),
+          title: el.getAttribute('title') || '',
+          aria: el.getAttribute('aria-label') || '',
+        })),
+      }));
+      if (!mail.list.length) failures.push('mail list missing');
+      for (const t of mail.list) {
+        if (!t.datetime || isNaN(Date.parse(t.datetime))) failures.push('mail datetime ' + t.text);
+        if (!/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t.text)) failures.push('mail visible ' + t.text);
+        if (!t.title || t.aria !== t.title || !tzPattern.test(t.title) || !t.title.startsWith(t.text)) failures.push('mail label ' + t.text);
+      }
+      if (!mail.related.length) failures.push('mail related missing');
+      for (const t of mail.related) {
+        if (!t.datetime || isNaN(Date.parse(t.datetime)) || !t.title || t.aria !== t.title || !tzPattern.test(t.title)) failures.push('mail related ' + t.text);
+      }
+
+      await helpers.gotoRoute(page, '/admin/user/list');
+      const admin = await page.evaluate(() => Array.from(document.querySelectorAll('table tbody td time')).map((el) => ({
+        text: (el.textContent || '').trim(),
+        datetime: el.getAttribute('datetime'),
+        title: el.getAttribute('title') || '',
+        aria: el.getAttribute('aria-label') || '',
+      })));
+      if (!admin.length) failures.push('admin last login missing');
+      for (const t of admin) {
+        if (!t.datetime || isNaN(Date.parse(t.datetime)) || !t.title || t.aria !== t.title || !tzPattern.test(t.title)) failures.push('admin label ' + t.text);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures: failures.slice(0, 8), base: baseTimes.length, tokyo: tokyoTimes.length, mail: mail.list.length, admin: admin.length }) };
+    },
+  },
+  {
+    id: 'UI-0023',
+    route: '/admin/setting/basic',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const inspectForm = (selector) => page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return { missing: true };
+        const form = el.closest('form');
+        const ev = window.jQuery.Event('beforeunload');
+        window.jQuery(window).trigger(ev);
+        return {
+          addition: form ? form.getAttribute('data-ui-addition') : null,
+          state: form && window.jQuery ? window.jQuery(form).data('state') : null,
+          result: ev.result || '',
+          value: el.value,
+        };
+      }, selector);
+      const testForm = async (name, route, selector, nextValue) => {
+        await helpers.gotoRoute(page, route);
+        await page.waitForSelector(selector, { state: 'visible', timeout: 10000 });
+        const before = await inspectForm(selector);
+        const input = page.locator(selector);
+        await input.fill(nextValue !== undefined ? String(nextValue) : String(before.value) + 'X');
+        await input.press('Tab');
+        await page.waitForTimeout(300);
+        const after = await inspectForm(selector);
+        await input.fill(String(before.value));
+        await input.press('Tab');
+        await page.waitForTimeout(250);
+        const reverted = await inspectForm(selector);
+        const ok = !before.missing && !!before.addition && before.addition.split(/\s+/).includes('acknowledgeForm') &&
+          !before.state && !!after.state && !!after.result && !reverted.state && !reverted.result;
+        details[name] = { ok, before, after, reverted };
+        if (!ok) failures.push(name);
+      };
+      await testForm('basicName', '/admin/setting/basic', '#basicsettingsform-name');
+      await testForm('spaceName', '/s/gracebaptist/space/manage', '#space-name');
+      await testForm('mailConfig', '/mail/config', '#config-userconversationrestriction', '2');
+      await testForm('adminAdvanced', '/admin/setting/advanced', '#filesettingsform-allowedextensions', 'txt');
+      await testForm('themeConfig', '/modern-theme/config', '#peopleNavLabel');
+      await helpers.gotoRoute(page, '/people');
+      const search = await page.evaluate(() => {
+        const form = document.querySelector('form.form-search');
+        if (!form) return { missing: true };
+        const ev = window.jQuery.Event('beforeunload');
+        window.jQuery(window).trigger(ev);
+        return { state: window.jQuery(form).data('state'), result: ev.result || '', addition: form.getAttribute('data-ui-addition') };
+      });
+      details.searchForm = search;
+      if (search.missing || search.state || search.result) failures.push('searchForm');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0024',
+    route: '/people?keyword=zzzz-nope-987',
+    widths: [320, 390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      const failures = [];
+      const width = await page.evaluate(() => window.innerWidth);
+      const resetInfo = await page.evaluate(() => {
+        const el = document.querySelector('.mt2026-people-empty-reset');
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return { visible: r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden', href: el.getAttribute('href'), text: el.textContent.trim() };
+      });
+      if (width < 992) {
+        if (!resetInfo || !resetInfo.visible || !/Reset/.test(resetInfo.text) || resetInfo.href !== '/people') failures.push('mobileReset');
+        await page.click('#mt2026-search-fab');
+        await page.waitForTimeout(250);
+        const first = await page.evaluate(() => ({
+          open: document.querySelector('#mt2026-search-overlay').classList.contains('open'),
+          value: document.querySelector('#mt2026-search-overlay input[name="keyword"]').value,
+        }));
+        if (!first.open || first.value !== 'zzzz-nope-987') failures.push('overlayPrefill');
+        await page.click('#mt2026-search-back');
+        await page.waitForTimeout(150);
+        await page.click('#mt2026-search-fab');
+        await page.waitForTimeout(150);
+        const retained = await page.evaluate(() => document.querySelector('#mt2026-search-overlay input[name="keyword"]').value);
+        if (retained !== 'zzzz-nope-987') failures.push('overlayRetain');
+        await page.click('#mt2026-search-back');
+        await page.waitForTimeout(150);
+        await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('.mt2026-people-empty-reset')]);
+        await page.waitForTimeout(900);
+      } else {
+        if (resetInfo && resetInfo.visible) failures.push('desktopExtraReset');
+        const desktopReset = page.locator('a[aria-label="Reset filters"]:visible').first();
+        if (await desktopReset.count() !== 1 || (await desktopReset.getAttribute('href')) !== '/people') failures.push('desktopReset');
+        await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), desktopReset.click()]);
+        await page.waitForTimeout(900);
+      }
+      const after = await page.evaluate(() => ({
+        path: location.pathname + location.search,
+        noResults: document.body.innerText.includes('No results found!'),
+        cards: document.querySelectorAll('#layout-content .card-people').length,
+      }));
+      if (after.path !== '/people' || after.noResults || after.cards < 1) failures.push('resetResult');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, width, resetInfo, after }) };
+    },
+  },
+  {
+    id: 'UI-0026',
+    route: '/calendar',
+    widths: [1440, 390, 320],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const pattern = '**/calendar/global/load-ajax*';
+      const width = await page.evaluate(() => window.innerWidth);
+      if (width <= 320) await page.setViewportSize({ width: 320, height: 640 });
+      let delayed = true;
+      await page.route(pattern, async (route) => {
+        if (!delayed) return route.continue();
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        await route.continue();
+      });
+      await page.goto(helpers.baseUrl + '/calendar?mt2026_regression=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForTimeout(400);
+      await page.waitForSelector('#calendar-overview-loader .hh-loader', { state: 'visible', timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(200);
+      const loading = await page.evaluate(() => ({
+        loader: !!document.querySelector('#calendar-overview-loader .hh-loader'),
+        empty: !!document.querySelector('.mt2026-calendar-empty'),
+      }));
+      if (!loading.loader || loading.empty) failures.push('loadingState');
+      details.loading = loading;
+      await page.waitForFunction(() => !document.querySelector('#calendar-overview-loader .hh-loader'), null, { timeout: 7000 });
+      await page.waitForTimeout(350);
+      const loaded = await page.evaluate(() => {
+        const empty = document.querySelector('.mt2026-calendar-empty');
+        const create = document.querySelector('.fc-create-button');
+        const r = create ? create.getBoundingClientRect() : null;
+        return {
+          empty: empty ? empty.textContent.trim() : '',
+          error: !!document.querySelector('.mt2026-calendar-load-error'),
+          createVisible: !!r && r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight,
+          createTop: r ? Math.round(r.top) : null,
+        };
+      });
+      details.loaded = loaded;
+      if (!/Add one with the \+ button/.test(loaded.empty) || loaded.error) failures.push('loadedCopy');
+      if (width <= 767 && !loaded.createVisible) failures.push('createOffscreen');
+      delayed = false;
+      await page.unroute(pattern);
+
+      let abort = true;
+      await page.route(pattern, async (route) => {
+        if (abort) await route.abort('failed');
+        else await route.continue();
+      });
+      await page.click('.fc-next-button');
+      await page.waitForSelector('.mt2026-calendar-load-error', { timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(250);
+      const failed = await page.evaluate(() => {
+        const loader = document.querySelector('#calendar-overview-loader');
+        const retry = document.querySelector('.mt2026-calendar-retry');
+        const r = retry ? retry.getBoundingClientRect() : null;
+        return {
+          loaderEmpty: !!loader && loader.children.length === 0 && !(loader.textContent || '').trim(),
+          empty: !!document.querySelector('.mt2026-calendar-empty'),
+          error: !!document.querySelector('.mt2026-calendar-load-error[role="alert"]'),
+          retryVisible: !!r && r.width > 0 && r.height > 0,
+        };
+      });
+      details.failed = failed;
+      if (!failed.loaderEmpty || failed.empty || !failed.error || !failed.retryVisible) failures.push('failureState');
+      abort = false;
+      await page.unroute(pattern);
+      await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('.mt2026-calendar-retry')]);
+      await page.waitForTimeout(1200);
+      const retried = await page.evaluate(() => ({
+        error: !!document.querySelector('.mt2026-calendar-load-error'),
+        loader: (document.querySelector('#calendar-overview-loader')?.textContent || '').trim(),
+        toolbar: !!document.querySelector('.fc-toolbar'),
+      }));
+      details.retried = retried;
+      if (retried.error || retried.loader || !retried.toolbar) failures.push('retry');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, width, details }) };
+    },
+  },
+  {
+    id: 'UI-0027',
+    route: '/admin/user/list?UserSearch%5BfreeText%5D=zzzz-nope-987',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const checkGrid = async (name, route, expectedPath) => {
+        await helpers.gotoRoute(page, route);
+        const before = await page.evaluate(() => {
+          const el = document.querySelector('.mt2026-grid-reset');
+          if (!el) return { found: false };
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return {
+            found: true,
+            visible: r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden',
+            text: el.textContent.trim(),
+            href: el.getAttribute('href'),
+            empty: (document.querySelector('.grid-view .empty')?.textContent || '').includes('No results found'),
+          };
+        });
+        let after = {};
+        if (before.found) {
+          await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('.mt2026-grid-reset')]);
+          await page.waitForTimeout(800);
+          after = await page.evaluate(() => ({
+            path: location.pathname + location.search,
+            rows: document.querySelectorAll('.grid-view tbody tr').length,
+            empty: !!document.querySelector('.grid-view .empty'),
+          }));
+        }
+        const ok = before.found && before.visible && /Reset/.test(before.text) && before.empty &&
+          after.path === expectedPath && after.rows > 0 && !after.empty;
+        details[name] = { ok, before, after };
+        if (!ok) failures.push(name);
+      };
+      await checkGrid('user', '/admin/user/list?UserSearch%5BfreeText%5D=zzzz-nope-987', '/admin/user/list');
+      await checkGrid('space', '/admin/space?SpaceSearch%5BfreeText%5D=zzzz-nope-987', '/admin/space');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0028',
+    route: '/modern-theme/config',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      const info = await page.evaluate(() => {
+        const h1s = Array.from(document.querySelectorAll('h1'));
+        const visible = h1s.filter((h) => {
+          const r = h.getBoundingClientRect();
+          const s = getComputedStyle(h);
+          return r.width > 1 && r.height > 1 && s.display !== 'none' && s.visibility !== 'hidden' && !h.closest('.sr-only,.visually-hidden');
+        });
+        return { title: document.title, h1Count: h1s.length, visibleH1: visible.map((h) => h.textContent.trim()) };
+      });
+      const ok = /Modern Theme/.test(info.title) && info.visibleH1.length === 1 && /Modern Theme/.test(info.visibleH1[0]);
+      return { ok, detail: JSON.stringify(info) };
+    },
+  },
+  {
+    id: 'UI-0030',
+    route: '/modern-theme/config',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const activeInfo = () => page.evaluate(() => {
+        const els = Array.from(document.querySelectorAll('#admin-menu a, .mt2026-admin-sidebar a'));
+        return els.filter((a) => {
+          const r = a.getBoundingClientRect();
+          const s = getComputedStyle(a);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden' &&
+            (a.classList.contains('active') || a.getAttribute('aria-current') === 'page');
+        }).map((a) => ({
+          href: a.getAttribute('href'),
+          text: a.textContent.trim().replace(/\s+/g, ' '),
+          active: a.classList.contains('active'),
+          current: a.getAttribute('aria-current'),
+        }));
+      });
+      for (const route of ['/modern-theme/config', '/mail/config', '/calendar/config']) {
+        await helpers.gotoRoute(page, route);
+        const info = await activeInfo();
+        details[route] = info;
+        if (!info.some((i) => i.href === '/admin/module' && i.active && i.current === 'page' && /Modules/.test(i.text))) {
+          failures.push(route);
+        }
+      }
+      for (const [route, href] of [['/admin/module/list', '/admin/module'], ['/admin/setting/design', '/admin/setting']]) {
+        await helpers.gotoRoute(page, route);
+        const info = await activeInfo();
+        details[route] = info;
+        if (!info.some((i) => i.href === href && i.active)) failures.push(route);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
 ];
