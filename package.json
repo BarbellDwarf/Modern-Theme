@@ -8,8 +8,9 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "test:ui": "node tests/playwright/test_ui_components.js",
-    "test:screenshots": "node tests/playwright/view_ui_mcp.js"
+    "test:ui": "node tests/playwright/smoke.js",
+    "test:ui:all": "node tests/playwright/smoke.js --all",
+    "test:screenshots": "node tests/playwright/screenshots.js"
   },
   "repository": {
     "type": "git",

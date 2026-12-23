@@ -1,6 +1,8 @@
 .bash_history
 .local/
 .playwright-mcp/
+/node_modules/
+/tests/playwright/artifacts/
 *.log
 *.zip
 *.tgz
