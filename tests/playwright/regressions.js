@@ -1597,4 +1597,263 @@ module.exports = [
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
   },
+  {
+    id: 'UI-0004',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const palettes = [
+        'ocean-blue', 'royal-purple', 'forest-green', 'slate-gray',
+        'sunset-orange', 'rose-pink', 'teal-cyan', 'midnight-dark',
+        'warm-amber', 'cobalt-navy', 'ruby-red', 'lavender',
+      ];
+      const failures = [];
+      const details = {};
+      for (const route of ['/dashboard', '/spaces']) {
+        await helpers.gotoRoute(page, route);
+        await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
+        await page.waitForSelector(route === '/dashboard' ? '.wall-entry-header-info' : '.card-space', { state: 'visible', timeout: 15000 });
+        for (const palette of palettes) {
+          const result = await page.evaluate((pal) => {
+            document.documentElement.setAttribute('data-theme', pal);
+            const parse = (value) => {
+              const s = String(value || '').trim();
+              let m = s.match(/^rgba?\(([^)]+)\)$/);
+              if (m) {
+                const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+                if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+              }
+              m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+              if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+              if (s === 'transparent') return [0, 0, 0, 0];
+              return null;
+            };
+            const lum = (rgb) => {
+              const c = rgb.slice(0, 3).map((v) => {
+                const n = v / 255;
+                return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+              });
+              return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+            };
+            const contrast = (fg, bg) => {
+              const l1 = lum(fg); const l2 = lum(bg);
+              return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            };
+            const opaqueBg = (el) => {
+              let node = el;
+              while (node && node.nodeType === 1) {
+                const c = parse(getComputedStyle(node).backgroundColor);
+                if (c && c[3] >= 0.99) return c;
+                node = node.parentElement;
+              }
+              return parse(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1];
+            };
+            const tokenColor = (token) => {
+              const probe = document.createElement('span');
+              probe.style.color = `var(${token})`;
+              probe.style.position = 'absolute';
+              probe.style.visibility = 'hidden';
+              document.body.appendChild(probe);
+              const value = getComputedStyle(probe).color;
+              probe.remove();
+              return parse(value);
+            };
+            const check = (name, el, token) => {
+              if (!el) return { name, missing: true };
+              const cs = getComputedStyle(el);
+              const fg = parse(cs.color);
+              const bg = opaqueBg(el);
+              const ratio = fg && bg ? contrast(fg, bg) : 0;
+              const tokenRgb = token ? tokenColor(token) : null;
+              const delta = tokenRgb && fg ? Math.max(Math.abs(fg[0] - tokenRgb[0]), Math.abs(fg[1] - tokenRgb[1]), Math.abs(fg[2] - tokenRgb[2])) : 999;
+              return { name, color: cs.color, bg: `rgb(${bg[0]},${bg[1]},${bg[2]})`, ratio: Math.round(ratio * 100) / 100, tokenDelta: Math.round(delta * 10) / 10 };
+            };
+            const out = [];
+            if (location.pathname === '/dashboard') {
+              const author = document.querySelector('.wall-entry-header-info > h4 > a:not([class])');
+              const powered = document.querySelector('a[href*="www.humhub.com"]');
+              out.push(check('author', author, '--color-text-accent'));
+              if (powered) out.push(check('powered', powered));
+            } else {
+              out.push(check('cardTitle', document.querySelector('.card-space .card-title'), '--color-text-accent'));
+              out.push(check('cardDetails', document.querySelector('.card-space .card-details')));
+            }
+            return out;
+          }, palette);
+          const key = `${route}:${palette}`;
+          details[key] = result;
+          for (const item of result) {
+            if (item.missing || !(item.ratio >= 4.5)) failures.push(`${key}:${item.name}`);
+          }
+        }
+        await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0031',
+    route: '/spaces',
+    widths: [1440],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const readAction = async (route, selector, text) => {
+        await helpers.gotoRoute(page, route);
+        const info = await page.evaluate(({ selector, text }) => {
+          const els = Array.from(document.querySelectorAll(selector));
+          const el = text ? els.find((e) => e.textContent.trim().includes(text)) : els[0];
+          if (!el) return null;
+          const cs = getComputedStyle(el);
+          return { bg: cs.backgroundColor, color: cs.color, text: el.textContent.trim().replace(/\s+/g, ' ') };
+        }, { selector, text });
+        if (!info) failures.push(`${route}:missing`);
+        return info;
+      };
+      const actions = [
+        ['/spaces', 'a.btn-accent', 'Create Space'],
+        ['/people', 'a.btn-accent', 'Invite new people'],
+        ['/mail/mail/index', '.mt2026-mail-new-btn', 'New message'],
+        ['/calendar', '.fc-create-button', ''],
+        ['/admin/setting/design', 'button.btn-primary', 'Save'],
+        ['/dashboard', '.mt2026-dashboard-composer__action', 'Post'],
+      ];
+      const bgs = [];
+      for (const [route, selector, text] of actions) {
+        const info = await readAction(route, selector, text);
+        details[route] = info;
+        if (info) bgs.push(info.bg);
+      }
+      const codes = bgs.map((b) => {
+        const m = String(b).match(/^rgba?\(([^)]+)\)$/);
+        return m ? m[1].split(/[\s,\/]+/).slice(0, 3).map((n) => Math.round(Number(n))).join(',') : b;
+      });
+      const unified = bgs.length === actions.length && new Set(codes).size === 1 && codes[0] !== '0,0,0';
+      if (!unified) failures.push('fills-differ');
+      await helpers.gotoRoute(page, '/calendar');
+      const calendar = await page.evaluate(() => {
+        const create = document.querySelector('.fc-create-button');
+        const active = document.querySelector('.fc-dayGridMonth-button.active');
+        if (!create || !active) return { missing: true };
+        const csCreate = getComputedStyle(create);
+        const csActive = getComputedStyle(active);
+        return {
+          createBg: csCreate.backgroundColor,
+          activeBg: csActive.backgroundColor,
+          activeBorder: csActive.borderTopColor,
+          activeColor: csActive.color,
+          activePushed: active.getAttribute('aria-pressed'),
+          activeText: active.textContent.trim(),
+        };
+      });
+      details.calendar = calendar;
+      if (calendar.missing || calendar.createBg === calendar.activeBg || calendar.activePushed !== 'true') {
+        failures.push('calendar-toggle');
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0032',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const read = async (route) => {
+        await helpers.gotoRoute(page, route);
+        await page.waitForTimeout(300);
+        return page.evaluate(() => {
+          const parse = (value) => {
+            const s = String(value || '').trim();
+            let m = s.match(/^rgba?\(([^)]+)\)$/);
+            if (m) {
+              const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+              if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+            }
+            m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+            if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+            if (s === 'transparent') return [0, 0, 0, 0];
+            return null;
+          };
+          const token = (name) => {
+            const probe = document.createElement('span');
+            probe.style.cssText = `position:absolute;visibility:hidden;background-color:var(${name});color:var(${name})`;
+            document.body.appendChild(probe);
+            const cs = getComputedStyle(probe);
+            const out = { color: parse(cs.color), bg: parse(cs.backgroundColor) };
+            probe.remove();
+            return out;
+          };
+          const near = (a, b, tol = 8) => a && b && Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) <= tol;
+          const out = { path: location.pathname, dark: document.documentElement.getAttribute('data-bs-theme') === 'dark' };
+          const accent = token('--color-text-accent').color;
+          const muted = token('--color-text-muted').color;
+          const surfaces = {
+            bgPrimary: token('--color-bg-primary').bg,
+            bgSecondary: token('--color-bg-secondary').bg,
+            bgTertiary: token('--color-bg-tertiary').bg,
+          };
+          out.tokens = { accent, muted, surfaces };
+          const author = document.querySelector('.wall-entry-header-info > h4 > a:not([class])');
+          if (author) {
+            const c = parse(getComputedStyle(author).color);
+            out.author = { color: getComputedStyle(author).color, matchesAccent: near(c, accent, 3), isBlueLink: near(c, [124, 180, 248], 2) };
+          }
+          const spaceLink = document.querySelector('.wall-entry-container-link.link-accent');
+          if (spaceLink) {
+            const c = parse(getComputedStyle(spaceLink).color);
+            out.spaceLink = { color: getComputedStyle(spaceLink).color, matchesMuted: near(c, muted, 3), matchesAccent: near(c, accent, 6) };
+          }
+          const card = document.querySelector('.card-space');
+          if (card) {
+            const cardBg = parse(getComputedStyle(card).backgroundColor);
+            const panel = card.querySelector('.card-panel');
+            const banner = card.querySelector('.card-bg-image');
+            const title = card.querySelector('.card-title');
+            out.card = {
+              cardBg: getComputedStyle(card).backgroundColor,
+              panelBg: panel ? getComputedStyle(panel).backgroundColor : null,
+              bannerBg: banner ? getComputedStyle(banner).backgroundColor : null,
+              panelNearCard: panel ? near(parse(getComputedStyle(panel).backgroundColor), cardBg, 8) : false,
+              bannerNearCard: banner ? near(parse(getComputedStyle(banner).backgroundColor), cardBg, 24) : false,
+              bannerIsOldGrey: banner ? near(parse(getComputedStyle(banner).backgroundColor), [207, 207, 207], 2) : false,
+              panelIsOldDark: panel ? near(parse(getComputedStyle(panel).backgroundColor), [34, 34, 34], 2) : false,
+              titleColor: title ? getComputedStyle(title).color : null,
+              titleMatchesAccent: title ? near(parse(getComputedStyle(title).color), accent, 3) : false,
+            };
+          }
+          const profileBanner = document.querySelector('.profile-banner-image-container');
+          if (profileBanner) {
+            out.profileBanner = {
+              bg: getComputedStyle(profileBanner).backgroundColor,
+              matchesTertiary: near(parse(getComputedStyle(profileBanner).backgroundColor), surfaces.bgTertiary, 4),
+            };
+          }
+          return out;
+        });
+      };
+      for (const route of ['/dashboard', '/spaces', '/s/gracebaptist/home', '/s/gracebaptist/about', '/u/rook-qa/']) {
+        const info = await read(route);
+        details[route] = info;
+        if (route === '/dashboard' && info.author) {
+          if (!info.author.matchesAccent) failures.push('author-role');
+          if (info.dark && info.author.isBlueLink) failures.push('author-blue');
+        }
+        if (route === '/dashboard' && info.spaceLink) {
+          if (!info.spaceLink.matchesMuted || (info.dark && info.spaceLink.matchesAccent)) failures.push('space-link-role');
+        }
+        if (route === '/spaces' && info.card) {
+          if (!info.card.panelNearCard || info.card.panelIsOldDark) failures.push('card-panel');
+          if (!info.card.bannerNearCard || info.card.bannerIsOldGrey) failures.push('card-banner');
+          if (!info.card.titleMatchesAccent) failures.push('card-title-role');
+        }
+        if (info.profileBanner && !info.profileBanner.matchesTertiary) failures.push(`profile-banner:${route}`);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
 ];
