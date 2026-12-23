@@ -334,7 +334,8 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
             toggle.setAttribute('aria-controls', 'mt2026-notification-filters');
             toggle.setAttribute('aria-expanded', 'false');
             toggle.innerHTML = '<i class="fa fa-filter" aria-hidden="true"></i> Filters';
-            var host = document.querySelector('#layout-content') || document.body;
+            var panelBody = document.querySelector('#layout-content .layout-content-container .panel .panel-body') || document.querySelector('#layout-content .panel .panel-body');
+            var host = panelBody || document.querySelector('#layout-content') || document.body;
             host.insertBefore(toggle, host.firstChild);
         }
         if (!closeBtn) {

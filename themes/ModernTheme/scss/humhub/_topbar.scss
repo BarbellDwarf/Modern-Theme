@@ -547,6 +547,7 @@ body[data-bs-theme="light"] {
     }
 
     #topbar > .container {
+        position: relative;
         height: 54px;
         min-height: 54px;
         padding-left: 12px;
@@ -558,26 +559,76 @@ body[data-bs-theme="light"] {
         padding-top: calc(54px + env(safe-area-inset-top, 0px)) !important;
     }
 
+    // The HumHub mobile app already insets the WebView below the native status bar via Flutter SafeArea;
+    // applying env(safe-area-inset-top) again adds a blank gap above the brand row.
+    body.device-mobile-app {
+        padding-top: 54px !important;
+    }
+
+    body.device-mobile-app #topbar.topbar {
+        height: 54px !important;
+        padding-top: 0 !important;
+    }
+
     #topbar .topbar-brand {
         flex: 1 1 auto;
         min-width: 0;
         max-width: none;
+        justify-content: center;
 
-        // Custom logo markup is hidden; show the site name as plain text.
+        // Custom logo markup is hidden; show the site logo or centered site name instead.
         > :not(.mt2026-mobile-brand) {
             display: none !important;
         }
 
         .mt2026-mobile-brand {
-            display: block !important;
+            display: -webkit-box !important;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            max-height: 2.3em;
             overflow: hidden;
             white-space: normal;
             overflow-wrap: anywhere;
+            text-align: center;
             font-size: 13px;
             line-height: 1.15;
             font-weight: 600;
             color: var(--color-text-primary);
             text-decoration: none;
+        }
+
+        .mt2026-mobile-brand--logo {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            width: auto;
+            max-width: 100%;
+            min-width: 44px;
+            min-height: 44px;
+            max-height: 44px;
+            padding: 0 4px;
+            box-sizing: border-box;
+        }
+
+        .mt2026-mobile-brand-logo {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            height: 44px;
+            max-height: 44px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        &.mt2026-mobile-brand-host--logo {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            z-index: 1;
+            flex: 0 0 auto;
+            height: 100%;
+            max-width: calc(100% - 216px);
+            transform: translateX(-50%);
         }
     }
 

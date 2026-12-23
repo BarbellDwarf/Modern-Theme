@@ -345,6 +345,10 @@ body[data-bs-theme="light"] .context-switcher {
     z-index: 1045 !important;
   }
 
+  body.device-mobile-app .context-mobile-header {
+    padding-top: 6px !important;
+  }
+
   .context-mobile-header {
     display: flex;
     align-items: center;

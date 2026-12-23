@@ -216,7 +216,11 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
         window.setTimeout(function() {
             cleanupSelect2();
             var dropdown = document.querySelector('.select2-container--open .select2-dropdown');
-            var container = dropdown && dropdown.closest('.select2-container--open');
+            var instance = select && $(select).data('select2');
+            var container = instance && instance.$container && instance.$container[0] ? instance.$container[0] : null;
+            if ((!container || !container.isConnected) && dropdown) {
+                container = dropdown.closest('.select2-container--open');
+            }
             if (!container || !dropdown) return;
             var rect = dropdown.getBoundingClientRect();
             var cr = container.getBoundingClientRect();
@@ -229,7 +233,6 @@ humhub.module('modernTheme.dropdownManager', function(module, require, $) {
                 width: width,
                 home: { parent: dropdown.parentNode, next: dropdown.nextSibling }
             };
-            document.body.appendChild(dropdown);
             dropdown.classList.add(select2Class);
             dropdown.style.setProperty('--mt2026-select2-z', String(z));
             positionSelect2();

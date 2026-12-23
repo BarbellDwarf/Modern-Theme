@@ -165,6 +165,10 @@
   font-size: 12px !important;
 }
 
+html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {
+  color: #92400e !important;
+}
+
 
 .profile-user-photo-container.mt2026-has-initials {
   display: flex !important;
@@ -186,5 +190,70 @@
     height: 100% !important;
     margin: 0 !important;
     z-index: 2;
+  }
+}
+
+// Driver.js first-login tour: vendor popover uses `all: unset` plus a fade-in
+// animation, so any delayed/paused animation or missing vendor rule leaves it
+// transparent. Enforce an opaque themed surface and skip the fade.
+.driver-active .driver-overlay,
+.driver-active .driver-popover {
+  animation: none !important;
+}
+
+.driver-popover {
+  opacity: 1 !important;
+  background-color: var(--color-bg-primary, #ffffff) !important;
+  color: var(--color-text-primary, #111827) !important;
+  border: 1px solid var(--color-border, #e5e7eb) !important;
+  border-radius: var(--radius-lg, 12px) !important;
+  box-shadow: var(--shadow-xl, 0 20px 25px rgba(0, 0, 0, 0.18)) !important;
+
+  .driver-popover-title,
+  .driver-popover-description {
+    color: var(--color-text-primary, #111827) !important;
+  }
+
+  .driver-popover-progress-text {
+    color: var(--color-text-secondary, #475569) !important;
+  }
+
+  .driver-popover-close-btn {
+    color: var(--color-text-secondary, #64748b) !important;
+  }
+
+  .driver-popover-close-btn:hover,
+  .driver-popover-close-btn:focus {
+    color: var(--color-text-primary, #111827) !important;
+  }
+
+  .driver-popover-footer-btn {
+    padding: 6px 10px !important;
+    color: var(--color-text-primary, #111827) !important;
+    background-color: var(--color-bg-secondary, #f3f4f6) !important;
+    border: 1px solid var(--color-border, #cbd5e1) !important;
+    border-radius: var(--radius, 8px) !important;
+  }
+
+  .driver-popover-footer-btn:hover,
+  .driver-popover-footer-btn:focus {
+    background-color: var(--color-bg-tertiary, #e5e7eb) !important;
+    border-color: var(--color-border-dark, #94a3b8) !important;
+  }
+
+  .driver-popover-arrow-side-left {
+    border-left-color: var(--color-bg-primary, #ffffff) !important;
+  }
+
+  .driver-popover-arrow-side-right {
+    border-right-color: var(--color-bg-primary, #ffffff) !important;
+  }
+
+  .driver-popover-arrow-side-top {
+    border-top-color: var(--color-bg-primary, #ffffff) !important;
+  }
+
+  .driver-popover-arrow-side-bottom {
+    border-bottom-color: var(--color-bg-primary, #ffffff) !important;
   }
 }

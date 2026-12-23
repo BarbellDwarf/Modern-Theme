@@ -2383,11 +2383,15 @@ html[data-bs-theme="dark"] a.btn-danger:focus {
   .picker-close {
     min-width: 44px !important;
     min-height: 44px !important;
-    display: inline-flex !important;
     align-items: center;
     justify-content: center;
     padding: 0 !important;
     margin: 0 !important;
+  }
+
+  .select2-selection__clear,
+  .picker-close {
+    display: inline-flex !important;
   }
 }
 
@@ -3055,4 +3059,20 @@ body,
 .media .media-body {
   hyphens: manual;
   -webkit-hyphens: manual;
+}
+
+/* mt2026 mobile review: tighten outer card padding and compact notification filter placement */
+@media (max-width: 991px) {
+  body:not(.mt2026-mail-page) #layout-content .panel.panel-default {
+    padding: 8px !important;
+  }
+  body:not(.mt2026-mail-page) #layout-content .mt2026-admin-sidebar > .panel.panel-default,
+  body:not(.mt2026-mail-page) #layout-content .mt2026-admin-content > .panel.panel-default,
+  body:not(.mt2026-mail-page) #layout-content .space-content .layout-nav-container > .panel.panel-default,
+  body:not(.mt2026-mail-page) #layout-content .profile-content .layout-nav-container > .panel.panel-default {
+    padding: 0 !important;
+  }
+  .mt2026-notification-filter-toggle {
+    margin: 0 0 8px !important;
+  }
 }

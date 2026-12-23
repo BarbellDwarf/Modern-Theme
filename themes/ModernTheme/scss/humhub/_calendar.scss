@@ -5,7 +5,7 @@
 // .fc-dayGridMonth-button etc. with `active` on the selected view. Bootstrap
 // classes on those buttons make the inactive state look like a primary action,
 // so neutralise it and keep only the selected view filled.
-.fc {
+html body #layout-content .fc {
   .fc-dayGridMonth-button:not(.active),
   .fc-timeGridWeek-button:not(.active),
   .fc-timeGridDay-button:not(.active),
@@ -188,6 +188,7 @@
   }
 
   .field-calendarentry-all_day,
+  .field-calendarentry-online,
   .field-calendarentryform-recurring,
   .field-calendarentryform-reminder,
   .field-calendarentryform-hidden,
@@ -249,38 +250,42 @@
 
     .form-check {
       display: inline-flex;
-      align-items: flex-start;
+      align-items: center;
       gap: var(--space-2);
-      min-height: 0;
+      min-height: 44px;
       margin: 0;
       padding-left: 0;
     }
 
     .form-check .form-check-input {
       float: none !important;
-      flex: 0 0 16px !important;
-      width: 16px !important;
-      min-width: 16px !important;
-      max-width: 16px !important;
-      height: 16px !important;
-      min-height: 16px !important;
-      max-height: 16px !important;
-      margin: 0.2rem 0 0 !important;
+      flex: 0 0 24px !important;
+      width: 24px !important;
+      min-width: 24px !important;
+      max-width: 24px !important;
+      height: 24px !important;
+      min-height: 24px !important;
+      max-height: 24px !important;
+      margin: 0 !important;
       padding: 0 !important;
       box-shadow: none !important;
       border-radius: 3px !important;
-      background: transparent !important;
-      background-image: none !important;
-      -webkit-appearance: checkbox !important;
-      appearance: auto !important;
     }
 
     .form-check .form-check-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       margin: 0;
       line-height: 1.45;
       color: var(--color-text-primary);
       font-weight: $font-weight-medium;
     }
+  }
+
+  // Unchecked boxes need a 3:1 boundary on both light and dark modal surfaces.
+  input[type="checkbox"]:not(:checked) {
+    border-color: #64748b !important;
   }
 
   .ProseMirror-menubar-wrapper {
@@ -293,7 +298,14 @@
   .ProseMirror-menubar {
     padding: 6px 8px;
     border-bottom: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-bg-secondary) 92%, var(--color-primary) 8%);
+    background: var(--color-bg-secondary) !important;
+    color: var(--color-text-primary) !important;
+
+    button,
+    .ProseMirror-icon,
+    a {
+      color: inherit !important;
+    }
   }
 
   .ProseMirror {
@@ -328,12 +340,13 @@
 
     .ProseMirror-menubar-wrapper {
       background: transparent;
-      border-color: color-mix(in srgb, var(--color-border) 78%, var(--color-primary) 22%);
+      border-color: var(--color-border);
     }
 
     .ProseMirror-menubar {
-      background: var(--color-bg-tertiary);
-      border-bottom-color: color-mix(in srgb, var(--color-border) 78%, var(--color-primary) 22%);
+      background: var(--color-bg-tertiary) !important;
+      border-bottom-color: var(--color-border);
+      color: var(--color-text-primary) !important;
     }
 
     .field-calendarentry-all_day,
@@ -426,12 +439,13 @@
   }
 
   // Compact "today" button: icon only, translated label kept as accessible name.
-  .fc .fc-today-button {
+  #layout-content .fc .fc-today-button {
     width: 44px;
     min-width: 44px;
     height: 44px;
     padding: 0;
-    font-size: 0;
+    font-size: 0 !important;
+    gap: 0 !important;
 
     &::before {
       content: '\f133'; // fa-calendar
@@ -487,4 +501,137 @@
 [data-bs-theme="dark"] .fc-toolbar-title,
 [data-bs-theme="dark"] .fc-center h2 {
   color: var(--color-text-primary) !important;
+}
+
+/* mt2026 mobile review: keep calendar panel actions inside the header without adding height */
+#layout-content .panel:has(#calendar) > .panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box;
+}
+
+#layout-content .panel:has(#calendar) > .panel-heading > .float-end {
+  float: none !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 0;
+}
+
+
+/* Mobile calendar event sheet: constrain to viewport with pinned header/footer and scrollable body. */
+@media (max-width: 991px) {
+  #globalModal.mt2026-calendar-target .modal-dialog.modal-lg {
+    height: auto !important;
+    max-height: calc(100dvh - var(--mt2026-topbar-height, 54px) - var(--space-2, 8px) - env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  #globalModal.mt2026-calendar-target .modal-content {
+    min-height: 0 !important;
+    max-height: calc(100dvh - var(--mt2026-topbar-height, 54px) - var(--space-2, 8px) - env(safe-area-inset-bottom, 0px)) !important;
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+    border-radius: var(--radius-xl, 12px) !important;
+  }
+
+  #globalModal.mt2026-calendar-target .modal-content > form {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: calc(100dvh - var(--mt2026-topbar-height, 54px) - var(--space-2, 8px) - env(safe-area-inset-bottom, 0px)) !important;
+    overflow: hidden !important;
+  }
+
+  #globalModal.mt2026-calendar-target .modal-header,
+  #globalModal.mt2026-calendar-target .modal-footer {
+    flex: 0 0 auto !important;
+  }
+
+  #globalModal.mt2026-calendar-target .modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+
+  // Restore the grid gutter on stacked recurrence fields so inputs end on the same edge.
+  #calendar-entry-form .tab-pane .row > [class*="col-"].pe-0 {
+    padding-right: 15px !important;
+  }
+
+  // Weekday picker inside the event modal: one accessible remove button per chip and a single compact row.
+  #globalModal .select2-container .select2-selection--multiple .select2-selection__rendered {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    white-space: normal !important;
+    box-sizing: border-box !important;
+  }
+
+  #globalModal .select2-container .select2-selection--multiple:has(.select2-selection__clear) .select2-selection__rendered {
+    padding-right: 48px !important;
+  }
+
+  #globalModal .select2-container .select2-selection--multiple .select2-selection__choice {
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+    max-width: 100% !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 0 0 8px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+
+  #globalModal .select2-container .select2-selection--multiple .select2-selection__choice .select2-selection__choice__remove {
+    display: none !important;
+  }
+
+  #globalModal .select2-container .select2-selection--multiple .select2-selection__choice .picker-text {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding-left: 4px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  #globalModal .select2-container .select2-selection--multiple .select2-search--inline {
+    flex: 1 1 80px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+  }
+
+  #globalModal .select2-container .select2-selection--multiple .select2-search__field {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+  }
+
+  #globalModal .select2-container .select2-selection--multiple .select2-selection__choice .picker-close {
+    flex: 0 0 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 }
