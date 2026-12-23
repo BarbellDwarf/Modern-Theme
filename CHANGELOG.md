@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.1] - 2026-12-22
+
+### Fixed
+- Mobile app top inset no longer double-counts the Flutter safe area below the native status bar, removing the large gap above the header.
+- Calendar event creation modal fits the viewport on phones, pins its header and footer, scrolls the form body internally, aligns all checkbox fields, and keeps neutral/active toolbar buttons readable in light and dark themes.
+- Select2 dropdowns open above modals and select values reliably; multiple-select chips keep compact, reachable controls on mobile.
+- Notification overview header actions and filter toggle no longer overlap or add a large empty top gap, and unread dots stay aligned in the right column.
+- First-login driver.js tour popover renders on an opaque themed surface without fade transparency.
+- Light-mode module update notices meet contrast requirements.
+
+### Changed
+- Mobile header uses the uploaded site logo or site icon as a centered 44px brand mark, with the site name as a centered two-line fallback.
+- Mobile content panels use tighter outer padding while admin sidebar and space/profile navigation panels keep their existing layout.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
