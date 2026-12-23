@@ -22,6 +22,10 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - Post and comment menus use the themed dropdown surface in light mode instead of the orange primary background with white text.
 - Bare links use the strong primary colour in light mode so they meet contrast requirements, and visited links keep the same colour.
 - Space card Member buttons show their colour and outline in both themes, and the focus halo follows the active palette.
+- Calendar event modal: Tab now leaves the Krajee timepicker instead of trapping focus, and the datepicker observer no longer freezes the page when a date field opens (UI-0014). Active tabs and the timezone link meet AA contrast in light and dark, and the color input has an accessible name (UI-0016, UI-0017).
+- Mail composer ignores ProseMirror placeholder widgets, disables and blocks empty sends, and never posts `Write a message...`; the new-message toolbar no longer overflows the modal body at 320px because hidden rich-text items stay hidden (UI-0021, UI-0008).
+- Design settings palette trigger sits in the page flow at the top of the content instead of floating over form controls and Select2 fields (UI-0009).
+- Shared Select2 controls derive accessible names from labels, titles, or humanized field names, expose `aria-controls` to their listbox, keep alert messages as valid listbox options, and close on the first Escape without the keyup reopening the dropdown (UI-0002, UI-0006, UI-0007).
 
 ### Changed
 - Mobile header uses the uploaded site logo or site icon as a centered 44px brand mark, with the site name as a centered two-line fallback.
