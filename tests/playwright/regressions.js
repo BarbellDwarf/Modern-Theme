@@ -1,5 +1,8 @@
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+
 /**
  * Permanent rendered regressions for fixed UI findings.
  *
@@ -1852,6 +1855,179 @@ module.exports = [
           if (!info.card.titleMatchesAccent) failures.push('card-title-role');
         }
         if (info.profileBanner && !info.profileBanner.matchesTertiary) failures.push(`profile-banner:${route}`);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0034',
+    route: '/people',
+    widths: [1440, 390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const routes = [
+        ['/people', 'Directory'],
+        ['/mail/mail/index', 'Messages'],
+        ['/calendar', 'Calendar'],
+      ];
+      for (const [route, expectedPill] of routes) {
+        await helpers.gotoRoute(page, route);
+        const r = await page.evaluate((expectedPill) => {
+          const vis = (el) => {
+            if (!el || !el.isConnected) return false;
+            const s = getComputedStyle(el);
+            if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity || '1') <= 0.02) return false;
+            const b = el.getBoundingClientRect();
+            return b.width > 0 && b.height > 0;
+          };
+          const probeColor = (name) => {
+            const el = document.createElement('span');
+            el.style.color = `var(${name})`;
+            document.body.appendChild(el);
+            const c = getComputedStyle(el).color;
+            el.remove();
+            return c;
+          };
+          const activeLinks = Array.from(document.querySelectorAll('#top-menu-nav > li > a.active')).filter(vis);
+          const ariaLinks = Array.from(document.querySelectorAll('#top-menu-nav > li > a[aria-current="page"]')).filter(vis);
+          const topbarActive = Array.from(document.querySelectorAll('#topbar .nav-link.active')).filter(vis);
+          const active = activeLinks[0] || null;
+          const activeClassAttr = active ? (active.getAttribute('class') || '') : '';
+          const pill = document.querySelector('.context-switcher-button .context-label');
+          const icons = Array.from(document.querySelectorAll('#topbar i.fa')).filter(vis);
+          const activeIcons = icons.filter((i) => i.closest('a.active'));
+          const inactiveIcons = icons.filter((i) => !i.closest('a.active'));
+          const duplicateMail = Array.from(document.querySelectorAll('#topbar #icon-messages, #topbar .notifications a[href*="/mail"], #topbar .notifications .mt2026-header-mail-extra')).filter(vis);
+          return {
+            width: window.innerWidth,
+            pillText: pill ? (pill.textContent || '').trim() : '',
+            expectedPill,
+            activeNavCount: activeLinks.length,
+            ariaCurrentCount: ariaLinks.length,
+            topbarActiveCount: topbarActive.length,
+            activeClassAttr,
+            activeClassTokens: (activeClassAttr.match(/\bactive\b/g) || []).length,
+            activeIsAria: !!(active && ariaLinks[0] === active),
+            visibleMailNav: Array.from(document.querySelectorAll('#top-menu-nav a[href*="/mail"]')).some(vis),
+            duplicateMailCount: duplicateMail.length,
+            mailLinkCount: document.querySelectorAll('#topbar a[href*="/mail"]').length,
+            inactiveColors: Array.from(new Set(inactiveIcons.map((i) => getComputedStyle(i).color))),
+            activeColors: Array.from(new Set(activeIcons.map((i) => getComputedStyle(i).color))),
+            textPrimary: probeColor('--color-text-primary'),
+            primaryStrong: probeColor('--color-primary-strong'),
+            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          };
+        }, expectedPill);
+        details[route] = r;
+        if (r.pillText !== expectedPill) failures.push(`${route}:pill:${r.pillText}`);
+        if (r.duplicateMailCount !== 0) failures.push(`${route}:duplicateMail`);
+        if (r.mailLinkCount < 1) failures.push(`${route}:mailMissing`);
+        if (r.overflow) failures.push(`${route}:overflow`);
+        if (r.width >= 992) {
+          if (r.activeNavCount !== 1 || r.ariaCurrentCount !== 1 || r.topbarActiveCount !== 1 || !r.activeIsAria) failures.push(`${route}:activeMarker`);
+          if (r.activeClassTokens !== 1) failures.push(`${route}:duplicateActiveClass`);
+          if (!r.visibleMailNav) failures.push(`${route}:mailNavHidden`);
+          if (r.inactiveColors.length !== 1 || r.inactiveColors[0] !== r.textPrimary) failures.push(`${route}:inactiveIconColor`);
+          if (!r.activeColors.length || r.activeColors.some((c) => c !== r.primaryStrong)) failures.push(`${route}:activeIconColor`);
+        } else if (r.inactiveColors.length && r.inactiveColors.length !== 1) {
+          failures.push(`${route}:mobileIconColor`);
+        }
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0035',
+    route: '/mail/mail/index',
+    widths: [1440, 390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = { source: {}, live: {} };
+      const allowed = [12, 14, 16, 18, 20, 24, 30, 36, 48];
+      const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name);
+        return entry.isDirectory() ? walk(full) : (entry.name.endsWith('.scss') ? [full] : []);
+      });
+      const scssRoot = path.resolve(__dirname, '../../themes/ModernTheme/scss/humhub');
+      const badSource = [];
+      for (const file of walk(scssRoot)) {
+        const src = fs.readFileSync(file, 'utf8');
+        const decl = /(?<![$\w-])font-size\s*:\s*([^;{}]+);/g;
+        let m;
+        while ((m = decl.exec(src))) {
+          const px = /(-?\d*\.?\d+)px/g;
+          let p;
+          while ((p = px.exec(m[1]))) {
+            const value = Number(p[1]);
+            if (value !== 0 && (!allowed.includes(value) || value < 12)) {
+              badSource.push(`${path.relative(scssRoot, file)}:${value}px`);
+            }
+          }
+        }
+      }
+      details.source = { bad: badSource };
+      if (badSource.length) failures.push('sourceScale');
+
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry.selected', { timeout: 10000 }).catch(() => {});
+      await page.waitForTimeout(350);
+      if (await page.locator('.mail-conversation-entry .conversation-entry-time:visible').count() === 0) {
+        const entry = page.locator('.messagePreviewEntry.selected, .messagePreviewEntry').first();
+        if (await entry.count()) {
+          await entry.click();
+          await page.waitForSelector('.mail-conversation-entry .conversation-entry-time:visible', { timeout: 8000 }).catch(() => {});
+        }
+      }
+      const mail = await page.evaluate(() => {
+        const sizes = (sel) => Array.from(document.querySelectorAll(sel))
+          .filter((el) => {
+            const s = getComputedStyle(el);
+            const b = el.getBoundingClientRect();
+            return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+          })
+          .slice(0, 6)
+          .map((el) => parseFloat(getComputedStyle(el).fontSize));
+        return {
+          timestamps: sizes('.mail-conversation-entry .conversation-entry-time'),
+          content: sizes('.mail-conversation-entry .conversation-entry-content'),
+          nav: sizes('#top-menu-nav > li > a'),
+          body: parseFloat(getComputedStyle(document.body).fontSize),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      details.live.mail = mail;
+      if (!mail.timestamps.length || mail.timestamps.some((v) => v < 12 || !allowed.includes(v))) failures.push('mailTimestamp');
+      if (!mail.content.length || mail.content.some((v) => !allowed.includes(v) || v < 14)) failures.push('mailContent');
+      if (!allowed.includes(mail.body) || mail.body < 12) failures.push('bodySize');
+      if (mail.nav.length && mail.nav.some((v) => v !== 14)) failures.push('navSize');
+      if (mail.overflow) failures.push('mailOverflow');
+
+      for (const [route, label] of [['/s/gracebaptist/home', 'home'], ['/dashboard', 'dashboard']]) {
+        await helpers.gotoRoute(page, route);
+        const r = await page.evaluate(() => {
+          const sizes = (sel) => Array.from(document.querySelectorAll(sel))
+            .filter((el) => {
+              const s = getComputedStyle(el);
+              const b = el.getBoundingClientRect();
+              return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+            })
+            .slice(0, 8)
+            .map((el) => parseFloat(getComputedStyle(el).fontSize));
+          return {
+            streamBody: sizes('.wall-entry-body, .wall-entry-content'),
+            streamMeta: sizes('.wall-entry-header-info > h5 > a, .wall-entry-header-info > h5 time, .wall-entry-header .timestamp'),
+            body: parseFloat(getComputedStyle(document.body).fontSize),
+            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          };
+        });
+        details.live[label] = r;
+        if (!r.streamBody.length || r.streamBody.some((v) => !allowed.includes(v) || v < 14)) failures.push(`${label}:streamBody`);
+        if (!r.streamMeta.length || r.streamMeta.some((v) => !allowed.includes(v) || v < 12)) failures.push(`${label}:streamMeta`);
+        if (!allowed.includes(r.body) || r.body < 12) failures.push(`${label}:body`);
+        if (r.overflow) failures.push(`${label}:overflow`);
       }
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
