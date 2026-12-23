@@ -28,6 +28,7 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - Mobile content panels use tighter outer padding while admin sidebar and space/profile navigation panels keep their existing layout.
 - The People search FAB hides while the search bar is open.
 - On phones, comment rows are more compact: one action line with plain text Reply and React links, the comment menu on that line for replies and on the heading line for comments that hold replies, replies indented 16px with a reply mark, name and date on one line in the post header, a smaller comment box, and only one comment box open at a time.
+- Reply avatars on phones use the same 28px square as top level comment avatars and stay inside their column instead of spilling into the reply text.
 
 ## [1.2.0] - 2026-12-21
 

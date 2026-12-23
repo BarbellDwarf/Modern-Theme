@@ -883,3 +883,48 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
     right: 0 !important;
   }
 }
+
+// ── Reply avatar on phones ──────────────────────────────────────────────────
+// The 44px touch-target anchor overflowed the 24px reply column and pushed the
+// square photo into the reply text edge, which read as squashed.
+@media (max-width: 767.98px) {
+  html body .comment .nested-comments-root .comment-header-image {
+    width: 28px !important;
+    flex: 0 0 28px !important;
+
+    > span {
+      display: block !important;
+      width: 28px !important;
+    }
+
+    > span > a {
+      display: block !important;
+      width: 28px !important;
+      min-width: 0 !important;
+      height: 28px !important;
+      min-height: 28px !important;
+      padding: 0 !important;
+    }
+
+    img {
+      display: block !important;
+      width: 28px !important;
+      height: 28px !important;
+      margin: 0 !important;
+      border-radius: 7px !important;
+    }
+  }
+}
+
+// The profile link carries an id-scoped 44px target rule; the reply avatar
+// keeps a 28px square so the photo lines up with the reply text column.
+@media (max-width: 767.98px) {
+  html body #layout-content .comment .nested-comments-root .comment-header-image > span > a {
+    display: block !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+  }
+}
