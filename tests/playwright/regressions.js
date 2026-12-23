@@ -59,6 +59,188 @@ async function openDashboardComments(page) {
   await page.waitForSelector('.single-comment .wall-entry-controls', { state: 'visible', timeout: 10000 });
 }
 
+function parseCssColor(value) {
+  const s = String(value || '').trim();
+  let m = s.match(/^rgba?\(([^)]+)\)$/);
+  if (m) {
+    const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+    if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) {
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+  }
+  m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+  if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+  if (s === 'transparent') return [0, 0, 0, 0];
+  return null;
+}
+
+function cssLuminance(rgb) {
+  const c = rgb.slice(0, 3).map((v) => {
+    const n = v / 255;
+    return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+function cssContrast(fg, bg) {
+  const l1 = cssLuminance(fg);
+  const l2 = cssLuminance(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+async function focusStyle(page, selector, targetSelector) {
+  await page.evaluate(({ selector }) => {
+    const visible = (e) => {
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+    };
+    const els = Array.from(document.querySelectorAll(selector));
+    const el = els.find(visible) || els[0];
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }, { selector });
+  await page.waitForTimeout(500);
+  return page.evaluate(({ selector, targetSelector }) => {
+    const parse = (value) => {
+      const s = String(value || '').trim();
+      let m = s.match(/^rgba?\(([^)]+)\)$/);
+      if (m) {
+        const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+        return p.length >= 3 ? [p[0], p[1], p[2], p.length > 3 ? p[3] : 1] : null;
+      }
+      m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+      if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+      return null;
+    };
+    const visible = (e) => {
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+    };
+    const els = Array.from(document.querySelectorAll(selector));
+    const el = els.find(visible) || els[0];
+    if (!el) return { missing: true };
+    let target = el;
+    if (targetSelector) {
+      const container = el.closest('.select2-container');
+      target = (container && container.querySelector(targetSelector)) || el.closest(targetSelector) || document.querySelector(targetSelector) || el;
+    }
+    const cs = getComputedStyle(target);
+    let bg = null;
+    // Outline is offset outside the control, so contrast is measured against the adjacent surface.
+    let node = target.parentElement || target;
+    while (node) {
+      const bgRaw = getComputedStyle(node).backgroundColor;
+      const parsed = parse(bgRaw);
+      if (parsed && parsed[3] >= 0.99) { bg = bgRaw; break; }
+      node = node.parentElement;
+    }
+    if (!bg) bg = 'rgb(255, 255, 255)';
+    return {
+      outlineStyle: cs.outlineStyle,
+      outlineWidth: cs.outlineWidth,
+      outlineColor: cs.outlineColor,
+      boxShadow: cs.boxShadow,
+      bg,
+      focusVisible: el.matches(':focus-visible'),
+    };
+  }, { selector, targetSelector });
+}
+
+function focusRingOk(style) {
+  if (!style || style.missing) return { ok: false, contrast: 0 };
+  const fg = parseCssColor(style.outlineColor);
+  const bg = parseCssColor(style.bg);
+  const contrast = fg && bg ? cssContrast(fg, bg) : 0;
+  const ok = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2 &&
+    style.boxShadow === 'none' && contrast >= 3;
+  return { ok, contrast: Number(contrast.toFixed(2)) };
+}
+
+async function collectHeadings(page) {
+  return page.evaluate(() => {
+    const all = Array.from(document.querySelectorAll('#layout-content h1, #layout-content h2, #layout-content h3, #layout-content h4, #layout-content h5, #layout-content h6, .modal.show h1, .modal.show h2, .modal.show h3, .modal.show h4, .modal.show h5, .modal.show h6'));
+    const list = all.filter((h) => {
+      const s = getComputedStyle(h);
+      const r = h.getBoundingClientRect();
+      const sr = !!h.closest('.sr-only,.visually-hidden');
+      return !h.closest('.d-none,[hidden]') && s.display !== 'none' && s.visibility !== 'hidden' &&
+        s.opacity !== '0' && ((r.width > 1 || r.height > 1) || sr);
+    }).map((h) => ({
+      tag: h.tagName,
+      level: parseInt(h.getAttribute('aria-level'), 10) || parseInt(h.tagName.charAt(1), 10),
+      text: (h.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40),
+      cls: String(h.className || ''),
+      id: h.id || '',
+    }));
+    const levels = list.map((h) => h.level);
+    return {
+      list,
+      levels,
+      oneCount: levels.filter((l) => l === 1).length,
+      maxJump: levels.reduce((m, l, i) => i ? Math.max(m, l - levels[i - 1]) : m, 0),
+      h1Count: document.querySelectorAll('h1').length,
+    };
+  });
+}
+
+async function auditLabeledField(page, selector, opts = {}) {
+  return page.evaluate(({ selector, opts }) => {
+    const el = document.querySelector(selector);
+    if (!el) return { missing: true };
+    const visible = (e) => {
+      if (!e) return false;
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+    };
+    let editor = el;
+    if (selector === '#createmessage-message') editor = el.querySelector('.ProseMirror') || el;
+    const labelledby = (editor.getAttribute('aria-labelledby') || el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+    let label = el.labels && Array.from(el.labels).find((l) => visible(l) && (l.textContent || '').trim());
+    if (!label && labelledby.length) {
+      const candidate = document.getElementById(labelledby[0]);
+      if (visible(candidate) && (candidate.textContent || '').trim()) label = candidate;
+    }
+    if (!label) {
+      const field = el.closest('.field-createmessage-message,.mb-3,.field-emails');
+      if (field) {
+        const candidate = field.querySelector('label.mt2026-field-label');
+        if (visible(candidate)) label = candidate;
+      }
+    }
+    const labelText = label ? (label.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    const associated = !!(label && ((el.labels && Array.from(el.labels).includes(label)) || labelledby.includes(label.id)));
+    const cue = !!(label && ((label.querySelector('.required,abbr') && visible(label.querySelector('.required,abbr'))) || /\*/.test(labelText)));
+    const required = el.getAttribute('aria-required') === 'true' || !!el.required || editor.getAttribute('aria-required') === 'true';
+    let control = selector === '#createmessage-message' ? editor : el;
+    if (el.classList.contains('select2-hidden-accessible')) {
+      const container = (el.nextElementSibling && el.nextElementSibling.classList.contains('select2-container'))
+        ? el.nextElementSibling
+        : (el.closest('.field-createmessage-recipient,.field-topicsettingsform-pickervisibility,.col-lg-4,.flex-fill,.mb-3') || {}).querySelector?.('.select2-container');
+      if (container) control = container;
+    }
+    const cr = control.getBoundingClientRect();
+    const lr = label ? label.getBoundingClientRect() : null;
+    const described = (el.getAttribute('aria-describedby') || editor.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)
+      .map((id) => document.getElementById(id)).filter(Boolean)
+      .map((e) => (e.textContent || '').trim()).filter(Boolean);
+    return {
+      labelText,
+      labelVisible: !!label && visible(label),
+      associated,
+      required,
+      cue,
+      controlVisible: visible(control),
+      leftDelta: lr ? Math.abs(lr.left - cr.left) : null,
+      described: described.length,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      ariaLabel: el.getAttribute('aria-label'),
+    };
+  }, { selector, opts });
+}
+
 module.exports = [
   {
     id: 'UI-0001',
@@ -760,6 +942,285 @@ module.exports = [
         hasIcon && r.commentReactGap >= 0 && r.commentReactGap <= 30 &&
         r.countGap >= 0 && r.countGap <= 30 && !r.overflow;
       return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0003',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.keyboard.press('Tab');
+      const st = await focusStyle(page, '.wall-entry a.nav-link.dropdown-toggle, a[aria-label="Toggle stream entry menu"]');
+      const ring = focusRingOk(st);
+      const gray = !!st && !st.missing && /rgb\(75,\s*85,\s*99\)/.test(st.outlineColor);
+      const ok = !!st && !st.missing && ring.ok && !gray;
+      return { ok, detail: JSON.stringify({ ...st, contrast: ring.contrast, gray }) };
+    },
+  },
+  {
+    id: 'UI-0015',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const before = await page.evaluate(() => {
+        const skip = document.querySelector('a[href="#main-content"]');
+        const skipText = skip ? (skip.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        if (skip) skip.focus();
+        return { skip: !!skip, skipText, focused: document.activeElement === skip };
+      });
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(180);
+      const r = await page.evaluate(() => {
+        const mains = Array.from(document.querySelectorAll('main'));
+        const main = document.getElementById('main-content');
+        return {
+          mainCount: mains.length,
+          tag: main ? main.tagName : null,
+          tabindex: main ? main.getAttribute('tabindex') : null,
+          layoutInMain: !!(main && main.querySelector('#layout-content')),
+          topbarInMain: !!(main && main.querySelector('#topbar')),
+          activeId: document.activeElement ? document.activeElement.id : null,
+          hash: window.location.hash,
+        };
+      });
+      const ok = before.skip && before.focused && r.mainCount === 1 && r.tag === 'MAIN' && r.tabindex === '-1' &&
+        r.layoutInMain && !r.topbarInMain && r.activeId === 'main-content' && r.hash === '#main-content';
+      return { ok, detail: JSON.stringify({ before, ...r }) };
+    },
+  },
+  {
+    id: 'UI-0018',
+    route: '/notification/overview',
+    widths: [390, 1440],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const verify = async (name, selector, targetSelector) => {
+        const st = await focusStyle(page, selector, targetSelector);
+        const ring = focusRingOk(st);
+        details[name] = { ...st, contrast: ring.contrast };
+        if (!ring.ok) failures.push(name);
+        return st;
+      };
+      await helpers.gotoRoute(page, '/notification/overview');
+      if (page.viewportSize().width <= 991) {
+        const toggle = page.locator('.mt2026-notification-filter-toggle:visible').first();
+        if (await toggle.count()) {
+          await toggle.click();
+          await page.waitForTimeout(250);
+        }
+      }
+      await page.keyboard.press('Tab');
+      await verify('checkbox', '#filterform-allfilter, .form-check-input[type=checkbox]');
+      await verify('button', '#layout-content button');
+      await verify('link', '#layout-content a[href]');
+
+      await helpers.gotoRoute(page, '/admin/setting/basic');
+      await page.keyboard.press('Tab');
+      await verify('adminInput', '#layout-content input.form-control:not([type="hidden"])');
+
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await page.keyboard.press('Tab');
+      await verify('select2', '#usersearch-status + .select2-container .select2-selection--single');
+      await verify('adminButton', '#layout-content .input-group button[type="submit"]');
+
+      await helpers.gotoRoute(page, '/calendar');
+      await openCalendarEventModal(page);
+      await page.keyboard.press('Tab');
+      await verify('calendarTitle', '#calendarentry-title');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await openMailComposeModal(page);
+      await page.keyboard.press('Tab');
+      const multi = await verify('select2Multi', '.field-createmessage-recipient .select2-search__field', '.select2-selection--multiple');
+      const inner = await page.evaluate(() => {
+        const el = document.querySelector('.field-createmessage-recipient .select2-search__field');
+        if (!el) return { missing: true };
+        const cs = getComputedStyle(el);
+        return { outlineStyle: cs.outlineStyle, boxShadow: cs.boxShadow };
+      });
+      details.select2MultiInner = inner;
+      if (!multi || multi.missing || inner.missing || inner.outlineStyle !== 'none' || inner.boxShadow !== 'none') failures.push('select2MultiInner');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+
+      await helpers.gotoRoute(page, '/notification/overview');
+      await page.keyboard.press('Tab');
+      await page.evaluate(() => {
+        document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+      });
+      const mouseStyle = await focusStyle(page, '#filterform-allfilter, .form-check-input[type=checkbox]');
+      const mouseSuppressed = !!mouseStyle && !mouseStyle.missing &&
+        (mouseStyle.outlineStyle === 'none' || parseFloat(mouseStyle.outlineWidth) === 0);
+      await page.keyboard.press('Tab');
+      const pointerClassCleared = await page.evaluate(() => !document.documentElement.classList.contains('mt2026-pointer-focus'));
+      details.mouseOnly = { suppressed: mouseSuppressed, pointerClassCleared, outlineStatus: mouseStyle && mouseStyle.outlineStyle };
+      if (!mouseSuppressed || !pointerClassCleared) failures.push('mouseOnly');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0019',
+    route: '/mail/mail/index',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const checkRoute = async (route) => {
+        await helpers.gotoRoute(page, route);
+        if (route.indexOf('/mail') === 0) {
+          await page.waitForSelector('.messagePreviewEntry.selected', { timeout: 10000 }).catch(() => {});
+          await page.waitForTimeout(350);
+        }
+        const h = await collectHeadings(page);
+        const realH1 = await page.evaluate(() => {
+          const el = document.querySelector('#layout-content h1:not([data-mt2026-generated-h1])');
+          return el ? { level: parseInt(el.getAttribute('aria-level'), 10) || 1, count: document.querySelectorAll('h1').length } : null;
+        });
+        const ok = h.list.length > 0 && h.oneCount === 1 && h.maxJump <= 1 && h.h1Count <= 1 && (!realH1 || realH1.level === 1);
+        details[route] = { ok, oneCount: h.oneCount, maxJump: h.maxJump, h1Count: h.h1Count, realH1, levels: h.levels.slice(0, 12), first: h.list.slice(0, 4) };
+        if (!ok) failures.push(route);
+      };
+      await checkRoute('/dashboard');
+      await checkRoute('/spaces');
+      await checkRoute('/marketplace/browse');
+      await checkRoute('/mail/mail/index');
+
+      const modalCheck = async (name, route, opener) => {
+        await helpers.gotoRoute(page, route);
+        await opener(page);
+        const h = await collectHeadings(page);
+        const title = await page.evaluate(() => {
+          const el = document.getElementById('globalModal-title');
+          if (!el) return null;
+          return { level: parseInt(el.getAttribute('aria-level'), 10) || parseInt(el.tagName.charAt(1), 10), aria: el.getAttribute('aria-level') };
+        });
+        const last = h.levels.length ? h.levels[h.levels.length - 1] : 0;
+        const ok = h.list.length > 0 && h.oneCount === 1 && h.maxJump <= 1 && !!title && !!title.aria && title.level === last && title.level <= 4;
+        details[name] = { ok, oneCount: h.oneCount, maxJump: h.maxJump, title, last, levels: h.levels };
+        if (!ok) failures.push(name);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+      };
+      await modalCheck('mailModal', '/mail/mail/index', openMailComposeModal);
+      await modalCheck('calendarModal', '/calendar', openCalendarEventModal);
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0020',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const results = [];
+      const pairs = [['#mobile-spaces-btn', '#mobile-spaces-sheet'], ['#mobile-more-btn', '#mobile-more-sheet']];
+      for (const [btn, sheet] of pairs) {
+        const before = await page.evaluate((sheet) => {
+          const s = document.querySelector(sheet);
+          return { exists: !!s, ariaModal: s ? s.getAttribute('aria-modal') : null };
+        }, sheet);
+        await page.click(btn);
+        await page.waitForTimeout(180);
+        const open = await page.evaluate(({ sheet }) => {
+          const s = document.querySelector(sheet);
+          return {
+            open: s.classList.contains('open'),
+            ariaHidden: s.getAttribute('aria-hidden'),
+            sheetInert: s.hasAttribute('inert'),
+            inertCount: document.querySelectorAll('[inert]').length,
+            mainInert: document.getElementById('main-content')?.hasAttribute('inert') || false,
+            topbarInert: document.getElementById('topbar')?.hasAttribute('inert') || false,
+            focusInside: s.contains(document.activeElement),
+          };
+        }, { sheet });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(180);
+        const closed = await page.evaluate(({ btn, sheet }) => {
+          const s = document.querySelector(sheet);
+          return {
+            open: s.classList.contains('open'),
+            ariaHidden: s.getAttribute('aria-hidden'),
+            inertCount: document.querySelectorAll('[inert]').length,
+            activeId: document.activeElement ? document.activeElement.id : null,
+          };
+        }, { btn, sheet });
+        const ok = before.exists && before.ariaModal === 'true' && open.open && open.ariaHidden === 'false' &&
+          !open.sheetInert && open.inertCount > 0 && open.mainInert && open.topbarInert && open.focusInside &&
+          !closed.open && closed.ariaHidden === 'true' && closed.inertCount === 0 && closed.activeId === btn.slice(1);
+        results.push({ sheet, ok, before, open, closed });
+      }
+      return { ok: results.every((r) => r.ok), detail: JSON.stringify(results) };
+    },
+  },
+  {
+    id: 'UI-0025',
+    route: '/mail/mail/index',
+    widths: [320, 390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const verify = async (name, selector, opts = {}) => {
+        const r = await auditLabeledField(page, selector, opts);
+        const ok = !r.missing && r.labelVisible && r.associated && r.controlVisible &&
+          (!opts.required || (r.required && r.cue)) && (!opts.help || r.described >= 1) &&
+          !r.overflow && (r.leftDelta === null || r.leftDelta <= 16);
+        details[name] = { ok, ...r };
+        if (!ok) failures.push(name);
+      };
+
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry.selected', { timeout: 10000 }).catch(() => {});
+      await verify('mailSearch', '.mt2026-mail-search-input');
+      await openMailComposeModal(page);
+      await verify('mailRecipient', '#createmessage-recipient', { required: true });
+      await verify('mailSubject', '#createmessage-title');
+      await verify('mailMessage', '#createmessage-message', { required: true });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+
+      await helpers.gotoRoute(page, '/people');
+      const inviteBtn = page.locator('.mt2026-people-invite-mobile .btn:visible, .mt2026-people-invite-btn .btn:visible').first();
+      if (await inviteBtn.count()) {
+        await inviteBtn.click();
+        await page.waitForSelector('.modal.show', { timeout: 10000 });
+        await page.waitForTimeout(350);
+        await verify('inviteEmails', '#emails', { required: true, help: true });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+      } else {
+        failures.push('inviteButtonMissing');
+      }
+
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await verify('adminUserSearch', '#usersearch-freetext');
+      await verify('adminUserStatus', '#usersearch-status');
+
+      await helpers.gotoRoute(page, '/admin/space');
+      await verify('adminSpaceSearch', '#spacesearch-freetext');
+      await verify('adminSpaceVisibility', '#spacesearch-visibility');
+
+      await helpers.gotoRoute(page, '/s/gracebaptist/space/manage/member');
+      await verify('memberSearch', '#membershipsearch-freetext');
+      await verify('memberGroup', '#membershipsearch-group_id');
+
+      await helpers.gotoRoute(page, '/admin/setting/topics');
+      await verify('topicAdd', '#addtopicform-name', { required: true });
+      await verify('topicVisibility', '#topicsettingsform-pickervisibility', { help: true });
+
+      await helpers.gotoRoute(page, '/mail/tag/manage');
+      await verify('mailTagAdd', '#messagetag-name');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
   },
 ];
