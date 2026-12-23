@@ -34,6 +34,15 @@ humhub.module('modernTheme.peopleFocusGuard', function(module, require, $) {
 
     var fabInjected = false;
 
+    function currentKeyword() {
+        try {
+            var value = new URLSearchParams(window.location.search).get('keyword');
+            if (value !== null) { return value; }
+        } catch (e) {}
+        var hidden = document.querySelector('#peoplefilters-keyword');
+        return hidden && hidden.value ? hidden.value : '';
+    }
+
     function setupPeopleMobile() {
         // Hide search panel — use PHP-rendered class if present, else add it via JS
         var $panel = $('.mt2026-people-search-panel');
@@ -62,6 +71,7 @@ humhub.module('modernTheme.peopleFocusGuard', function(module, require, $) {
             '</form></div>';
 
         $('body').append(fabHtml).append(overlayHtml);
+        $('#mt2026-search-overlay input[name="keyword"]').val(currentKeyword());
 
         $(document).on('click.mt2026Fab', '#mt2026-search-fab', openSearch);
         $(document).on('click.mt2026Fab', '#mt2026-search-back', closeSearch);

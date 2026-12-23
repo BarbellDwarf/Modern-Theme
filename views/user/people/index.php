@@ -12,6 +12,7 @@ use humhub\modules\user\components\PeopleQuery;
 use humhub\modules\user\widgets\PeopleCard;
 use humhub\modules\user\widgets\PeopleFilters;
 use humhub\modules\user\widgets\PeopleHeadingButtons;
+use yii\helpers\Url;
 use yii\web\View;
 
 /* @var $this View */
@@ -43,6 +44,11 @@ CardsAsset::register($this);
                         <strong><?= Yii::t('UserModule.base', 'No results found!'); ?></strong><br/>
                         <?= Yii::t('UserModule.base', 'Try other keywords or remove filters.'); ?>
                     </p>
+                    <div class="mt2026-people-empty-actions">
+                        <a class="btn btn-danger btn-sm mt2026-people-empty-reset" href="<?= Html::encode(Url::to(['/user/people'])) ?>">
+                            <?= Yii::t('UserModule.base', 'Reset filters') ?>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

@@ -55,6 +55,15 @@ class Events
             Yii::error('Failed to register mail JS config: ' . $e->getMessage(), 'modern-theme');
         }
 
+        // Times are presented in the site timezone, never the browser locale timezone.
+        try {
+            $view->registerJsConfig('modernTheme.copyPolish', [
+                'timeZone' => Yii::$app->settings->get('serverTimeZone', Yii::$app->timeZone),
+            ]);
+        } catch (\Throwable $e) {
+            Yii::error('Failed to register timezone JS config: ' . $e->getMessage(), 'modern-theme');
+        }
+
         // Register theme JavaScript assets
         try {
             ModernThemeAsset::register($view);
@@ -221,6 +230,12 @@ class Events
             // Mail views — structural conversation layout override for fixed composer shell
             Yii::getAlias('@humhub/modules/mail') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'mail'
                 => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'mail' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'mail',
+            // Mail widget templates — machine-readable time elements
+            Yii::getAlias('@humhub/modules/mail') . DIRECTORY_SEPARATOR . 'widgets' . DIRECTORY_SEPARATOR . 'views'
+                => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'mail' . DIRECTORY_SEPARATOR . 'widgets' . DIRECTORY_SEPARATOR . 'views',
+            // Admin user list — Last login time element
+            Yii::getAlias('@humhub/modules/admin') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'user'
+                => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'admin' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'user',
             // Space home — join explanation card and secondary CTA
             Yii::getAlias('@humhub/modules/space') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'space'
                 => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'space' . DIRECTORY_SEPARATOR . 'space',

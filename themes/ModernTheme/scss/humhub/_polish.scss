@@ -56,6 +56,26 @@
   color: var(--color-text-muted);
 }
 
+// Phone-only reset for the People no-results state (desktop keeps the
+// filter panel's icon reset control).
+.mt2026-people-empty-actions {
+  margin-top: var(--space-3);
+}
+
+.mt2026-people-empty-reset {
+  display: none !important;
+}
+
+.mt2026-grid-empty-actions {
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 991px) {
+  .mt2026-people-empty-reset {
+    display: inline-flex !important;
+  }
+}
+
 // Initials avatar for profiles without a photo.
 .profile-user-photo-container.mt2026-has-initials {
   display: flex;

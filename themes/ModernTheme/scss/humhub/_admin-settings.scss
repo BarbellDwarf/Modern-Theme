@@ -74,6 +74,21 @@
 
 // ── Config Form (views/config/index.php) ─────────────────────────────────
 
+// Config page identity heading
+.mt2026-config-page-title {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-primary);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+@media (max-width: 767px) {
+  .mt2026-config-page-title {
+    font-size: 18px;
+  }
+}
+
 // Config section panel (palette grid, mobile nav, mail, nav labels)
 .mt2026-config-section {
   margin-top: var(--space-6);

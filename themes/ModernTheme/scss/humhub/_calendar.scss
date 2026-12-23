@@ -675,3 +675,42 @@ html body #layout-content .fc {
 [data-bs-theme="dark"] .modal.show .timeZoneField .timeZoneToggle {
   color: var(--color-primary-lighter) !important;
 }
+
+// Failed calendar event load: keep an explicit message and retry action
+// above the grid instead of leaving the loading spinner or empty-month copy.
+.mt2026-calendar-load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.mt2026-calendar-load-error .mt2026-calendar-retry {
+  min-height: 36px;
+}
+
+@media (max-width: 767px) {
+  .mt2026-calendar-load-error {
+    margin-left: var(--space-4);
+    margin-right: var(--space-4);
+  }
+
+  .mt2026-calendar-load-error .mt2026-calendar-retry {
+    min-height: 44px;
+  }
+
+  // Keep the header create button beside Today on phones.
+  .fc-header-toolbar .fc-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+}
