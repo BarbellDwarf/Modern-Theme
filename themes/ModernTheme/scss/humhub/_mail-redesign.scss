@@ -965,6 +965,15 @@ body.mt2026-mail-page .modal-footer {
   background: var(--color-bg-primary, #fff) !important;
 }
 
+// HumHub wraps the compose fields in a form between .modal-content and the body,
+// so the column flex layout has to continue through the form for the body to scroll.
+body.mt2026-mail-page .modal-content > form {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
 /* dark mode surface and contrast */
 html[data-bs-theme="dark"] .mt2026-mail-page { background: #0b1220 !important; }
 html[data-bs-theme="dark"] .mt2026-mail-index > .row {
