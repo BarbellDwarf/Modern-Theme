@@ -806,9 +806,9 @@ body.mt2026-keyboard-open {
             max-width: calc(100vw - 8px) !important;
         }
 
-        // Check if dropdown needs to flip up
-        body .btn-group[role="group"] .dropdown-menu,
-        body .nav-item.dropdown .dropdown-menu {
+        // The dropdown manager owns the position of shown menus
+        body .btn-group[role="group"] .dropdown-menu:not(.mt2026-dropdown-fixed),
+        body .nav-item.dropdown .dropdown-menu:not(.mt2026-dropdown-fixed) {
             // Default: dropdown below button
             top: 100% !important;
             bottom: auto !important;
