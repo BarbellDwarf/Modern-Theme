@@ -13,6 +13,7 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 | ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
 |---|---|---|---|---|---|---|---|
 | UI-0041 | High | in-progress | Menus on 380px-and-narrower phones (post ellipsis, comment menu, account, btn-group settings) | 360×800, 375×812 × light/dark | Dropdown menus opened as position:fixed land at rect top 800/812 (viewport height); the legacy @media (max-width:380px) rule top:100% !important beats .mt2026-dropdown-fixed's top:var(--mt2026-dropdown-y) on specificity | `UI-0041` in `tests/playwright/regressions.js` | — |
+| UI-0042 | High | in-progress | Mail — conversation view, virtual keyboard open | 390×844 × light/dark | Fullscreen mail layout height used `100dvh`, which mobile browsers do not shrink for the keyboard (only the visual viewport shrinks); the composer stayed behind the keyboard, the browser panned the page to reveal it, and the chat slid under the topbar. `--vvh` already tracks visualViewport.height; with --vvh 520px `#layout-content` stayed 790px tall before this fix | `UI-0042` in `tests/playwright/regressions.js` | — |
 
 ## Accepted (do not re-open without new evidence)
 

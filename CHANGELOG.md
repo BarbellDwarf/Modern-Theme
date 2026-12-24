@@ -36,6 +36,7 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - Asset delivery: staging nginx now compresses proxied CSS/JS (`theme.css` 864,169 identity bytes to 117,768 gzip bytes, `Content-Encoding: gzip`), and a regression checks the encoding and compressed ratio (UI-0029).
 - Mobile bottom navigation keeps its 56px content row above the safe area, extends its background through the inset, and no longer shrinks labels below their required line height (UI-0038).
 - Mail message modals keep the rich-text toolbar hidden until the message is focused and show it as a single scrollable row on phones (UI-0039); stream comment Reply shows the composer box instead of only opening the keyboard (UI-0040).
+- Mail conversations on phones now size the fullscreen layout to the visual viewport (`--vvh`), so raising the keyboard shrinks the chat above the keyboard instead of pushing the top of the conversation under the topbar; window scroll is reset while mail fullscreen is active (UI-0042).
 
 ### Changed
 - Mobile header uses the uploaded site logo or site icon as a centered 44px brand mark, with the site name as a centered two-line fallback.
