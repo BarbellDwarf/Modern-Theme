@@ -863,15 +863,21 @@ body.mt2026-mail-page .mobile-bottom-nav {
   }
 }
 @media (max-width: 767px) {
-  .modal.show .ProseMirror-menubar {
+  .modal.show .ProseMirror-menubar:not(.d-none) {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
-    overflow-x: visible !important;
-    overflow-y: visible !important;
-    white-space: normal !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none;
+    gap: 2px;
+    padding: 4px 6px !important;
+  }
+  .modal.show .ProseMirror-menubar::-webkit-scrollbar {
+    display: none;
   }
   .modal.show .ProseMirror-menubar > * {
     flex: 0 0 auto;
@@ -879,6 +885,14 @@ body.mt2026-mail-page .mobile-bottom-nav {
   .mail-message-form .ProseMirror-menubar.mt2026-formatting-bar-visible {
     display: flex !important;
   }
+  .modal.show .ProseMirror-menu-group {
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    height: auto !important;
+  }
+  .modal.show .ProseMirror-menubar .ProseMirror-menu-group > * { flex: 0 0 auto !important; }
 }
 
 
@@ -907,4 +921,33 @@ body.mt2026-mail-page .mobile-bottom-nav {
 .modal.show .ProseMirror-menubar .ProseMirror-menu-trigger.d-none,
 .modal.show .ProseMirror-menubar .ProseMirror-menu-group.d-none {
   display: none !important;
+}
+@media (max-width: 767px) {
+  .modal.show .ProseMirror-menubar:not(.d-none) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none;
+    gap: 2px;
+    padding: 4px 6px !important;
+  }
+  .modal.show .ProseMirror-menubar::-webkit-scrollbar {
+    display: none;
+  }
+  .modal.show .ProseMirror-menubar > * {
+    flex: 0 0 auto;
+  }
+  .modal.show .ProseMirror-menu-group {
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    height: auto !important;
+  }
+  .modal.show .ProseMirror-menubar .ProseMirror-menu-group > * { flex: 0 0 auto !important; }
 }

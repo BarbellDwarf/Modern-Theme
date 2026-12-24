@@ -132,12 +132,11 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
         return count;
     };
 
-    var showForTrigger = function(triggerEl) {
+    var showForTrigger = function(triggerEl, collapsing) {
         var actionClick = triggerEl && triggerEl.getAttribute && triggerEl.getAttribute('data-action-click');
         if (actionClick && actionClick.indexOf('comment.reply') !== -1) return;
         if (triggerEl && (triggerEl.classList.contains('comment-reply-link') || triggerEl.classList.contains('reply-comment-link'))) return;
-        // Thread expand/collapse links just toggle visibility; the core handler owns them.
-        if (triggerEl && (triggerEl.classList.contains('mt2026-thread-open') || triggerEl.querySelector('.mt2026-thread-chevron'))) {
+        if (collapsing) {
             setTimeout(syncContainers, 450);
             return;
         }
@@ -173,8 +172,22 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
             + '.comment-link'
         );
         if (!trigger) return;
+        var collapsing = false;
+        try {
+            var targetSelector = trigger.getAttribute('data-action-click-target');
+            var target = targetSelector && document.querySelector(targetSelector);
+            if (target && !target.classList.contains('d-none')) {
+                var form = getComposeForm(target);
+                if (form) {
+                    var rect = form.getBoundingClientRect();
+                    collapsing = rect.height > 0 && window.getComputedStyle(form).display !== 'none';
+                }
+            }
+        } catch (e) {
+            collapsing = false;
+        }
         setTimeout(function() {
-            showForTrigger(trigger);
+            showForTrigger(trigger, collapsing);
             syncContainers();
         }, 220);
     };
