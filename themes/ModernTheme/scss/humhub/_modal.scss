@@ -101,8 +101,4 @@
   .modal-content {
     padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
   }
-
-  .mobile-bottom-nav {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
 }

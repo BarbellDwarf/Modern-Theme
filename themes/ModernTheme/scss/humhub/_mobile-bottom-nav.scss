@@ -9,15 +9,16 @@
     @media (max-width: 991px) {
         display: flex !important;
         position: fixed;
-        bottom: env(safe-area-inset-bottom, 0);
+        bottom: 0;
         left: 0;
         right: 0;
-        height: 56px;
+        box-sizing: border-box;
+        height: calc(56px + env(safe-area-inset-bottom, 0px));
+        padding: 0 0 env(safe-area-inset-bottom, 0px);
         background-color: var(--color-bg-secondary, #f8fafc);
         border-top: 1px solid var(--color-border, #e5e7eb);
         box-shadow: 0 -6px 16px rgba(15, 23, 42, 0.06);
         z-index: $z-mt2026-mobile-nav;
-        padding: 0;
         align-items: stretch;
         justify-content: space-around;
         overflow: hidden; // clip all children to bar bounds
@@ -53,6 +54,8 @@
 
             .nav-icon {
                 font-size: var(--font-size-2xl);
+                line-height: 1;
+                flex: 0 0 auto;
                 margin-bottom: 3px;
                 transition: transform $transition-fast, font-size $transition-fast;
                 position: relative;
@@ -75,6 +78,7 @@
                 font-size: var(--font-size-sm);
                 font-weight: 500;
                 line-height: 1.2;
+                flex: 0 0 auto;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -157,9 +161,9 @@
     body {
         padding-bottom: calc(64px + env(safe-area-inset-bottom, 0));
         
-        // Fill the safe-area space (behind OS nav buttons) with solid background.
-        // z-index must be high enough to cover all page content (including modals)
-        // so no UI elements bleed under the gesture bar.
+        // Fill the safe-area space behind OS nav buttons. Keep this below the
+        // fixed bottom nav (z-index 900) so the nav's own background extends
+        // through the safe area, while still covering page content.
         &::after {
             content: '';
             position: fixed;
@@ -168,7 +172,7 @@
             right: 0;
             height: env(safe-area-inset-bottom, 0);
             background-color: var(--color-bg-primary, #ffffff);
-            z-index: 901;
+            z-index: 899;
             pointer-events: none;
         }
     }
@@ -253,10 +257,12 @@
     .mobile-app .mobile-bottom-nav {
         display: flex !important;
         position: fixed;
-        bottom: env(safe-area-inset-bottom, 0);
+        bottom: 0;
         left: 0;
         right: 0;
-        height: 56px;
+        box-sizing: border-box;
+        height: calc(56px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
         overflow: hidden;
         z-index: $z-mt2026-mobile-nav;
     }

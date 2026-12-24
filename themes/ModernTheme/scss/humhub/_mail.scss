@@ -2,11 +2,15 @@
 // ── LAYOUT & SHELL ─────────────────────────────────────────────────────────────
 @import "mail-layout";
 
-// Keep the bottom nav stable in mail fullscreen — no animation, flush to bottom.
+// Keep the bottom nav stable in mail fullscreen — no animation, flush to bottom
+// while the 56px content area stays above the safe-area padding.
 body.mt2026-mail-page .mobile-bottom-nav {
   z-index: $z-mt2026-mobile-nav;
   animation: none !important;
   bottom: 0 !important;
+  height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  box-sizing: border-box;
 }
 
 // ── CONVERSATION SIDEBAR ─────────────────────────────────────────────────────
