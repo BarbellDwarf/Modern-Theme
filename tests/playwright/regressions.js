@@ -2362,4 +2362,55 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0041',
+    route: '/dashboard',
+    widths: [360, 375],
+    check: async (page) => {
+      const marked = await page.evaluate(() => {
+        const btn = [...document.querySelectorAll('.wall-entry [aria-label="Toggle stream entry menu"], .stream-entry [aria-label="Toggle stream entry menu"]')]
+          .find((e) => {
+            const cs = getComputedStyle(e);
+            const r = e.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 1 && r.height > 1;
+          });
+        if (!btn) return false;
+        btn.setAttribute('data-ui0041', '1');
+        return true;
+      });
+      if (!marked) return { ok: false, detail: 'no visible stream entry menu toggle' };
+      await page.locator('[data-ui0041="1"]').click();
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const menu = document.querySelector('.dropdown-menu.show');
+        if (!menu) return { open: false };
+        const cs = getComputedStyle(menu);
+        const rect = menu.getBoundingClientRect();
+        const top = Math.round(rect.top);
+        const bottom = Math.round(rect.bottom);
+        const left = Math.round(rect.left);
+        const right = Math.round(rect.right);
+        const vh = window.innerHeight;
+        const vw = window.innerWidth;
+        const x = Math.min(Math.max(rect.left + rect.width / 2, 0), vw);
+        const y = Math.min(Math.max(rect.top + 20, 0), vh);
+        const at = document.elementFromPoint(x, y);
+        return {
+          open: true,
+          pos: cs.position,
+          top,
+          bottom,
+          left,
+          right,
+          vh,
+          vw,
+          inVp: top >= 0 && bottom <= vh + 1 && left >= 0 && right <= vw + 1,
+          hit: !!at && (at === menu || menu.contains(at)),
+          cls: menu.className,
+        };
+      });
+      const ok = r.open && r.pos === 'fixed' && r.inVp && r.hit;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
