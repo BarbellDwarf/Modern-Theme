@@ -49,7 +49,41 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         el.style.setProperty('color', color, 'important');
     };
 
+    var syncSpaceNav = function() {
+        var path = window.location.pathname.replace(/\/+$/, '');
+        var match = path.match(/^\/s\/([^\/]+)\/about$/);
+        if (!match) return;
+        var menu = document.getElementById('space-main-menu');
+        if (!menu) return;
+        var list = menu.querySelector('.list-group') || menu;
+        var aboutHref = '/s/' + match[1] + '/about';
+        var links = Array.prototype.slice.call(list.querySelectorAll('a.list-group-item'));
+        var about = links.filter(function(a) {
+            return a.getAttribute('href') === aboutHref;
+        })[0];
+        if (!about) {
+            about = document.createElement('a');
+            about.className = 'list-group-item';
+            about.setAttribute('href', aboutHref);
+            var icon = document.createElement('i');
+            icon.className = 'fa fa-info-circle';
+            icon.setAttribute('aria-hidden', 'true');
+            about.appendChild(icon);
+            about.appendChild(document.createTextNode('About'));
+            list.appendChild(about);
+        }
+        links.forEach(function(a) {
+            if (a === about) return;
+            a.classList.remove('active');
+            a.removeAttribute('aria-current');
+        });
+        about.classList.add('active');
+        about.setAttribute('aria-current', 'page');
+    };
+
     var setLabels = function() {
+        syncSpaceNav();
+
         $('.space-acronym').each(function() {
             contrastTextColor(this);
         });

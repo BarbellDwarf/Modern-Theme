@@ -33,6 +33,7 @@ class ModernThemeAsset extends AssetBundle
         'js/streamEditActions.js',
         'js/spacePolish.js',
         'js/copyPolish.js',
+        'js/pageIdentity.js',
         'js/ariaPolish.js',
         'js/unsavedGuard.js',
         'js/profileInitials.js',
