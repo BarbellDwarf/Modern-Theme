@@ -34,6 +34,7 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - Batch G page identity and navigation fixes: all 19 affected routes derive page-specific titles and H1 identity from rendered headings, tabs or top-nav labels while keeping the site-name suffix and preserving meaningful existing titles and H1s (UI-0028); space About pages expose a visible About item in the Space menu with one active `aria-current="page"` marker while Stream and Calendar links stay intact, and module config routes continue to mark Modules active (UI-0030).
 - Asset delivery: staging nginx now compresses proxied CSS/JS (`theme.css` 864,169 identity bytes to 117,768 gzip bytes, `Content-Encoding: gzip`), and a regression checks the encoding and compressed ratio (UI-0029).
 - Mobile bottom navigation keeps its 56px content row above the safe area, extends its background through the inset, and no longer shrinks labels below their required line height (UI-0038).
+- Mail message modals keep the rich-text toolbar hidden until the message is focused and show it as a single scrollable row on phones (UI-0039); stream comment Reply shows the composer box instead of only opening the keyboard (UI-0040).
 
 ### Changed
 - Mobile header uses the uploaded site logo or site icon as a centered 44px brand mark, with the site name as a centered two-line fallback.

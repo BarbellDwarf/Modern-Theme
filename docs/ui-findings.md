@@ -10,7 +10,10 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-None.
+| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
+|---|---|---|---|---|---|---|---|
+| UI-0039 | High | in-progress | Mail — Edit/New message modal rich-text toolbar | 390×844 × light/dark | `.modal.show .ProseMirror-menubar` measured 137px tall in 3 wrapped rows above a 44px message field; phone block forced `display: flex` over core `d-none` | `UI-0039` in `tests/playwright/regressions.js` | — |
+| UI-0040 | High | in-progress | Stream — comment Reply link | 390×844 × light/dark | Tapping Reply (or a thread link such as Hide 1 reply) focuses the ProseMirror editor and opens the keyboard while `.comment_create` stays collapsed at 14px (`max-height: 0; opacity: 0`, no `.show-on-mobile`) | `UI-0040` in `tests/playwright/regressions.js` | — |
 
 ## Accepted (do not re-open without new evidence)
 
