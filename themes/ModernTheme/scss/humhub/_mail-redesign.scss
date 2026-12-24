@@ -1030,8 +1030,8 @@ html[data-bs-theme="dark"] .mt2026-mail-page .modal-footer { background: #111827
   body.mt2026-mail-page.mt2026-mail-fullscreen .mobile-bottom-nav { display: none !important; }
   body.mt2026-mail-page.mt2026-mail-fullscreen::after { display: none !important; }
   body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content {
-    height: calc(100dvh - var(--mt2026-topbar-height, 60px)) !important;
-    max-height: calc(100dvh - var(--mt2026-topbar-height, 60px)) !important;
+    height: calc(var(--vvh, 100dvh) - var(--mt2026-topbar-height, 60px)) !important;
+    max-height: calc(var(--vvh, 100dvh) - var(--mt2026-topbar-height, 60px)) !important;
     padding: 0 !important;
     margin: 0 !important;
     overflow: hidden !important;

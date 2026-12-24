@@ -309,7 +309,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
     border-top: 0;
     border-radius: 0;
     box-shadow: none;
-    min-height: calc(100dvh - 64px);
+    min-height: calc(var(--vvh, 100dvh) - 64px);
     margin-bottom: 0;
     overflow-y: auto;
   }
@@ -383,7 +383,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
     bottom: auto;
     height: auto;
     max-height: none;
-    min-height: calc(100dvh - var(--mt2026-topbar-height, 60px) - 64px);
+    min-height: calc(var(--vvh, 100dvh) - var(--mt2026-topbar-height, 60px) - 64px);
   }
 
   body.mt2026-mail-fullscreen #mail-conversation-root > .mt2026-mail-shell,
@@ -587,8 +587,8 @@ body.mt2026-mail-page .mobile-bottom-nav {
   body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .container,
   body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .container-fluid,
   body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .layout-content-container {
-    height: calc(100dvh - var(--hh-fixed-header-height, 60px) - 56px);
-    max-height: calc(100dvh - var(--hh-fixed-header-height, 60px) - 56px);
+    height: calc(var(--vvh, 100dvh) - var(--hh-fixed-header-height, 60px) - 56px);
+    max-height: calc(var(--vvh, 100dvh) - var(--hh-fixed-header-height, 60px) - 56px);
     overflow: hidden;
     padding: 0;
   }
