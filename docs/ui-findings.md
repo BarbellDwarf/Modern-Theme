@@ -67,6 +67,8 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 | UI-0004 | 2026-12-23 | `UI-0004` in `tests/playwright/regressions.js` | `5b1b975` (test `d071b70`) |
 | UI-0031 | 2026-12-23 | `UI-0031` in `tests/playwright/regressions.js` | `5b1b975` (test `d071b70`) |
 | UI-0032 | 2026-12-23 | `UI-0032` in `tests/playwright/regressions.js` | `5b1b975` (test `d071b70`) |
+| UI-0034 | 2026-12-23 | `UI-0034` in `tests/playwright/regressions.js` | `e2f5bc5` (test `41380ed`) |
+| UI-0035 | 2026-12-23 | `UI-0035` in `tests/playwright/regressions.js` | `e2f5bc5` (test `41380ed`) |
 | UI-0028 | 2026-12-23 | `UI-0028`, `UI-0028-routes` in `tests/playwright/regressions.js` | `606dc4a` (test `3f483b2`) |
 | UI-0030 | 2026-12-23 | `UI-0030`, `UI-0030-about` in `tests/playwright/regressions.js` | `606dc4a` (test `3f483b2`) |
 
