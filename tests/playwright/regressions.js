@@ -2,6 +2,26 @@
 
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
+const https = require('https');
+
+/** Raw HTTP GET that preserves Content-Encoding; used for the asset transfer regression. */
+function rawAssetGet(url, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const lib = url.startsWith('https:') ? https : http;
+    const req = lib.get(url, { headers }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => resolve({
+        status: res.statusCode,
+        headers: res.headers,
+        bytes: Buffer.concat(chunks).length,
+      }));
+    });
+    req.on('error', reject);
+    req.setTimeout(15000, () => req.destroy(new Error(`Timeout fetching ${url}`)));
+  });
+}
 
 /**
  * Permanent rendered regressions for fixed UI findings.
@@ -2141,6 +2161,38 @@ module.exports = [
         if (!allowed.includes(r.body) || r.body < 12) failures.push(`${label}:body`);
         if (r.overflow) failures.push(`${label}:overflow`);
       }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0029',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page) => {
+      const cssUrl = await page.evaluate(() => {
+        const link = document.querySelector('link[href*="theme.css"]');
+        return link ? new URL(link.getAttribute('href'), location.href).href : null;
+      });
+      const failures = [];
+      const details = { cssUrl };
+      if (!cssUrl) {
+        failures.push('themeCssLink');
+        return { ok: false, detail: JSON.stringify({ failures, details }) };
+      }
+      const identity = await rawAssetGet(cssUrl, { 'Accept-Encoding': 'identity' });
+      const compressed = await rawAssetGet(cssUrl, { 'Accept-Encoding': 'gzip, br' });
+      const encoding = String(compressed.headers['content-encoding'] || 'identity');
+      details.identity = {
+        status: identity.status,
+        bytes: identity.bytes,
+        encoding: identity.headers['content-encoding'] || 'identity',
+      };
+      details.compressed = { status: compressed.status, bytes: compressed.bytes, encoding };
+      if (identity.status !== 200) failures.push('identityStatus');
+      if (compressed.status !== 200) failures.push('compressedStatus');
+      if (!/^(gzip|br)$/i.test(encoding)) failures.push('compressionEncoding');
+      if (!(compressed.bytes > 0 && compressed.bytes < identity.bytes * 0.5)) failures.push('compressionRatio');
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
   },
