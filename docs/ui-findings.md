@@ -10,7 +10,9 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-None.
+| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
+|---|---|---|---|---|---|---|---|
+| UI-0038 | High | open | Mobile bottom navigation labels clipped by safe-area padding | `/dashboard` and mobile-nav routes; 390×844 with bottom safe-area inset 34px; light/dark | Safe-area simulation via CDP at 390×844: `.mobile-bottom-nav` is 56px tall but `_modal.scss` applies `padding-bottom: env(safe-area-inset-bottom)`, leaving a 22px content box; `.nav-item` min-height 44px overflows and `.nav-label` has `clientHeight: 9` vs `scrollHeight: 17`, text range bottom 802 vs label box bottom 795. All five labels are clipped across their lower halves; `_mail.scss` forces `bottom: 0 !important` on mail pages. Root: global modal safe-area padding on the fixed nav double-counts the safe area instead of using it as extra bar height, and flex children can shrink. Reproduced on staging 2026-12-24; River's device screenshot shows the same label cut-off on iOS/Android. | Suggested: CDP `Emulation.setSafeAreaInsetsOverride` (bottom 34) at 390 on dashboard and mail; assert every `.nav-label` has `clientHeight >= scrollHeight`, text range bottom within its box, and labels stay inside the nav bounds. | — |
 
 ## Accepted (do not re-open without new evidence)
 
