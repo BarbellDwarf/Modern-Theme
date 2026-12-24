@@ -2413,4 +2413,55 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0042',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(async () => {
+        var html = document.documentElement;
+        var measure = () => {
+          var rect = (sel) => {
+            var el = document.querySelector(sel);
+            if (!el) return null;
+            var b = el.getBoundingClientRect();
+            return [Math.round(b.top), Math.round(b.bottom), Math.round(b.height)];
+          };
+          return {
+            layout: rect('#layout-content'),
+            header: rect('#mail-conversation-header'),
+            dock: rect('.mt2026-mail-composer-dock'),
+            editor: rect('.mt2026-mail-composer-dock .ProseMirror'),
+            bodyH: Math.round(document.body.getBoundingClientRect().height),
+          };
+        };
+        var snap = () => {
+          var m = measure();
+          return {
+            vvh: getComputedStyle(html).getPropertyValue('--vvh').trim(),
+            layout: m.layout,
+            header: m.header,
+            dock: m.dock,
+            editor: m.editor,
+            bodyH: m.bodyH,
+          };
+        };
+        var before = snap();
+        html.style.setProperty('--vvh', '520px');
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        var kb = measure();
+        html.style.setProperty('--vvh', before.vvh || (window.innerHeight + 'px'));
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        var after = measure();
+        return { before, kb, after };
+      });
+      const topbar = r.before.layout[0];
+      const expected = 520 - topbar;
+      const ok = !!r.kb.layout && Math.abs(r.kb.layout[2] - expected) <= 2 && r.kb.layout[1] <= 521 && !!r.kb.header && r.kb.header[1] <= 521 && !!r.kb.dock && r.kb.dock[1] <= 521 && !!r.kb.editor && r.kb.editor[1] <= 521 && r.kb.bodyH <= 522 && !!r.after.layout && r.after.layout[2] >= r.before.layout[2] - 2 && r.after.layout[1] <= r.before.layout[1] + 2;
+      return { ok, detail: JSON.stringify({ topbar, expected, ...r }) };
+    },
+  },
 ];
