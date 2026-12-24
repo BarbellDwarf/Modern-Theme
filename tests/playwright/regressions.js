@@ -2196,4 +2196,74 @@ module.exports = [
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
   },
+  {
+    id: 'UI-0038',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const cdp = await page.context().newCDPSession(page);
+      const failures = [];
+      const details = {};
+      const setSafeAreaBottom = async (bottom) => {
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+          insets: { top: 0, bottom, left: 0, right: 0 },
+        });
+      };
+      try {
+        await setSafeAreaBottom(34);
+        await helpers.gotoRoute(page, '/dashboard');
+        await page.waitForTimeout(350);
+        const m = await page.evaluate(() => {
+          const nav = document.querySelector('#mt2026-mobile-nav');
+          if (!nav) return { navFound: false };
+          const nr = nav.getBoundingClientRect();
+          const ns = getComputedStyle(nav);
+          const pad = parseFloat(ns.paddingBottom) || 0;
+          const after = getComputedStyle(document.body, '::after');
+          const labels = Array.from(nav.querySelectorAll('.nav-label')).map((el) => {
+            const r = el.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const rr = range.getBoundingClientRect();
+            return {
+              text: el.textContent.trim(),
+              clientH: el.clientHeight,
+              scrollH: el.scrollHeight,
+              top: r.top,
+              bottom: r.bottom,
+              rangeBottom: rr.bottom,
+              flexShrink: getComputedStyle(el).flexShrink,
+            };
+          });
+          return {
+            navFound: true,
+            width: innerWidth,
+            height: innerHeight,
+            nav: { top: nr.top, bottom: nr.bottom, height: nr.height, paddingBottom: pad, zIndex: ns.zIndex },
+            after: { zIndex: after.zIndex },
+            labels,
+          };
+        });
+        details.dashboard = m;
+        if (!m.navFound) failures.push('navMissing');
+        if (m.labels && m.labels.length !== 5) failures.push('labelCount');
+        if (m.nav) {
+          if (m.nav.height < 89) failures.push('navHeight');
+          if (m.nav.bottom < m.height - 1) failures.push('navNotFlushBottom');
+          if (m.nav.paddingBottom < 33) failures.push('safeAreaPadding');
+          if (Number(m.after.zIndex) >= Number(m.nav.zIndex)) failures.push('afterAboveNav');
+        }
+        for (const l of m.labels || []) {
+          if (l.clientH < 15 || l.clientH < l.scrollH - 0.5) failures.push('labelClipped:' + l.text);
+          if (l.rangeBottom > l.bottom + 0.75) failures.push('labelRangeClipped:' + l.text);
+          if (m.nav && l.bottom > m.nav.bottom - m.nav.paddingBottom + 0.75) failures.push('labelBelowContent:' + l.text);
+        }
+      } finally {
+        await setSafeAreaBottom(0).catch(() => {});
+        await cdp.detach().catch(() => {});
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
 ];
