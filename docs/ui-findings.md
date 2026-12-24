@@ -10,7 +10,9 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-None.
+| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
+|---|---|---|---|---|---|---|---|
+| UI-0041 | High | in-progress | Menus on 380px-and-narrower phones (post ellipsis, comment menu, account, btn-group settings) | 360×800, 375×812 × light/dark | Dropdown menus opened as position:fixed land at rect top 800/812 (viewport height); the legacy @media (max-width:380px) rule top:100% !important beats .mt2026-dropdown-fixed's top:var(--mt2026-dropdown-y) on specificity | `UI-0041` in `tests/playwright/regressions.js` | — |
 
 ## Accepted (do not re-open without new evidence)
 
