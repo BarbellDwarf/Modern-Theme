@@ -1601,6 +1601,118 @@ module.exports = [
     },
   },
   {
+    id: 'UI-0028-routes',
+    route: '/mail/config',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const expected = {
+        '/mail/mail/index': 'Messages',
+        '/mail/config': 'Messenger Settings',
+        '/mail/tag/manage': 'Manage conversation tags',
+        '/notification/overview': 'Notification Overview',
+        '/notification/admin/defaults': 'Notifications',
+        '/calendar/config': 'Calendar Settings',
+        '/usermap/map': 'User Location Map',
+        '/usermap/admin/index': 'User Location Map Settings',
+        '/sermonaudio/admin': 'SermonAudio Settings',
+        '/dark-mode/admin': 'Dark Mode Settings',
+        '/admin/setting/topics': 'Topics',
+        '/admin/information': 'Information',
+        '/cfiles/config': 'Files Settings',
+        '/birthday/config': 'Birthday Settings',
+        '/family/config': 'Family Settings',
+        '/activity/admin/defaults': 'E-Mail Summaries',
+        '/marketplace/browse': 'Marketplace',
+        '/updater/admin': 'Updater Settings',
+        '/modern-theme/config': 'Modern Theme Settings',
+      };
+      const failures = [];
+      for (const [route, label] of Object.entries(expected)) {
+        await helpers.gotoRoute(page, route);
+        const info = await page.evaluate(() => {
+          const siteMeta = document.querySelector('meta[name="application-name"]');
+          const h1s = Array.from(document.querySelectorAll('h1')).map((h) => ({
+            text: h.textContent.trim().replace(/\s+/g, ' '),
+            visible: (() => {
+              const r = h.getBoundingClientRect();
+              const s = getComputedStyle(h);
+              return r.width > 1 && r.height > 1 && s.display !== 'none' && s.visibility !== 'hidden';
+            })(),
+          }));
+          return {
+            title: document.title,
+            site: siteMeta ? siteMeta.getAttribute('content') : '',
+            h1s,
+          };
+        });
+        const rest = info.title.replace(/^\s*\(\d+\)\s*/, '');
+        const titleOk = !!info.site &&
+          info.title.endsWith(' - ' + info.site) &&
+          info.title.includes(label) &&
+          rest !== info.site &&
+          rest !== 'Administration - ' + info.site;
+        const h1 = info.h1s[0];
+        const h1Ok = info.h1s.length === 1 &&
+          !!h1 &&
+          (route === '/mail/mail/index'
+            ? h1.text !== 'Administration' && h1.text !== info.site
+            : h1.text === label);
+        if (!titleOk || !h1Ok) {
+          failures.push({ route, label, title: info.title, h1s: info.h1s, titleOk, h1Ok });
+        }
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures }) };
+    },
+  },
+  {
+    id: 'UI-0030-about',
+    route: '/s/gracebaptist/about',
+    widths: [390, 1440],
+    themes: ['light', 'dark'],
+    check: async (page) => {
+      const info = await page.evaluate(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 1 && r.height > 1 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const menu = document.getElementById('space-main-menu');
+        if (!menu) return { missing: true };
+        const links = Array.from(menu.querySelectorAll('a.list-group-item'));
+        const byHref = (href) => links.filter((a) => a.getAttribute('href') === href && visible(a));
+        const markers = Array.from(menu.querySelectorAll('.active, [aria-current]')).filter(visible).map((el) => ({
+          text: el.textContent.trim().replace(/\s+/g, ' '),
+          href: el.getAttribute('href'),
+          active: el.classList.contains('active'),
+          current: el.getAttribute('aria-current'),
+        }));
+        const about = byHref('/s/gracebaptist/about').map((a) => ({
+          text: a.textContent.trim().replace(/\s+/g, ' '),
+          active: a.classList.contains('active'),
+          current: a.getAttribute('aria-current'),
+        }));
+        return {
+          stream: byHref('/s/gracebaptist/home').length,
+          calendar: byHref('/s/gracebaptist/calendar').length,
+          about,
+          markers,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+      const ok = !info.missing &&
+        info.stream === 1 &&
+        info.calendar === 1 &&
+        info.about.length === 1 &&
+        info.about[0].active &&
+        info.about[0].current === 'page' &&
+        /About/.test(info.about[0].text) &&
+        info.markers.length === 1 &&
+        info.overflow <= 0;
+      return { ok, detail: JSON.stringify(info) };
+    },
+  },
+  {
     id: 'UI-0004',
     route: '/dashboard',
     widths: [1440],
