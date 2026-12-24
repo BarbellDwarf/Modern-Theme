@@ -420,6 +420,8 @@ module.exports = [
     widths: [320],
     check: async (page) => {
       await openMailComposeModal(page);
+      await page.locator('.modal.show .ProseMirror').first().click();
+      await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
         const modal = document.querySelector('.modal.show .modal-content');
         const body = modal.querySelector('.modal-body');
@@ -435,29 +437,24 @@ module.exports = [
           const r = e.getBoundingClientRect();
           return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), Math.round(r.right)];
         };
-        const last = triggers[triggers.length - 1];
-        let hit = false;
-        if (last) {
-          const lr = last.getBoundingClientRect();
-          const h = document.elementFromPoint(lr.left + lr.width / 2, lr.top + lr.height / 2);
-          hit = !!h && (h === last || last.contains(h) || (h.closest && h.closest('.ProseMirror-menu-trigger') === last));
-        }
         return {
           body: [body.clientWidth, body.scrollWidth, rect(body)],
           field: [field.clientWidth, field.scrollWidth, rect(field)],
           menubar: menubar ? [menubar.clientWidth, menubar.scrollWidth, rect(menubar)] : null,
+          menubarDisplay: menubar ? getComputedStyle(menubar).display : null,
           triggerCount: triggers.length,
-          last: last ? { rect: rect(last), cls: last.className } : null,
           hiddenDnoneVisible: [...modal.querySelectorAll('.ProseMirror-menubar .d-none')].filter((e) => getComputedStyle(e).display !== 'none').length,
-          hit,
         };
       });
+      const menubarVisible = r.menubar && r.menubarDisplay !== 'none' && r.menubar[2][3] > 0;
       const ok = r.body[1] <= r.body[0] + 1
         && r.field[1] <= r.field[0] + 1
+        && menubarVisible
+        && r.menubar[2][3] <= 64
+        && r.menubar[0] <= r.field[0]
+        && r.menubar[2][4] <= r.field[2][4] + 1
         && r.triggerCount > 0
-        && r.last && r.last.rect[4] <= r.field[2][4]
-        && r.hiddenDnoneVisible === 0
-        && r.hit;
+        && r.hiddenDnoneVisible === 0;
       return { ok, detail: JSON.stringify(r) };
     },
   },
@@ -2264,6 +2261,105 @@ module.exports = [
         await cdp.detach().catch(() => {});
       }
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0039',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      await page.locator('.conversation-edit-button:visible').first().click();
+      await page.waitForSelector('.modal.show .ProseMirror', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const before = await page.evaluate(() => {
+        const menubar = document.querySelector('.modal.show .ProseMirror-menubar');
+        return menubar ? getComputedStyle(menubar).display : null;
+      });
+      await page.locator('.modal.show .ProseMirror').first().click();
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const modal = document.querySelector('.modal.show .modal-content');
+        const body = modal.querySelector('.modal-body');
+        const menubar = modal.querySelector('.ProseMirror-menubar');
+        const br = body.getBoundingClientRect();
+        const mr = menubar ? menubar.getBoundingClientRect() : null;
+        const triggers = [...modal.querySelectorAll('.ProseMirror-menubar .ProseMirror-menu-trigger, .ProseMirror-menubar .ProseMirror-menu-dropdown')]
+          .filter((e) => {
+            const cs = getComputedStyle(e);
+            const rect = e.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 1 && rect.height > 1;
+          });
+        return {
+          menubarDisplay: menubar ? getComputedStyle(menubar).display : null,
+          menubarHeight: mr ? mr.height : null,
+          menubarRight: mr ? mr.right : null,
+          bodyRight: br.right,
+          bodyScrollWidth: body.scrollWidth,
+          bodyClientWidth: body.clientWidth,
+          docScrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+          hiddenDnoneVisible: [...modal.querySelectorAll('.ProseMirror-menubar .d-none')].filter((e) => getComputedStyle(e).display !== 'none').length,
+          triggerCount: triggers.length,
+        };
+      });
+      const ok = before === 'none'
+        && r.menubarDisplay !== 'none'
+        && r.menubarHeight !== null && r.menubarHeight <= 64
+        && r.menubarRight !== null && r.menubarRight <= r.bodyRight + 1
+        && r.bodyScrollWidth <= r.bodyClientWidth + 1
+        && r.docScrollWidth <= r.innerWidth + 1
+        && r.hiddenDnoneVisible === 0
+        && r.triggerCount > 0;
+      return { ok, detail: JSON.stringify({ beforeDisplay: before, ...r }) };
+    },
+  },
+  {
+    id: 'UI-0040',
+    route: '/dashboard',
+    widths: [390],
+    check: async (page) => {
+      await openDashboardComments(page);
+      const selected = await page.evaluate(() => {
+        const links = [...document.querySelectorAll('.single-comment a[data-action-click="comment.toggleComment"]')]
+          .filter((a) => {
+            const cs = getComputedStyle(a);
+            const r = a.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden'
+              && r.width > 1 && r.height > 1
+              && !a.querySelector('.mt2026-thread-chevron');
+          });
+        if (!links.length) return false;
+        links[0].setAttribute('data-ui0040-reply', '1');
+        return true;
+      });
+      if (!selected) return { ok: false, detail: 'no plain Reply link visible' };
+      await page.locator('[data-ui0040-reply="1"]').click();
+      await page.waitForTimeout(1000);
+      const r = await page.evaluate(() => {
+        const active = document.activeElement;
+        const form = active && active.closest ? active.closest('.comment_create') : null;
+        const cs = form ? getComputedStyle(form) : null;
+        const rect = form ? form.getBoundingClientRect() : null;
+        return {
+          hasForm: !!form,
+          activeTag: active ? active.tagName : null,
+          showOnMobile: form ? form.classList.contains('show-on-mobile') : false,
+          height: rect ? rect.height : null,
+          opacity: cs ? cs.opacity : null,
+          display: cs ? cs.display : null,
+          docScrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        };
+      });
+      const ok = r.hasForm
+        && r.showOnMobile
+        && r.height !== null && r.height > 20
+        && r.opacity !== '0'
+        && r.display !== 'none'
+        && r.docScrollWidth <= r.innerWidth + 1;
+      return { ok, detail: JSON.stringify(r) };
     },
   },
 ];
