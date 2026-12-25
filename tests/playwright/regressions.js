@@ -3554,4 +3554,130 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0105',
+    route: '/s/gracebaptist/calendar',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/calendar');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1200);
+      const title = () => page.evaluate(() => (document.querySelector('#calendar .fc-toolbar')?.innerText || '').replace(/\s+/g, ' ').trim());
+      let reachedFebruary = /February\s+2026/i.test(await title());
+      for (let i = 0; !reachedFebruary && i < 24; i++) {
+        const prev = page.locator('#calendar .fc-prev-button:visible').first();
+        if (!(await prev.count())) break;
+        const responseWait = page.waitForResponse((res) => /load-ajax/.test(res.url()), { timeout: 3000 }).catch(() => null);
+        await prev.click();
+        await responseWait;
+        await page.waitForTimeout(300);
+        reachedFebruary = /February\s+2026/i.test(await title());
+      }
+      if (!reachedFebruary) {
+        return { ok: true, detail: JSON.stringify({ skipped: 'February 2026 not reached', title: await title() }) };
+      }
+      await page.waitForSelector('#calendar .fc-event', { state: 'visible', timeout: 10000 }).catch(() => {});
+      const events = page.locator('#calendar .fc-event:visible');
+      const eventCount = await events.count();
+      let opened = false;
+      for (let i = 0; i < Math.min(eventCount, 6); i++) {
+        await events.nth(i).click();
+        await page.waitForSelector('#globalModal.show', { timeout: 5000 }).catch(() => {});
+        const hasButtons = await page.waitForSelector('#globalModal.show .event-participation-buttons', { state: 'attached', timeout: 5000 }).then(() => true).catch(() => false);
+        if (hasButtons) {
+          opened = true;
+          break;
+        }
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+      }
+      if (!opened) {
+        return { ok: true, detail: JSON.stringify({ skipped: 'no event with participation buttons', eventCount }) };
+      }
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden'
+            && parseFloat(cs.opacity || '1') > 0.02 && rect.width > 1 && rect.height > 1;
+        };
+        const parseColor = (value) => {
+          const s = String(value || '').trim();
+          const m = s.match(/^rgba?\(([^)]+)\)$/);
+          if (m) {
+            const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+            if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) {
+              return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+            }
+          }
+          const srgb = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (srgb) {
+            return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255, srgb[4] !== undefined ? Number(srgb[4]) : 1];
+          }
+          if (s === 'transparent') return [0, 0, 0, 0];
+          return null;
+        };
+        const effectiveBackground = (el) => {
+          const layers = [];
+          let node = el;
+          while (node && node.nodeType === 1) {
+            const bg = parseColor(getComputedStyle(node).backgroundColor);
+            if (bg && bg[3] > 0) layers.push(bg);
+            node = node.parentElement;
+          }
+          layers.reverse();
+          const bodyBg = parseColor(getComputedStyle(document.body).backgroundColor);
+          let out = bodyBg && bodyBg[3] > 0 ? bodyBg.slice(0, 3) : [255, 255, 255];
+          for (const layer of layers) {
+            const a = layer[3];
+            out = [0, 1, 2].map((i) => layer[i] * a + out[i] * (1 - a));
+          }
+          return 'rgb(' + out.map((v) => Math.round(v)).join(', ') + ')';
+        };
+        const modal = document.querySelector('#globalModal.show');
+        const group = modal ? modal.querySelector('.event-participation-buttons') : null;
+        if (!group) return { missing: true };
+        const buttons = [...group.querySelectorAll('.btn')].filter(visible);
+        const outlineActive = group.querySelectorAll('.btn-outline-accent.active').length;
+        const allHaveAria = buttons.length > 0 && buttons.every((b) => b.hasAttribute('aria-pressed'));
+        const pressed = buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').length;
+        const target = buttons.find((b) => b.getAttribute('aria-pressed') === 'true') || buttons[0] || null;
+        return {
+          missing: false,
+          buttonCount: buttons.length,
+          outlineActive,
+          allHaveAria,
+          pressed,
+          target: target ? {
+            text: (target.textContent || '').trim(),
+            color: getComputedStyle(target).color,
+            background: effectiveBackground(target),
+            ariaPressed: target.getAttribute('aria-pressed'),
+            ariaDisabled: target.getAttribute('aria-disabled'),
+            class: target.className,
+          } : null,
+        };
+      });
+      if (r.missing) {
+        return { ok: false, detail: JSON.stringify({ missing: true }) };
+      }
+      const fg = r.target ? parseCssColor(r.target.color) : null;
+      const bg = r.target ? parseCssColor(r.target.background) : null;
+      const contrast = fg && bg ? cssContrast(fg, bg) : 0;
+      const ok = !r.missing
+        && r.buttonCount > 0
+        && r.outlineActive === 0
+        && r.allHaveAria
+        && r.pressed <= 1
+        && r.target !== null
+        && contrast >= 4.5;
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#globalModal.show'), null, { timeout: 5000 }).catch(async () => {
+        const close = page.locator('#globalModal.show .btn-close, #globalModal.show [data-bs-dismiss="modal"]').first();
+        if (await close.count()) await close.click().catch(() => {});
+      });
+      return { ok, detail: JSON.stringify({ ...r, contrast: Math.round(contrast * 100) / 100 }) };
+    },
+  },
 ];

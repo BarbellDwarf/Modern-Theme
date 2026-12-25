@@ -303,3 +303,52 @@ html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {
     border-color: var(--color-link, #7cb4f8) !important;
   }
 }
+
+// Core marks every past-event RSVP button active; keep the real selection
+// solid and past/disabled actions as readable outlines.
+.event-participation-buttons .btn.active,
+.event-participation-buttons .btn-outline-accent.active {
+  color: #fff !important;
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  border-color: var(--color-primary-strong, #c3490a) !important;
+  box-shadow: none !important;
+
+  &:hover,
+  &:focus {
+    color: #fff !important;
+    background-color: var(--color-primary-strong-hover, #b04209) !important;
+    border-color: var(--color-primary-strong-hover, #b04209) !important;
+  }
+}
+
+[data-bs-theme="dark"] .event-participation-buttons .btn.active,
+[data-bs-theme="dark"] .event-participation-buttons .btn-outline-accent.active {
+  color: #0f172a !important;
+  background-color: var(--color-link, #7cb4f8) !important;
+  border-color: var(--color-link, #7cb4f8) !important;
+
+  &:hover,
+  &:focus {
+    color: #0f172a !important;
+    background-color: var(--color-link, #7cb4f8) !important;
+    border-color: var(--color-link, #7cb4f8) !important;
+  }
+}
+
+.event-participation-buttons .btn.fc-disabled-cursor,
+.event-participation-buttons .btn.fc-disabled-cursor.active,
+.event-participation-buttons .btn[aria-disabled="true"],
+.event-participation-buttons .btn[aria-disabled="true"].active {
+  color: var(--color-text-secondary) !important;
+  background-color: transparent !important;
+  border-color: currentColor !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+
+  &:hover,
+  &:focus {
+    color: var(--color-text-secondary) !important;
+    background-color: transparent !important;
+    border-color: currentColor !important;
+  }
+}
