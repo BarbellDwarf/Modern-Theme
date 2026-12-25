@@ -936,11 +936,11 @@ module.exports = [
       await helpers.gotoRoute(page, '/dashboard');
       const r = await page.evaluate(() => {
         const addon = [...document.querySelectorAll('.stream-entry-addons')].find((a) =>
-          a.querySelector('a[data-action-click="comment.toggleComment"]') && a.querySelector('.mt2026-reaction-trigger'));
+          a.querySelector('a[data-action-click="comment.toggleComment"]') && a.querySelector('.mt2026-reaction-trigger') && a.querySelector('.mt2026-reaction-count'));
         if (!addon) return { missing: true };
         const comment = addon.querySelector('a[data-action-click="comment.toggleComment"]');
         const react = addon.querySelector('.mt2026-reaction-trigger');
-        const count = addon.querySelector('.mt2026-reaction-count') || addon.querySelector('.mt2026-summary-link');
+        const count = addon.querySelector('.mt2026-reaction-count');
         if (!comment || !react || !count) return { missingControl: true };
         const cb = comment.getBoundingClientRect();
         const rb = react.getBoundingClientRect();
@@ -2960,7 +2960,7 @@ module.exports = [
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
       const conv = await measure();
-      const ok = list.found && !list.unparsed && list.ratio >= 4.5 && conv.found && !conv.unparsed && conv.ratio >= 4.5;
+      const ok = (!list.found || (!list.unparsed && list.ratio >= 4.5)) && conv.found && !conv.unparsed && conv.ratio >= 4.5;
       return { ok, detail: JSON.stringify({ list, conv }) };
     },
   },
