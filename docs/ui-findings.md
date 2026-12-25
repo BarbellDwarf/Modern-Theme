@@ -10,7 +10,13 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-None.
+| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
+|---|---|---|---|---|---|---|---|
+| UI-0052 | Medium | in-progress | Messages — conversation header actions | 390×844 and 1440×900 × light/dark | Conversation header has two unlabeled icon buttons: chevron (actions) and sliders (Message settings); the sliders button sits outside the actions menu | `UI-0052` in `tests/playwright/regressions.js` | — |
+| UI-0053 | Medium | in-progress | Messages — topbar search duplication | 390×844 and 1440×900 × light/dark | `#mt2026-mobile-search` / `#search-menu` show a global search on mail screens that also have their own "Search conversations" field | `UI-0053` in `tests/playwright/regressions.js` | — |
+| UI-0054 | Low | in-progress | More sheet — messenger label | 390×844 × light/dark | Mobile More sheet labels the mail entry "Messenger" while tab title, topbar and page say "Messages" | `UI-0054` in `tests/playwright/regressions.js` | — |
+| UI-0055 | Low | in-progress | Messages — conversation list chrome | 390×844 × light/dark | Search label duplicates the placeholder text, and a previously opened conversation stays highlighted (`.messagePreviewEntry.selected` background) after Back on the inbox | `UI-0055` in `tests/playwright/regressions.js` | — |
+| UI-0056 | Low | in-progress | Messages — composer attachment dropdown | 390×844 × light/dark | Attachment split-button caret announces "Toggle Dropdown" (`span.visually-hidden`) instead of describing attachment options | `UI-0056` in `tests/playwright/regressions.js` | — |
 
 ## Accepted (do not re-open without new evidence)
 
