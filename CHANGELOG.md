@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.6] - 2026-12-25
+
+### Changed
+- Per-screen theme CSS: Messages styles (mail.css, mail-redesign.css) load only on Messages screens and calendar styles (calendar.css) only on Calendar screens; the shared theme.css no longer carries them (smaller payload on every other page).
+
 ## [1.2.5] - 2026-12-25
 
 ### Changed

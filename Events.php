@@ -7,6 +7,7 @@
 
 namespace humhub\modules\modernTheme;
 
+use humhub\assets\CoreBundleAsset;
 use humhub\components\View;
 use humhub\modules\modernTheme\assets\ModernThemeAsset;
 use humhub\modules\modernTheme\controllers\ConfigController;
@@ -32,12 +33,14 @@ class Events
         // Ensure CSS is healthy before rendering the page.
         Module::ensureThemeCssHealthy();
 
+        /** @var View $view */
+        $view = $event->sender;
+
+        static::registerScreenSheets($view);
+
         if (Yii::$app->user->isGuest) {
             return;
         }
-
-        /** @var View $view */
-        $view = $event->sender;
 
         // TopNavigationAsset is registered by the view widget; unset it after the fact
         // so the overflow-migration JS doesn't run. The layout provides a hidden
@@ -263,5 +266,124 @@ class Events
             }
         }
         $view->theme->pathMap = $pathMap;
+    }
+
+    /**
+     * Loads per-screen theme sheets: Messages screens get mail.css before theme.css and
+     * mail-redesign.css after it; Calendar screens get calendar.css before theme.css.
+     */
+    private static function registerScreenSheets($view): void
+    {
+        try {
+            $theme = Yii::$app->view->theme ?? null;
+            if ($theme === null || $theme->name !== Module::THEME_NAME) {
+                return;
+            }
+            $pathInfo = trim((string)Yii::$app->request->pathInfo, '/');
+            $isMail = preg_match('#^mail(/|$)#', $pathInfo) === 1;
+            $isCalendar = !$isMail && preg_match('#(^|/)calendar(/|$)#', $pathInfo) === 1;
+
+            if ($isMail) {
+                self::registerSheetsAfterTheme($view, $theme, ['mail.css', 'mail-redesign.css']);
+            } elseif ($isCalendar) {
+                self::prependCssFile($view, $theme, 'calendar.css');
+            }
+        } catch (\Throwable $e) {
+            Yii::error('Failed to register per-screen theme sheets: ' . $e->getMessage(), 'modern-theme');
+        }
+    }
+
+    private static function screenSheetUrl($theme, string $file): ?string
+    {
+        $baseUrl = $theme->getBaseUrl();
+        if ($baseUrl === '') {
+            return null;
+        }
+        $path = $theme->getPublishedResourcesPath() . DIRECTORY_SEPARATOR . 'css' . DIRECTORY_SEPARATOR . $file;
+        $mtime = Yii::$app->assetManager->fileLastModified($path);
+        if ($mtime === null) {
+            return null;
+        }
+        return $baseUrl . '/resources/css/' . $file . '?v=' . $mtime;
+    }
+
+    private static function prependCssFile($view, $theme, string $file): void
+    {
+        $url = self::screenSheetUrl($theme, $file);
+        if ($url === null) {
+            return;
+        }
+        $view->registerCssFile($url, ['depends' => CoreBundleAsset::class]);
+
+        // Move this sheet's asset bundle directly before the theme.css bundle so it
+        // loads after the core bundles but before the shared theme.
+        $ourKey = null;
+        $themeKey = null;
+        foreach (array_keys($view->assetBundles) as $key) {
+            if ($key === $url) {
+                $ourKey = $key;
+            } elseif ($themeKey === null && strpos((string)$key, 'resources/css/theme.css') !== false) {
+                $themeKey = $key;
+            }
+        }
+        if ($ourKey === null || $themeKey === null) {
+            return;
+        }
+        $ordered = [];
+        foreach ($view->assetBundles as $key => $bundle) {
+            if ($key === $ourKey) {
+                continue;
+            }
+            if ($key === $themeKey) {
+                $ordered[$ourKey] = $view->assetBundles[$ourKey];
+            }
+            $ordered[$key] = $bundle;
+        }
+        $view->assetBundles = $ordered;
+    }
+
+    /**
+     * Registers the given sheets so they load right after theme.css: after the theme's own
+     * rules but before module stylesheets (e.g. humhub.mail.min.css).
+     */
+    private static function registerSheetsAfterTheme($view, $theme, array $files): void
+    {
+        $urls = [];
+        foreach ($files as $file) {
+            $url = self::screenSheetUrl($theme, $file);
+            if ($url === null) {
+                continue;
+            }
+            $view->registerCssFile($url, ['depends' => CoreBundleAsset::class]);
+            $urls[] = $url;
+        }
+        if (!$urls) {
+            return;
+        }
+        $themeKey = null;
+        foreach (array_keys($view->assetBundles) as $key) {
+            if (strpos((string)$key, 'resources/css/theme.css') !== false) {
+                $themeKey = $key;
+                break;
+            }
+        }
+        if ($themeKey === null) {
+            return;
+        }
+        $ordered = [];
+        foreach ($view->assetBundles as $key => $bundle) {
+            if (in_array($key, $urls, true)) {
+                continue;
+            }
+            $ordered[$key] = $bundle;
+            if ($key === $themeKey) {
+                foreach ($urls as $url) {
+                    if (isset($view->assetBundles[$url])) {
+                        $ordered[$url] = $view->assetBundles[$url];
+                    }
+                }
+            }
+        }
+        $view->assetBundles = $ordered;
     }
 }
