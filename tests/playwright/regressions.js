@@ -3163,4 +3163,43 @@ module.exports = [
       return { ok, detail: JSON.stringify({ searchLabel, adminLabel, spacesLabel, ...lists, dupRecent }) };
     },
   },
+  {
+    id: 'UI-0068',
+    route: '/dashboard',
+    widths: [1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.click('#context-switcher-btn');
+      const menu = page.locator('#context-switcher-menu');
+      await menu.waitFor({ state: 'visible', timeout: 5000 });
+      const r = await page.evaluate(() => {
+        const menuEl = document.querySelector('#context-switcher-menu');
+        const mb = menuEl.getBoundingClientRect();
+        const items = Array.from(document.querySelectorAll('#context-spaces-list .context-item'));
+        const allInside = items.every((el) => {
+          const b = el.getBoundingClientRect();
+          return b.top >= mb.top - 1 && b.bottom <= mb.bottom + 1;
+        });
+        const spacesList = document.getElementById('context-spaces-list');
+        const recentList = document.getElementById('context-recent-list');
+        let order = 'missing';
+        if (spacesList && recentList) {
+          order = (spacesList.compareDocumentPosition(recentList) & Node.DOCUMENT_POSITION_FOLLOWING) ? 'spaces-first' : 'recent-first';
+        }
+        return {
+          clientHeight: menuEl.clientHeight,
+          scrollHeight: menuEl.scrollHeight,
+          itemCount: items.length,
+          allInside,
+          order,
+          hasSpaces: !!spacesList,
+          hasRecent: !!recentList,
+        };
+      });
+      const noClip = r.clientHeight >= r.scrollHeight - 1 || (r.itemCount > 0 && r.allInside);
+      const orderOk = r.order === 'missing' || r.order === 'spaces-first';
+      const ok = noClip && orderOk;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

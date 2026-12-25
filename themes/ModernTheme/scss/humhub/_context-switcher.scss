@@ -115,8 +115,10 @@
     top: calc(100% + 6px);
     left: 0;
     width: 280px;
-    max-height: 480px;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
     overflow-y: auto;
+    padding-bottom: 8px;
     background: var(--cs-bg);
     border: 1px solid var(--cs-border);
     border-radius: var(--radius-lg);

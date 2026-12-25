@@ -174,6 +174,43 @@ use humhub\modules\space\widgets\Image as SpaceImage;
             </div>
         </div>
 
+        <!-- My Spaces Section (only if user has spaces) -->
+        <?php if (!empty($spaces)): ?>
+        <div class="context-section">
+            <div class="section-header">My Spaces</div>
+            <div class="section-items" id="context-spaces-list">
+                <?php foreach ($spaces as $space): ?>
+                <a href="<?= $space->createUrl() ?>"
+                   class="context-item<?= ($currentSpace && (int)$currentSpace->id === (int)$space->id) ? ' active' : '' ?>"
+                   role="option"
+                    data-search-name="<?= Html::encode($space->name) ?>">
+                    <span class="item-icon">
+                        <?= SpaceImage::widget([
+                            'space' => $space,
+                            'width' => 30,
+                            'link' => false,
+                            'htmlOptions' => [
+                                'class' => 'context-space-image',
+                                'alt' => Html::encode($space->name),
+                            ],
+                        ]) ?>
+                    </span>
+                    <span class="item-label">
+                        <span class="item-name"><?= Html::encode($space->name) ?></span>
+                        <?php if (!empty($space->description)): ?>
+                        <span class="item-meta"><?= Html::encode(\yii\helpers\StringHelper::truncate($space->description, 40)) ?></span>
+                        <?php endif; ?>
+                    </span>
+                </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php else: ?>
+        <div class="context-section">
+            <p class="context-no-spaces">You have not joined any spaces yet.</p>
+        </div>
+        <?php endif; ?>
+
         <?php if (!empty($recentItems)): ?>
         <div class="context-section">
             <div class="section-header">Recent</div>
@@ -220,43 +257,6 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                     </a>
                 <?php endforeach; ?>
             </div>
-        </div>
-        <?php endif; ?>
-
-        <!-- My Spaces Section (only if user has spaces) -->
-        <?php if (!empty($spaces)): ?>
-        <div class="context-section">
-            <div class="section-header">My Spaces</div>
-            <div class="section-items" id="context-spaces-list">
-                <?php foreach ($spaces as $space): ?>
-                <a href="<?= $space->createUrl() ?>"
-                   class="context-item<?= ($currentSpace && (int)$currentSpace->id === (int)$space->id) ? ' active' : '' ?>"
-                   role="option"
-                    data-search-name="<?= Html::encode($space->name) ?>">
-                    <span class="item-icon">
-                        <?= SpaceImage::widget([
-                            'space' => $space,
-                            'width' => 30,
-                            'link' => false,
-                            'htmlOptions' => [
-                                'class' => 'context-space-image',
-                                'alt' => Html::encode($space->name),
-                            ],
-                        ]) ?>
-                    </span>
-                    <span class="item-label">
-                        <span class="item-name"><?= Html::encode($space->name) ?></span>
-                        <?php if (!empty($space->description)): ?>
-                        <span class="item-meta"><?= Html::encode(\yii\helpers\StringHelper::truncate($space->description, 40)) ?></span>
-                        <?php endif; ?>
-                    </span>
-                </a>
-                <?php endforeach; ?>
-            </div>
-        </div>
-        <?php else: ?>
-        <div class="context-section">
-            <p class="context-no-spaces">You have not joined any spaces yet.</p>
         </div>
         <?php endif; ?>
 
