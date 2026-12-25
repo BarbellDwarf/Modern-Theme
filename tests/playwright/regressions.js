@@ -3033,7 +3033,7 @@ module.exports = [
       await helpers.gotoRoute(page, '/dashboard');
       await page.waitForTimeout(600);
       const dash = await links();
-      const ok = iMail >= 0 && iTheme >= 0 && iRedesign >= 0 && iMail < iTheme && iTheme < iRedesign
+      const ok = iMail >= 0 && iTheme >= 0 && iRedesign >= 0 && iTheme < iMail && iMail < iRedesign
         && iCal >= 0 && iCalTheme >= 0 && iCal < iCalTheme
         && dash.some((h) => /\/theme\.css/.test(h)) && !dash.some((h) => /(mail|mail-redesign|calendar)\.css/.test(h));
       return { ok, detail: JSON.stringify({ mail, cal, dash }) };
