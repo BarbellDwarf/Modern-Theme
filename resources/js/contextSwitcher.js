@@ -13,6 +13,7 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         bindKeyboard();
         bindArrowNavigation();
         bindSearch();
+        initSearchAll();
         bindExpandSections();
         updateActiveState();
         initPeopleFilters();
@@ -156,7 +157,38 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
                         }
                     }
                 }
+
+                if (e.key === 'Enter' && $(this).is('#context-search-input')) {
+                    var $all = $('#context-search-all');
+                    if ($all.length) {
+                        e.preventDefault();
+                        window.location.href = $all.attr('href');
+                    }
+                }
             });
+    };
+
+    var initSearchAll = function() {
+        var $all = $('#context-search-all');
+        if (!$all.length) return;
+        if (typeof $all.data('base-href') === 'undefined') {
+            $all.data('base-href', $all.attr('href') || '/content/search');
+        }
+    };
+
+    var updateSearchAll = function(rawQuery) {
+        var $all = $('#context-search-all');
+        if (!$all.length) return;
+        var $label = $all.find('.context-search-all-label');
+        var base = $all.data('base-href') || $all.attr('href') || '/content/search';
+        base = String(base).split('?')[0];
+        if (rawQuery) {
+            $label.text('Search all content for \u201c' + rawQuery + '\u201d');
+            $all.attr('href', base + '?keyword=' + encodeURIComponent(rawQuery));
+        } else {
+            $label.text('Search all content');
+            $all.attr('href', base);
+        }
     };
 
     var bindSearch = function() {
@@ -164,6 +196,7 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
             .on('input.contextSearch', '#context-search-input', function() {
                 var rawQuery = $(this).val().trim();
                 var query = rawQuery.toLowerCase();
+                updateSearchAll(rawQuery);
                 var $menu = $('#context-switcher-menu');
                 var sectionCounts = [];
                 var totalMatches = 0;

@@ -102,6 +102,11 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                    autocomplete="off">
         </div>
 
+        <a id="context-search-all" class="context-search-all" href="<?= Html::encode(Url::to(['/content/search'])) ?>">
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <span class="context-search-all-label">Search all content</span>
+        </a>
+
         <div class="context-section">
             <div class="section-header">General</div>
             <div class="section-items" id="context-general-list">

@@ -3095,4 +3095,34 @@ module.exports = [
       return { ok, detail: JSON.stringify(state) };
     },
   },
+  {
+    id: 'UI-0066',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const width = page.viewportSize().width;
+      if (width <= 991) {
+        await page.click('#mt2026-mobile-search');
+      } else {
+        await page.click('#context-switcher-btn');
+      }
+      const input = page.locator('#context-search-input');
+      await input.waitFor({ state: 'visible', timeout: 10000 });
+      await input.fill('grace');
+      const link = page.locator('#context-search-all');
+      await link.waitFor({ state: 'visible', timeout: 5000 });
+      const state = await link.evaluate((el) => ({
+        text: (el.textContent || '').trim(),
+        href: el.getAttribute('href') || '',
+      }));
+      const labelOk = /grace/.test(state.text);
+      const hrefOk = /\/content\/search\?keyword=grace(?:&|$)/.test(state.href);
+      await input.press('Enter');
+      await page.waitForURL(/\/content\/search/, { timeout: 15000 });
+      const url = page.url();
+      const ok = labelOk && hrefOk && /\/content\/search\?/.test(url) && /keyword=grace/.test(url);
+      return { ok, detail: JSON.stringify({ width, ...state, url, labelOk, hrefOk }) };
+    },
+  },
 ];
