@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.7] - 2026-12-25
+
+### Fixed
+- Opening Messages or Calendar through HumHub's PJAX navigation (mobile More sheet, topbar links, in-app redirects) no longer leaves those screens without their per-screen stylesheets: navigation into or out of those screens now performs a full page load so mail.css, mail-redesign.css and calendar.css are always present.
+- Mobile keyboard: the keyboard is now detected on both Android Chrome and iOS Safari; the bottom nav hides while typing, modals size to the visible area, and extra scroll room keeps focused fields (profile settings, space/comment composers, calendar event form) above the keyboard.
+
 ## [1.2.6] - 2026-12-25
 
 ### Changed

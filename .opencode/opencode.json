@@ -11,6 +11,7 @@
     ".github/instructions/module-lifecycle-installation.instructions.md"
   ],
   "plugin": [
-    "superpowers@git+https://github.com/obra/superpowers.git"
+    "superpowers@git+https://github.com/obra/superpowers.git",
+    ".opencode/plugins/graphify.js"
   ]
 }

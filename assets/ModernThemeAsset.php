@@ -15,6 +15,7 @@ class ModernThemeAsset extends AssetBundle
     public $css = [];
 
     public $js = [
+        'js/screenSheets.js',
         'js/contextSwitcher.js',
         'js/reactionPicker.js',
         'js/peopleFocusGuard.js',

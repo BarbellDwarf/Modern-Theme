@@ -134,3 +134,14 @@ After editing this module:
 - Keep changes surgical: only run the minimum required steps first, then escalate.
 - Prefer documented HumHub commands over ad-hoc cache deletion.
 - Always keep a backup before update/migration in production.
+
+## 6) Production post-deploy checks (gbc-social1)
+
+After every production deploy, verify the uploads mount is live before calling the deploy done:
+
+```bash
+findmnt -T /var/www/humhub/uploads        # must show fuse.rclone from the B2 mount
+ls /var/www/humhub/uploads/profile_image | wc -l   # must be > 0
+```
+
+If it is not mounted, profile pictures and logos disappear and new uploads land on the local disk instead of the B2 bucket. Remedy: copy any files written locally since boot into the mount (preserving their paths), then `sudo systemctl start var-www-humhub-uploads.mount`. The `rclone-humhub.service` drop-in (`ExecStartPost`) re-asserts the bind mount after every successful rclone start so a first-attempt boot failure cannot leave uploads unmounted for the rest of the boot.

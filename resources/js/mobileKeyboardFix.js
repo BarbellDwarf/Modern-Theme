@@ -20,17 +20,58 @@ humhub.module('modernTheme.mobileKeyboardFix', function(module, require, $) {
 
     function getViewportState() {
         if (window.visualViewport) {
+            var vv = window.visualViewport;
             return {
-                height: window.visualViewport.height,
-                offsetTop: window.visualViewport.offsetTop,
-                pageTop: window.visualViewport.pageTop || 0
+                top: vv.offsetTop,
+                bottom: vv.offsetTop + vv.height,
+                height: vv.height,
+                offsetTop: vv.offsetTop
             };
         }
         return {
+            top: 0,
+            bottom: window.innerHeight,
             height: window.innerHeight,
-            offsetTop: 0,
-            pageTop: window.pageYOffset || 0
+            offsetTop: 0
         };
+    }
+
+    // The keyboard height is measured against the tallest recent non-editing
+    // viewport height. Android Chrome shrinks window.innerHeight when the
+    // keyboard opens; iOS Safari keeps innerHeight and shrinks
+    // visualViewport.height only, so the smaller of the two is used.
+    var baselineHeight = 0;
+
+    function effectiveVisibleHeight() {
+        var h = window.innerHeight;
+        if (window.visualViewport) {
+            h = Math.min(h, window.visualViewport.height);
+        }
+        return h;
+    }
+
+    function refreshBaselineHeight() {
+        var active = document.activeElement;
+        var editing = !!(active && active.matches && active.matches(SELECTORS));
+        if (editing) {
+            return;
+        }
+        var h = effectiveVisibleHeight();
+        if (h > baselineHeight) {
+            baselineHeight = h;
+        }
+    }
+
+    function isKeyboardHeight() {
+        return !!baselineHeight && (baselineHeight - effectiveVisibleHeight()) > 100;
+    }
+
+    function updateKbHeightVar(open) {
+        var kb = 0;
+        if (open && baselineHeight) {
+            kb = Math.max(0, baselineHeight - effectiveVisibleHeight());
+        }
+        document.documentElement.style.setProperty('--mt2026-kb-height', kb + 'px');
     }
 
     function isMobile() {
@@ -93,9 +134,11 @@ humhub.module('modernTheme.mobileKeyboardFix', function(module, require, $) {
         }
 
         var viewport = getViewportState();
-        // safeBottom: the lowest visible Y coordinate (above keyboard + small margin)
-        var safeBottom = viewport.height - 28;
-        var safeTop = 12;
+        // Visual viewport bounds in layout-viewport coordinates. iOS moves
+        // visualViewport.offsetTop when the page pans with the keyboard open,
+        // so comparing against height alone puts the safe area in the wrong place.
+        var safeBottom = viewport.bottom - 28;
+        var safeTop = viewport.top + 12;
 
         // For contenteditable elements (ProseMirror), prefer scrolling the cursor
         // into view using the browser-native method first, then do manual correction.
@@ -154,7 +197,8 @@ humhub.module('modernTheme.mobileKeyboardFix', function(module, require, $) {
 
         initialized = true;
 
-        // Initialise --vvh immediately
+        // Initialise viewport state immediately
+        baselineHeight = effectiveVisibleHeight();
         updateVvhVar();
 
         var setKeyboardState = function(forceOpen) {
@@ -162,28 +206,22 @@ humhub.module('modernTheme.mobileKeyboardFix', function(module, require, $) {
             var hasEditableFocus = !!(active && active.matches && active.matches(SELECTORS));
             var isMailComposerFocus = isMailComposerElement(active);
             var isMailFullscreen = document.body.classList.contains('mt2026-mail-fullscreen');
-            var viewportOpen = false;
-            var keyboardByDelta = false;
 
             // Mail fullscreen has its own fixed composer/nav layout. Toggling the
             // global keyboard-open class during visualViewport animation causes
             // bottom-edge jitter on some Android devices.
             if (isMailFullscreen && isMailComposerFocus) {
                 $('body').removeClass('mt2026-keyboard-open');
+                updateKbHeightVar(false);
                 return;
-            }
-
-            if (window.visualViewport) {
-                var ratio = window.visualViewport.height / window.innerHeight;
-                viewportOpen = ratio < 0.86;
-                keyboardByDelta = (window.innerHeight - window.visualViewport.height) > 160;
             }
 
             var open = typeof forceOpen === 'boolean'
                 ? forceOpen
-                : ((viewportOpen || keyboardByDelta) && hasEditableFocus);
+                : (hasEditableFocus && isKeyboardHeight());
 
             $('body').toggleClass('mt2026-keyboard-open', open);
+            updateKbHeightVar(open);
         };
 
         $(document).on('focusin.mt2026Keyboard', SELECTORS, function() {
@@ -242,15 +280,20 @@ humhub.module('modernTheme.mobileKeyboardFix', function(module, require, $) {
 
         // Extra safety: keep keyboard/nav state in sync across viewport/layout changes.
         window.addEventListener('resize', function() {
+            refreshBaselineHeight();
             setKeyboardState();
         });
         window.addEventListener('orientationchange', function() {
-            setTimeout(setKeyboardState, 120);
+            setTimeout(function() {
+                baselineHeight = effectiveVisibleHeight();
+                setKeyboardState();
+            }, 250);
         });
 
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', function() {
                 updateVvhVar();
+                refreshBaselineHeight();
 
                 if (document.body.classList.contains('mt2026-mail-fullscreen') && window.scrollY) {
                     window.scrollTo(0, 0);
@@ -266,6 +309,7 @@ humhub.module('modernTheme.mobileKeyboardFix', function(module, require, $) {
                 var el = document.activeElement;
                 if (el && el.matches && el.matches(SELECTORS)) {
                     setTimeout(function() { scrollIntoSafeView(el); }, 80);
+                    setTimeout(function() { scrollIntoSafeView(el); }, 320);
                 }
             });
 
