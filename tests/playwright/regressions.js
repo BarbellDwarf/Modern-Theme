@@ -2690,6 +2690,8 @@ module.exports = [
         await page.locator('.mail-conversation-entry .conversation-entry-content').first().click();
         await page.waitForTimeout(300);
         after = await measure();
+        await page.mouse.move(5, 300);
+        await page.waitForTimeout(250);
         await page.evaluate(() => {
           const list = document.querySelector('.conversation-entry-list');
           if (list) list.click();
