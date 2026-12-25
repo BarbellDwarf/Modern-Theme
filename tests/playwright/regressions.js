@@ -3064,4 +3064,35 @@ module.exports = [
       return { ok, detail: JSON.stringify(after) };
     },
   },
+  {
+    id: 'UI-0065',
+    route: '/user/account/edit',
+    widths: [390],
+    check: async (page, helpers) => {
+      const input = page.locator('#profile-firstname').first();
+      await input.scrollIntoViewIfNeeded();
+      await input.click();
+      await page.waitForTimeout(300);
+      // Simulate the soft keyboard shrinking the viewport (Android Chrome).
+      await page.setViewportSize({ width: 390, height: 470 });
+      await page.waitForTimeout(900);
+      const state = await page.evaluate(() => {
+        const nav = document.querySelector('.mobile-bottom-nav');
+        const active = document.activeElement;
+        const r = active && active.getBoundingClientRect ? active.getBoundingClientRect() : null;
+        const kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mt2026-kb-height') || '0') || 0;
+        return {
+          kbClass: document.body.classList.contains('mt2026-keyboard-open'),
+          navDisplay: nav ? getComputedStyle(nav).display : 'none-el',
+          kbVar: Math.round(kb),
+          activeBottom: r ? Math.round(r.bottom) : null,
+          vh: window.innerHeight,
+        };
+      });
+      await page.setViewportSize({ width: 390, height: 844 });
+      const ok = state.kbClass && state.navDisplay === 'none' && state.kbVar > 200
+        && state.activeBottom !== null && state.activeBottom <= state.vh;
+      return { ok, detail: JSON.stringify(state) };
+    },
+  },
 ];
