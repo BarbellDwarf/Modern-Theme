@@ -243,6 +243,7 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         backBtn.addEventListener('click', function(e) {
             e.preventDefault();
             setConversationActive(false);
+            document.querySelectorAll('.messagePreviewEntry.selected').forEach(function(el) { el.classList.remove('selected'); });
             closeMailList();
             revealInboxWrappers();
             window.setTimeout(revealInboxWrappers, 0);

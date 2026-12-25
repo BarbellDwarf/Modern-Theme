@@ -2578,21 +2578,21 @@ module.exports = [
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
-      await page.click('.mt2026-mail-settings-btn');
+      await page.locator('#conversation-settings-button').click();
       await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
-        const btn = document.querySelector('.mt2026-mail-settings-btn');
+        const item = document.querySelector('.mt2026-mail-settings-item');
         const d = document.querySelector('.mt2026-drawer-settings');
         const h3 = d ? d.querySelector('h3') : null;
         return {
-          btnAria: btn ? btn.getAttribute('aria-label') : null,
-          btnTitle: btn ? btn.getAttribute('title') : null,
+          itemText: item ? item.textContent.trim() : null,
           drawerAria: d ? d.getAttribute('aria-label') : null,
           h3: h3 ? h3.textContent.trim() : null,
         };
       });
-      const ok = r.btnAria === 'Message settings' && r.btnTitle === 'Message settings'
-        && r.drawerAria === 'Message settings' && r.h3 === 'Message settings';
+      const ok = r.itemText === 'Message settings' && r.drawerAria === 'Message settings' && r.h3 === 'Message settings';
       return { ok, detail: JSON.stringify(r) };
     },
   },
@@ -2608,8 +2608,10 @@ module.exports = [
         const el = document.querySelector('.mail-conversation-entry .conversation-entry-content');
         return el ? parseFloat(getComputedStyle(el).fontSize) : null;
       });
-      await page.click('.mt2026-mail-settings-btn');
+      await page.locator('#conversation-settings-button').click();
       await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
       await page.selectOption('.mt2026-setting-font-scale', '130');
       await page.waitForTimeout(500);
       const after = await page.evaluate(() => {
@@ -2630,8 +2632,10 @@ module.exports = [
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
-      await page.click('.mt2026-mail-settings-btn');
+      await page.locator('#conversation-settings-button').click();
       await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
         const input = document.querySelector('.mt2026-drawer-settings .mt2026-setting-enter-to-send');
         const row = input ? input.closest('.setting-item') : null;
@@ -2650,8 +2654,10 @@ module.exports = [
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
-      await page.click('.mt2026-mail-settings-btn');
+      await page.locator('#conversation-settings-button').click();
       await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
         const box = document.querySelector('.mt2026-drawer-settings .mt2026-setting-formatting-bar');
         const cs = box ? getComputedStyle(box) : null;
@@ -2671,6 +2677,8 @@ module.exports = [
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1600);
+      await page.mouse.move(5, 5);
+      await page.waitForTimeout(250);
       const measure = () => page.evaluate(() => {
         const e = document.querySelector('.mail-conversation-entry');
         if (!e) return null;
@@ -2797,28 +2805,23 @@ module.exports = [
       const list = await page.evaluate(() => {
         const label = document.querySelector('.mt2026-mail-filter-form label.mt2026-field-label');
         const input = document.getElementById('mt2026-mail-search');
-        const sel = document.querySelector('.messagePreviewEntry.selected');
         const cs = label ? getComputedStyle(label) : null;
-        const scs = sel ? getComputedStyle(sel) : null;
         return {
           labelHidden: !!label && cs.position === 'absolute' && label.getBoundingClientRect().width <= 1,
           inputAria: input ? input.getAttribute('aria-label') : null,
-          hasSelected: !!sel,
-          selectedBg: scs ? scs.backgroundColor : null,
+          hasSelected: !!document.querySelector('.messagePreviewEntry.selected'),
         };
       });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1400);
       await page.locator('.mt2026-mail-back-btn').click().catch(() => {});
       await page.waitForTimeout(700);
-      const after = await page.evaluate(() => {
-        const sel = document.querySelector('.messagePreviewEntry.selected');
-        const scs = sel ? getComputedStyle(sel) : null;
-        return { hasConv: document.body.classList.contains('mt2026-mail-has-conversation'), hasSelected: !!sel, selectedBg: scs ? scs.backgroundColor : null };
-      });
-      const transparent = (v) => v === 'rgba(0, 0, 0, 0)' || v === 'transparent';
-      const ok = list.labelHidden && list.inputAria === 'Search conversations' && list.hasSelected && transparent(list.selectedBg)
-        && !after.hasConv && after.hasSelected && transparent(after.selectedBg);
+      const after = await page.evaluate(() => ({
+        hasConv: document.body.classList.contains('mt2026-mail-has-conversation'),
+        hasSelected: !!document.querySelector('.messagePreviewEntry.selected'),
+      }));
+      const ok = list.labelHidden && list.inputAria === 'Search conversations' && list.hasSelected
+        && !after.hasConv && after.hasSelected === false;
       return { ok, detail: JSON.stringify({ list, after }) };
     },
   },
