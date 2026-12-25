@@ -46,6 +46,18 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                 <i class="fa fa-envelope" aria-hidden="true"></i>
             <?php elseif ($currentContext === 'calendar'): ?>
                 <i class="fa fa-calendar" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'admin'): ?>
+                <i class="fa fa-cog" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'search'): ?>
+                <i class="fa fa-search" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'notifications'): ?>
+                <i class="fa fa-bell" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'marketplace'): ?>
+                <i class="fa fa-shopping-bag" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'spaces'): ?>
+                <i class="fa fa-compass" aria-hidden="true"></i>
+            <?php elseif ($currentContext === ''): ?>
+                <i class="fa fa-compass" aria-hidden="true"></i>
             <?php else: ?>
                 <span class="context-initial">
                     D
@@ -65,6 +77,16 @@ use humhub\modules\space\widgets\Image as SpaceImage;
             $buttonLabel = Yii::t('base', 'Messages');
         } elseif ($currentContext === 'calendar') {
             $buttonLabel = Yii::t('base', 'Calendar');
+        } elseif ($currentContext === 'admin') {
+            $buttonLabel = Yii::t('base', 'Administration');
+        } elseif ($currentContext === 'search') {
+            $buttonLabel = Yii::t('base', 'Search');
+        } elseif ($currentContext === 'notifications') {
+            $buttonLabel = Yii::t('base', 'Notifications');
+        } elseif ($currentContext === 'marketplace') {
+            $buttonLabel = Yii::t('base', 'Marketplace');
+        } elseif ($currentContext === 'spaces') {
+            $buttonLabel = Yii::t('SpaceModule.base', 'Spaces');
         } elseif ($currentContext === 'profile') {
             $buttonLabel = $user->displayName ?? 'Navigate';
         } else {
@@ -120,7 +142,7 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                     </span>
                 </a>
                 <a href="<?= Html::encode($spacesDirectoryUrl ?? Url::to(['/space/spaces'])) ?>"
-                   class="context-item<?= str_contains($currentRoute, 'space/spaces') ? ' active' : '' ?>"
+                   class="context-item<?= $currentContext === 'spaces' ? ' active' : '' ?>"
                    role="option"
                    data-search-name="spaces discover directory">
                     <span class="item-icon"><i class="fa fa-compass"></i></span>
@@ -157,6 +179,13 @@ use humhub\modules\space\widgets\Image as SpaceImage;
             <div class="section-header">Recent</div>
             <div class="section-items" id="context-recent-list">
                 <?php foreach ($recentItems as $item): ?>
+                    <?php
+                    if ($currentSpace
+                        && ($item['context'] ?? '') === 'space'
+                        && ($item['spaceGuid'] ?? null) === $currentSpace->guid) {
+                        continue;
+                    }
+                    ?>
                     <a href="<?= Html::encode($item['url'] ?? '#') ?>"
                        class="context-item"
                        role="option"

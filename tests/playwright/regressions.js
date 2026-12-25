@@ -3125,4 +3125,42 @@ module.exports = [
       return { ok, detail: JSON.stringify({ width, ...state, url, labelOk, hrefOk }) };
     },
   },
+  {
+    id: 'UI-0067',
+    route: '/content/search',
+    widths: [1440],
+    check: async (page, helpers) => {
+      const readLabel = () => page.evaluate(() => {
+        const el = document.querySelector('.context-switcher-button .context-label');
+        return el ? (el.textContent || '').trim() : '';
+      });
+      await helpers.gotoRoute(page, '/content/search');
+      await page.waitForTimeout(200);
+      const searchLabel = await readLabel();
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await page.waitForTimeout(200);
+      const adminLabel = await readLabel();
+      await helpers.gotoRoute(page, '/spaces');
+      await page.waitForTimeout(200);
+      const spacesLabel = await readLabel();
+      await helpers.gotoRoute(page, '/s/gracebaptist/home');
+      await page.waitForTimeout(200);
+      await page.click('#context-switcher-btn');
+      await page.waitForSelector('#context-switcher-menu .context-item', { state: 'visible', timeout: 5000 });
+      const lists = await page.evaluate(() => {
+        const names = (sel) => Array.from(document.querySelectorAll(sel + ' .item-name')).map((e) => (e.textContent || '').trim());
+        return {
+          recent: names('#context-recent-list'),
+          spaces: names('#context-spaces-list'),
+        };
+      });
+      const dupRecent = lists.recent.filter((n) => n === 'Grace Baptist');
+      const ok = searchLabel === 'Search'
+        && adminLabel === 'Administration'
+        && spacesLabel === 'Spaces'
+        && lists.spaces.includes('Grace Baptist')
+        && dupRecent.length === 0;
+      return { ok, detail: JSON.stringify({ searchLabel, adminLabel, spacesLabel, ...lists, dupRecent }) };
+    },
+  },
 ];

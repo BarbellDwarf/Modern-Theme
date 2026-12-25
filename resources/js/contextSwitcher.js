@@ -281,6 +281,21 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         if (/^\/calendar(?:\/|$)/.test(path)) {
             return { label: 'Calendar', icon: '<i class="fa fa-calendar" aria-hidden="true"></i>' };
         }
+        if (/^\/admin(?:\/|$)/.test(path)) {
+            return { label: 'Administration', icon: '<i class="fa fa-cog" aria-hidden="true"></i>' };
+        }
+        if (/^\/content\/search(?:\/|$)/.test(path)) {
+            return { label: 'Search', icon: '<i class="fa fa-search" aria-hidden="true"></i>' };
+        }
+        if (/^\/notification(?:\/|$)/.test(path)) {
+            return { label: 'Notifications', icon: '<i class="fa fa-bell" aria-hidden="true"></i>' };
+        }
+        if (/^\/spaces(?:\/|$)/.test(path)) {
+            return { label: 'Spaces', icon: '<i class="fa fa-compass" aria-hidden="true"></i>' };
+        }
+        if (/^\/marketplace(?:\/|$)/.test(path)) {
+            return { label: 'Marketplace', icon: '<i class="fa fa-shopping-bag" aria-hidden="true"></i>' };
+        }
         if (/^\/(?:user\/)?people(?:\/|$)/.test(path) || path === '/people') {
             return { label: 'Directory', icon: '<i class="fa fa-users" aria-hidden="true"></i>' };
         }
