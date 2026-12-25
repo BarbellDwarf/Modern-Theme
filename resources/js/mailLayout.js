@@ -64,7 +64,6 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
 
     function closeMailList() {
         document.body.classList.remove('mail-list-open');
-        updateToggleAria(false);
     }
 
     function labelComposeButton() {
@@ -91,16 +90,7 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
     function openMailList() {
         revealInboxWrappers();
         document.body.classList.add('mail-list-open');
-        updateToggleAria(true);
         focusFirstEntry();
-    }
-
-    function updateToggleAria(isOpen) {
-        var toggle = document.querySelector('.mt2026-mail-topbar-toggle');
-        if (toggle) {
-            toggle.setAttribute('aria-expanded', String(isOpen));
-            toggle.setAttribute('aria-label', isOpen ? 'Close conversations list' : 'Open conversations list');
-        }
     }
 
     function focusFirstEntry() {
@@ -179,35 +169,6 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         list.style.removeProperty('--mt2026-mail-conversation-list-height');
         list.style.removeProperty('--mt2026-mail-conversation-list-max-height');
         list.style.removeProperty('--mt2026-mail-conversation-list-min-height');
-    }
-
-    function ensureHeaderToggle(retries) {
-        var header = document.getElementById('mail-conversation-header');
-        if (!header) {
-            if (retries > 0) {
-                window.setTimeout(function() { ensureHeaderToggle(retries - 1); }, 120);
-            }
-            return;
-        }
-
-        if (!header.querySelector('.mt2026-mail-topbar-toggle')) {
-            var mobileButton = document.createElement('a');
-            mobileButton.href = '#';
-            mobileButton.className = 'mt2026-mail-topbar-toggle';
-            mobileButton.setAttribute('aria-label', 'Open conversations list');
-            mobileButton.setAttribute('aria-expanded', 'false');
-            mobileButton.setAttribute('aria-controls', 'mail-conversation-overview');
-            mobileButton.setAttribute('role', 'button');
-            mobileButton.innerHTML = '<span class="mt2026-mail-topbar-toggle-icon" aria-hidden="true">&#9776;</span>';
-            header.insertBefore(mobileButton, header.firstChild);
-        }
-
-        var toggles = header.querySelectorAll('.mt2026-mail-topbar-toggle');
-        if (toggles.length > 1) {
-            for (var i = 1; i < toggles.length; i++) {
-                toggles[i].remove();
-            }
-        }
     }
 
     function ensureConversationSettingsMenuItem() {
@@ -634,33 +595,12 @@ function restructureNativeFilter() {
         if (!isMailPage()) return;
         closeMailList();
         setConversationActive(true);
-        ensureHeaderToggle(8);
         ensureConversationSettingsMenuItem();
         ensureBackButton();
         if (isMobileWidth()) {
             sizeMobileConversationList();
             scrollConversationToLatest();
         }
-    });
-
-    $(document).on('click.mt2026Mail', '.mt2026-mail-topbar-toggle', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        // On the inbox-first mobile screen there is no active conversation yet.
-        // In that state the list is already visible, so drawer overlay should not open.
-        if (!document.body.classList.contains('mt2026-mail-has-conversation')) {
-            closeMailList();
-            return;
-        }
-
-        openMailList();
-    });
-
-    $(document).on('click.mt2026Mail', '.mt2026-mail-settings-btn', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        openSettingsDrawer(this);
     });
 
     $(document).on('click.mt2026Mail', '.mt2026-mail-settings-item', function(e) {
@@ -713,15 +653,7 @@ function restructureNativeFilter() {
                 if (document.querySelector('.mt2026-drawer-settings')) {
                     closeSettingsDrawer(true);
                 } else if (document.body.classList.contains('mail-list-open')) {
-                    var active = document.activeElement;
-                    var inside = active && active.closest && active.closest('#mail-conversation-overview');
                     closeMailList();
-                    if (inside) {
-                        var toggle = document.querySelector('.mt2026-mail-topbar-toggle');
-                        if (toggle && toggle.getClientRects().length) {
-                            try { toggle.focus(); } catch (err) {}
-                        }
-                    }
                 }
             }
         };
@@ -736,7 +668,6 @@ function restructureNativeFilter() {
 
     $(document).on('ajaxComplete.mt2026Mail', function() {
         if (isMailPage()) {
-            ensureHeaderToggle(4);
             ensureConversationSettingsMenuItem();
             ensureBackButton();
             labelComposeButton();
@@ -1007,7 +938,6 @@ function restructureNativeFilter() {
         watchDesktopConversationActivation();
 
         var sidebar = document.getElementById('mail-conversation-overview');
-        ensureHeaderToggle(8);
         ensureConversationSettingsMenuItem();
         ensureSpacesBackButton();
         restructureNativeFilter();
