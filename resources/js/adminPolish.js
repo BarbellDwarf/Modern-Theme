@@ -124,6 +124,47 @@ humhub.module('modernTheme.adminPolish', function(module, require, $) {
         });
     };
 
+    // Module config pages belong to the Modules section of the admin menu.
+    var syncAdminRoute = function($admin) {
+        if ($admin.find('#admin-menu .active, #admin-menu [aria-current="page"]').length) {
+            return;
+        }
+        var path = window.location.pathname.replace(/\/+$/, '');
+        if (!/^\/(?:modern-theme\/config|mail\/config|calendar\/config)$/.test(path)) {
+            return;
+        }
+        var $modules = $admin.find('#admin-menu a[href]').filter(function() {
+            return (this.getAttribute('href') || '').replace(/\/+$/, '') === '/admin/module';
+        }).first();
+        if ($modules.length) {
+            $modules.addClass('active').attr('aria-current', 'page');
+        }
+    };
+
+    // Filtered admin grids with no rows get an explicit way back to the list.
+    var enhanceEmptyGrid = function($admin) {
+        var path = window.location.pathname.replace(/\/+$/, '');
+        var isUser = /^\/admin\/user(?:\/list)?$/.test(path);
+        var isSpace = /^\/admin\/space$/.test(path);
+        if ((!isUser && !isSpace) || !/[?&](?:UserSearch|SpaceSearch)/.test(window.location.search)) {
+            return;
+        }
+        var $empty = $admin.find('.grid-view .empty').first();
+        if (!$empty.length || $empty.find('.mt2026-grid-reset').length) {
+            return;
+        }
+        var $form = $admin.find('form').filter(function() {
+            return $(this).find('input[name^="UserSearch["], select[name^="UserSearch["], input[name^="SpaceSearch["], select[name^="SpaceSearch["]').length > 0;
+        }).first();
+        if (!$form.length) {
+            return;
+        }
+        var action = $form.attr('action') || window.location.pathname;
+        var $actions = $('<div class="mt2026-grid-empty-actions"></div>');
+        $('<a class="btn btn-danger btn-sm mt2026-grid-reset"></a>').attr('href', action).text('Reset filters').appendTo($actions);
+        $empty.append($actions);
+    };
+
     var lastWidth = 0;
 
     var run = function() {
@@ -147,6 +188,8 @@ humhub.module('modernTheme.adminPolish', function(module, require, $) {
             splitIntro($admin);
             syncIntroDisclosure($admin, false);
             syncSearchPlaceholder($admin);
+            syncAdminRoute($admin);
+            enhanceEmptyGrid($admin);
         }
 
         // Tab strips also exist outside admin (account settings), so the

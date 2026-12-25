@@ -124,7 +124,7 @@
       color: var(--color-text-muted);
 
       > * {
-        font-size: 12.5px;
+        font-size: var(--font-size-xs);
         line-height: 1;
       }
 
@@ -170,7 +170,7 @@ html body .comment .single-comment .wall-entry-controls a[data-action-click="com
   margin-right: 0;
   border: 0;
   background: transparent;
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
   line-height: 1;
   color: var(--color-text-muted) !important;
   text-decoration: none;
@@ -190,7 +190,7 @@ html body .comment .single-comment .wall-entry-controls a[data-action-click="com
 
 .mt2026-thread-chevron {
   display: inline-block;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   transition: transform var(--transition-fast);
 }
 
@@ -212,7 +212,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
   text-align: left;
 
   > * {
-    font-size: 12.5px;
+    font-size: var(--font-size-xs);
     line-height: 1;
   }
 
@@ -315,14 +315,14 @@ a.mt2026-thread-open .mt2026-thread-chevron {
   flex: 0 0 auto;
   min-height: 40px;
   padding: var(--space-1) var(--space-3);
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
 }
 
 .content_edit .richtext-create-buttons .btn-comment-submit {
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
 }
 
 .content_edit .mt2026-edit-cancel {
@@ -333,7 +333,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
   min-height: 44px;
   margin-right: 8px;
   padding: var(--space-1) var(--space-3);
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -401,6 +401,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
 
   // ── Hide compose box by default; show only when needed via show-on-mobile ──
   .comment-container > .comment_create {
+    display: none;
     max-height: 0;
     overflow: hidden;
     opacity: 0;
@@ -556,11 +557,11 @@ a.mt2026-thread-open .mt2026-thread-chevron {
 }
 
 .nested-comments-root .comment-heading {
-  font-size: 12.5px !important;
+  font-size: var(--font-size-xs) !important;
 }
 
 .nested-comments-root .content {
-  font-size: 13px !important;
+  font-size: var(--font-size-sm) !important;
 }
 
 // Reply composer: same shape as the main one, sized for the thread column.
@@ -643,5 +644,301 @@ a.mt2026-thread-open .mt2026-thread-chevron {
     )
     > .comment_create.show-on-mobile {
     position: static;
+            display: none !important; /* one box at a time: the post box yields to an open reply box */
+  }
+}
+
+// HumHub core hides the comment action menu toggle until the dropdown has the
+// .show class, making it unreachable by keyboard and touch. Keep it visible.
+html body .comment-container .comment .single-comment > .nav-pills.preferences > .dropdown > .dropdown-toggle:not(.show),
+html body .comment-container .comment .single-comment .nav-pills.preferences .dropdown > .dropdown-toggle {
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 36px;
+}
+
+@media (max-width: 991px) {
+  html body .comment-container .comment .single-comment > .nav-pills.preferences > .dropdown > .dropdown-toggle:not(.show),
+  html body .comment-container .comment .single-comment .nav-pills.preferences .dropdown > .dropdown-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+// ── Compact comment rows on phones ──────────────────────────────────────────
+// Header line at text height, the text, then one action line that also carries
+// the comment menu at its right end. Replies stay at the parent's edge.
+@media (max-width: 767.98px) {
+    .single-comment {
+        position: relative;
+
+        > .nav-pills.preferences {
+            position: absolute;
+            right: 0;
+            bottom: var(--space-1);
+            margin: 0;
+            z-index: 2;
+        }
+
+        .comment-header-image a {
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 !important;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .comment-heading {
+            margin: 0;
+            min-height: 0;
+            line-height: 1.3;
+
+            > a,
+            small,
+            time {
+                display: inline;
+                height: auto !important;
+                min-height: 0 !important;
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
+                line-height: 1.3 !important;
+            }
+        }
+
+        .wall-entry-controls {
+            margin-top: 2px !important;
+            gap: 14px !important;
+            padding-right: 52px !important;
+            min-height: 44px;
+
+            a.link {
+                min-height: 44px !important;
+                min-width: 44px;
+                padding: 0 2px !important;
+                font-size: var(--font-size-xs) !important;
+            }
+        }
+    }
+
+    html body .single-comment .wall-entry-controls .mt2026-reaction-trigger {
+        min-height: 44px !important;
+        min-width: 44px !important;
+        padding: 0 2px !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        font-size: var(--font-size-xs) !important;
+    }
+
+    .comment .nested-comments-root {
+        margin-left: -54px;
+    }
+
+    .nested-comments-root .comment-container {
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+        border-left: 0 !important;
+    }
+
+    .nested-comments-root .single-comment .comment-heading::before {
+        content: "↳";
+        margin-right: 4px;
+        color: var(--color-text-muted);
+    }
+
+    // Post footer: the reaction trigger and its count read as one control.
+    html body .wall-entry-links .mt2026-reaction-trigger {
+        min-width: 0 !important;
+        padding: 0 8px !important;
+        height: 40px;
+        border-radius: 999px 0 0 999px;
+        margin-right: -1px;
+    }
+
+    html body .wall-entry-links .mt2026-summary-link {
+        min-width: 0 !important;
+        padding: 0 6px !important;
+        height: 40px;
+        border: 1px solid var(--color-border-light);
+        border-radius: 0 999px 999px 0;
+    }
+
+    // Post header: author and date on one line.
+    html body .wall-entry-header .wall-entry-header-info {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+
+        > h4,
+        > h5 {
+            margin: 0;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        a {
+            height: auto !important;
+            min-height: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            display: inline;
+        }
+    }
+
+    // Composer: a slightly shorter editor.
+    .comment-container > .comment_create.show-on-mobile .ProseMirror,
+    .nested-comments-root .comment_create.show-on-mobile .ProseMirror {
+        min-height: 56px !important;
+    }
+}
+
+// ── Compact comment rows on phones: refinements after measurement ──────────
+@media (max-width: 767.98px) {
+    // The comment menu sits at the right end of the action line.
+    html body .comment-container .comment .single-comment > .nav-pills.preferences {
+        position: absolute !important;
+        top: auto !important;
+        right: 0 !important;
+        bottom: var(--space-1) !important;
+        margin: 0 !important;
+        z-index: 2;
+    }
+
+    // Reply rows start no more than 16px right of the parent row.
+    .comment .nested-comments-root {
+        margin-left: -66px;
+    }
+
+    // Author and date share one line.
+    html body .wall-entry .d-flex.wall-entry-header > .wall-entry-header-info {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+
+        > h4,
+        > h5 {
+            margin: 0 !important;
+            padding: 0 !important;
+            min-width: 0;
+            min-height: 24px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            height: auto !important;
+            min-height: 24px !important;
+            padding: 0 !important;
+        }
+    }
+
+    // Footer reactions read as one control: the emoji pill joined to the count.
+    html body .wall-entry .wall-entry-controls.wall-entry-links .mt2026-reaction-trigger {
+        font-size: 0 !important;
+        gap: 0 !important;
+        padding: 0 6px !important;
+    }
+
+    html body .wall-entry .wall-entry-controls.wall-entry-links .mt2026-summary-link {
+        padding: 0 2px !important;
+    }
+
+    // Inline name and time keep a 24px target.
+    .single-comment .comment-heading > a,
+    .single-comment .comment-heading small,
+    .single-comment .comment-heading time {
+        display: inline-block !important;
+        height: 24px !important;
+        line-height: 24px !important;
+    }
+}
+
+// The footer pill label takes width on phones; keep the emoji only.
+@media (max-width: 767.98px) {
+  html body .wall-entry .wall-entry-controls.wall-entry-links .mt2026-reaction-trigger > *:not(.mt2026-trigger-emoji) {
+    display: none !important;
+  }
+}
+
+
+// A comment that holds replies keeps its menu on its heading line, away from the reply's own menu.
+@media (max-width: 767.98px) {
+  html body .comment-container .comment .single-comment:has(.nested-comments-root .single-comment) > .nav-pills.preferences {
+    position: absolute !important;
+    top: 0 !important;
+    bottom: auto !important;
+    right: 0 !important;
+  }
+}
+
+// ── Reply avatar on phones ──────────────────────────────────────────────────
+// The 44px touch-target anchor overflowed the 24px reply column and pushed the
+// square photo into the reply text edge, which read as squashed.
+@media (max-width: 767.98px) {
+  html body .comment .nested-comments-root .comment-header-image {
+    width: 28px !important;
+    flex: 0 0 28px !important;
+
+    > span {
+      display: block !important;
+      width: 28px !important;
+    }
+
+    > span > a {
+      display: block !important;
+      width: 28px !important;
+      min-width: 0 !important;
+      height: 28px !important;
+      min-height: 28px !important;
+      padding: 0 !important;
+    }
+
+    img {
+      display: block !important;
+      width: 28px !important;
+      height: 28px !important;
+      margin: 0 !important;
+      border-radius: 7px !important;
+    }
+  }
+}
+
+// The profile link carries an id-scoped 44px target rule; the reply avatar
+// keeps a 28px square so the photo lines up with the reply text column.
+@media (max-width: 767.98px) {
+  html body #layout-content .comment .nested-comments-root .comment-header-image > span > a {
+    display: block !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+  }
+}
+
+// Keep the 28px reply avatar visual while extending its touch target to 44px.
+@media (max-width: 767.98px) {
+  html body .comment .nested-comments-root .comment-header-image > span > a {
+    position: relative !important;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
   }
 }

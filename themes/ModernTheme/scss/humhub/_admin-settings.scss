@@ -19,6 +19,14 @@
   }
 }
 
+// The space create form renders a group-level "Name" label above the flex
+// input group while the color swatch occupies the left 64px column.
+// shortcut: offset assumes the 64px swatch and -1px field overlap; revisit if
+// the space form color group layout changes.
+#spaceIndexForm > label[for="space-name"] {
+  margin-left: 62px;
+}
+
 // Collapsible field group (the "Theme customization" disclosure section)
 .collapsible-fields-group {
   border: 1px solid var(--color-border, #e5e7eb);
@@ -56,7 +64,7 @@
     color: var(--color-text-primary, #111827) !important;
     transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 
     &:hover {
       background: var(--color-bg-tertiary, #f3f4f6) !important;
@@ -65,6 +73,21 @@
 }
 
 // ── Config Form (views/config/index.php) ─────────────────────────────────
+
+// Config page identity heading
+.mt2026-config-page-title {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-primary);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+@media (max-width: 767px) {
+  .mt2026-config-page-title {
+    font-size: var(--font-size-lg);
+  }
+}
 
 // Config section panel (palette grid, mobile nav, mail, nav labels)
 .mt2026-config-section {
@@ -115,7 +138,7 @@
 }
 
 .mt2026-config-palette-header-title {
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .mt2026-config-swatches-row {
@@ -126,13 +149,14 @@
 }
 
 .mt2026-config-hex-labels {
-  font-size: 11px;
-  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
   margin-bottom: 12px;
   line-height: 1.6;
 
   code {
-    font-size: 10px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-primary);
   }
 }
 
@@ -151,19 +175,29 @@
 }
 
 .mt2026-config-meta-text {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   margin-top: 4px;
+  color: var(--color-text-secondary) !important;
 }
 
 .mt2026-config-sub-text {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
 .mt2026-config-help-block {
   margin: 2px 0 0 20px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 // Admin grid responsive handled by _admin-gridview.scss (horizontal scroll, min-width: 480px at 575px).
 // Stacked-card layout removed — HumHub's GridView doesn't provide data-label attributes
 // on cells, so `content: attr(data-label)` produces empty labels and destroys the table.
+
+
+.mt2026-config-current-well .text-muted,
+.mt2026-config-current-well .mt2026-config-current-colors,
+.mt2026-config-current-colors.text-muted {
+  color: var(--color-text-secondary) !important;
+  opacity: 1 !important;
+}

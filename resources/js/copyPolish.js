@@ -85,23 +85,48 @@ humhub.module('modernTheme.copyPolish', function(module, require, $) {
         });
     };
 
-    // Core prints a short date in the title with a dash separator. Use one
-    // fixed format for the tooltip and the accessible label.
+    // Site timezone configured in HumHub, never the browser-local zone.
+    var getTimeZone = function() {
+        var tz = module.config && module.config.timeZone;
+        if (!tz && window.humhub && humhub.config && typeof humhub.config.get === 'function') {
+            try {
+                tz = humhub.config.get('modernTheme.copyPolish', 'timeZone');
+            } catch (e) {}
+        }
+        return tz || '';
+    };
+
+    var formatSiteDateTime = function(date) {
+        var options = {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short'
+        };
+        var timeZone = getTimeZone();
+        if (timeZone) {
+            options.timeZone = timeZone;
+        }
+        try {
+            return new Intl.DateTimeFormat('en-US', options).format(date);
+        } catch (e) {
+            delete options.timeZone;
+            return date.toLocaleString('en-US', options);
+        }
+    };
+
+    // Expose one absolute date/time label in the site timezone for every
+    // machine-readable <time>, including mail badges, list rows and entries.
     var normaliseTimes = function() {
-        $('time.timeago[datetime]').each(function() {
+        $('time[datetime]').each(function() {
             var date = new Date(this.getAttribute('datetime'));
             if (isNaN(date.getTime())) {
                 return;
             }
 
-            var label = date.toLocaleString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit'
-            });
-
+            var label = formatSiteDateTime(date);
             this.setAttribute('title', label);
             this.setAttribute('aria-label', label);
         });
@@ -133,7 +158,7 @@ humhub.module('modernTheme.copyPolish', function(module, require, $) {
 
         if (window.MutationObserver) {
             observer = new MutationObserver(schedule);
-            $('#wallStream, .panel-profile-controls').each(function() {
+            $('#wallStream, .panel-profile-controls, #mail-conversation-root, #inbox').each(function() {
                 observer.observe(this, { childList: true, subtree: true });
             });
         }

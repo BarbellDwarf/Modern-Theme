@@ -21,11 +21,11 @@
 
             &.active,
             &:active {
-                color: var(--color-primary-light, #5a8eeb) !important;
+                color: var(--color-text-accent, #5a8eeb) !important;
 
                 .nav-icon,
                 .nav-label {
-                    color: var(--color-primary-light, #5a8eeb) !important;
+                    color: var(--color-text-accent, #5a8eeb) !important;
                 }
             }
 

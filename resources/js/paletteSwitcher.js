@@ -193,7 +193,9 @@ humhub.module('modernTheme.paletteSwitcher', function(module, require, $) {
         });
 
         html += '</div></div></div>';
-        $('body').append(html);
+        var $host = $('#layout-content').first();
+        if (!$host.length) $host = $('body');
+        $host.prepend(html);
 
         $(document).on('click.paletteSwitcher', '#moderntheme-palette-switcher .palette-trigger', function() {
             var $popover = $('#moderntheme-palette-switcher .palette-popover');

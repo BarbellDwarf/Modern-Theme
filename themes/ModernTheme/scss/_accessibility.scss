@@ -1,6 +1,8 @@
 // Modern Theme - Accessibility Enhancements
 // WCAG 2.1 AA compliance and beyond
 
+$mt2026-focus-ring: var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #1e6ad6)));
+
 // Skip to content link (for screen readers and keyboard navigation)
 .skip-to-content {
     position: absolute;
@@ -17,32 +19,71 @@
     
     &:focus {
         top: 0;
-        outline: 3px solid var(--color-primary-light, #5a8eeb);
+        outline: 3px solid $mt2026-focus-ring;
         outline-offset: 2px;
     }
 }
 
-// Focus visible styles (keyboard navigation)
-*:focus-visible {
-    outline: 2px solid var(--color-primary, #1e6ad6);
-    outline-offset: 2px;
+// Focus visible styles (keyboard navigation): one brand-derived ring (>=3:1 both themes).
+
+html body *:focus-visible {
+    outline: 3px solid $mt2026-focus-ring !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
     border-radius: $border-radius-sm;
 }
 
-// Remove outline for mouse users but keep for keyboard
-*:focus:not(:focus-visible) {
-    outline: none;
+// Remove outline and rings for mouse-only activation; keyboard navigation restores them.
+html body *:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
 }
 
-// Enhanced focus styles for interactive elements
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-    outline: 3px solid var(--color-primary, #1e6ad6);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgba(30, 106, 214, 0.2);
+html.mt2026-pointer-focus body *:focus,
+html.mt2026-pointer-focus body *:focus-visible,
+html.mt2026-pointer-focus body :is(#layout-content, #topbar, #main-content, #globalModal, #globalModalConfirm, .modal, .mobile-sheet) *:focus,
+html.mt2026-pointer-focus body :is(#layout-content, #topbar, #main-content, #globalModal, #globalModalConfirm, .modal, .mobile-sheet) *:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+// Enhanced focus styles for interactive elements (single ring, no double shadow).
+html body button:focus-visible,
+html body a:focus-visible,
+html body input:focus-visible,
+html body select:focus-visible,
+html body textarea:focus-visible,
+html body .form-control:focus-visible,
+html body .form-select:focus-visible,
+html body .form-check-input:focus-visible,
+html body .btn:focus-visible,
+html body .nav-link:focus-visible,
+html body .dropdown-toggle:focus-visible,
+html body .wall-entry .nav-link.dropdown-toggle:focus-visible {
+    outline: 3px solid $mt2026-focus-ring !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+// Select2: focus ring on the rendered selection, never on the inner search field.
+html body .select2-container .select2-search__field:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+html body .select2-container:has(.select2-search__field:focus-visible) .select2-selection,
+html body .select2-container .select2-selection--single:focus-visible,
+html body .select2-container .select2-selection--multiple:focus-visible {
+    outline: 3px solid $mt2026-focus-ring !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+// Skip target receives programmatic focus; it is not an interactive control.
+html body #main-content:focus,
+html body #main-content:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 // High contrast text for better readability
@@ -58,17 +99,13 @@ body {
 
 // Link contrast
 a {
-    color: var(--color-primary, #1e6ad6);
+    // Strong token keeps links at AA contrast on light surfaces in every palette.
+    color: var(--color-primary-strong, var(--color-primary, #1e6ad6));
     
     &:hover,
     &:focus {
-        color: var(--color-primary-dark, #1558b0);
+        color: var(--color-primary-strong-hover, var(--color-primary-dark, #1558b0));
         text-decoration: underline;
-    }
-    
-    // Ensure visited links are distinguishable
-    &:visited {
-        color: var(--color-secondary);
     }
 }
 
@@ -83,6 +120,20 @@ label {
     abbr[title] {
         color: var(--color-danger, #ef4444);
         text-decoration: none;
+    }
+}
+
+.mt2026-field-label {
+    display: block;
+    margin: 0 0 space(1);
+    font-size: $font-size-sm;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-text-primary, #111827);
+
+    .required {
+        color: var(--color-danger, #ef4444);
+        margin-left: 2px;
     }
 }
 
@@ -147,7 +198,7 @@ a,
     min-height: 44px;
     min-width: 44px;
     
-    @media (min-width: 768px) {
+    @media (min-width: 992px) {
         // Can be smaller on desktop
         min-height: 36px;
         min-width: auto;
@@ -245,7 +296,7 @@ table {
     .dropdown-item {
         &:focus-visible {
             background-color: var(--color-bg-secondary, #f3f4f6);
-            outline: 2px solid var(--color-primary, #1e6ad6);
+            outline: 3px solid $mt2026-focus-ring;
             outline-offset: -2px;
         }
     }
@@ -314,9 +365,9 @@ img:not([alt]) {
 .keyboard-user {
     // Enhanced focus styles when user is using keyboard
     *:focus {
-        outline: 3px solid var(--color-primary, #1e6ad6);
+        outline: 3px solid $mt2026-focus-ring;
         outline-offset: 3px;
-        box-shadow: 0 0 0 6px rgba(30, 106, 214, 0.2);
+        box-shadow: none;
     }
 }
 

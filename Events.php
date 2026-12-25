@@ -44,6 +44,26 @@ class Events
         // #topbar-second stub that keeps isOverflow() returning false as a belt-and-suspenders guard.
         // Note: unset only works if asset was already queued; the stub approach is the reliable path.
 
+        // Register mail settings for JS (namespaced per HumHub config key).
+        try {
+            $view->registerJsConfig('modernTheme.mailLayout', [
+                'mailEnterToSend' => ConfigController::isMailEnterToSendEnabled() ? '1' : '0',
+                'mailFontScale' => (string)ConfigController::getMailFontScale(),
+                'mailFormattingBar' => ConfigController::isMailFormattingBarEnabled() ? '1' : '0',
+            ]);
+        } catch (\Throwable $e) {
+            Yii::error('Failed to register mail JS config: ' . $e->getMessage(), 'modern-theme');
+        }
+
+        // Times are presented in the site timezone, never the browser locale timezone.
+        try {
+            $view->registerJsConfig('modernTheme.copyPolish', [
+                'timeZone' => Yii::$app->settings->get('serverTimeZone', Yii::$app->timeZone),
+            ]);
+        } catch (\Throwable $e) {
+            Yii::error('Failed to register timezone JS config: ' . $e->getMessage(), 'modern-theme');
+        }
+
         // Register theme JavaScript assets
         try {
             ModernThemeAsset::register($view);
@@ -201,12 +221,21 @@ class Events
             // User profile views — phone/email as clickable links
             Yii::getAlias('@humhub/modules/user') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'profile'
                 => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'user' . DIRECTORY_SEPARATOR . 'profile',
+            // Guest login layout — wraps content in a main landmark for the skip link
+            Yii::getAlias('@humhub/modules/user') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'layouts'
+                => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'user' . DIRECTORY_SEPARATOR . 'layouts',
             // Admin module layouts — adds mt2026-admin-layout marker class for CSS targeting
             Yii::getAlias('@humhub/modules/admin') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'layouts'
                 => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'admin' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'layouts',
             // Mail views — structural conversation layout override for fixed composer shell
             Yii::getAlias('@humhub/modules/mail') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'mail'
                 => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'mail' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'mail',
+            // Mail widget templates — machine-readable time elements
+            Yii::getAlias('@humhub/modules/mail') . DIRECTORY_SEPARATOR . 'widgets' . DIRECTORY_SEPARATOR . 'views'
+                => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'mail' . DIRECTORY_SEPARATOR . 'widgets' . DIRECTORY_SEPARATOR . 'views',
+            // Admin user list — Last login time element
+            Yii::getAlias('@humhub/modules/admin') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'user'
+                => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'admin' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'user',
             // Space home — join explanation card and secondary CTA
             Yii::getAlias('@humhub/modules/space') . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'space'
                 => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'space' . DIRECTORY_SEPARATOR . 'space',
@@ -216,6 +245,9 @@ class Events
             // Notification list — teaching empty state
             Yii::getAlias('@humhub/modules/notification') . DIRECTORY_SEPARATOR . 'widgets' . DIRECTORY_SEPARATOR . 'views'
                 => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'notification' . DIRECTORY_SEPARATOR . 'widgets',
+            // Notification settings — accessible card layout and non-floating reset action
+            Yii::getAlias('@humhub/modules/notification') . DIRECTORY_SEPARATOR . 'views'
+                => $modulePath . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'notification' . DIRECTORY_SEPARATOR . 'views',
         ];
 
         $pathMap = $view->theme->pathMap ?? [];

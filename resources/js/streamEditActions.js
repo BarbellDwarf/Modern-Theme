@@ -61,6 +61,7 @@
         };
 
         run();
+        window.setInterval(run, 300);
 
         if (window.MutationObserver) {
             observer = new MutationObserver(schedule);
@@ -71,6 +72,14 @@
         }
 
         $(document).on('humhub:content:afterRender humhub:ready', schedule);
+        $(document).off('.mt2026-edit-cancel').on('keydown.mt2026-edit-cancel', function(e) {
+            if (e.key !== 'Escape' && e.key !== 'Esc') return;
+            if ($(e.target).closest('.modal, .select2-container, .ProseMirror-menu-dropdown-menu').length) return;
+            var $form = $('form[id^="post-edit-form"]').first();
+            if (!$form.length) return;
+            var $cancel = $form.closest('.wall-entry, .stream-entry').find('a.stream-entry-cancel-edit-link[data-action-click="cancelEdit"]').first();
+            if ($cancel.length) $cancel[0].click();
+        });
     }
 
     if (document.readyState === 'loading') {

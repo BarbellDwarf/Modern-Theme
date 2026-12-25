@@ -18,7 +18,7 @@ use humhub\modules\modernTheme\controllers\ConfigController;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
-$this->title = 'Modern Theme — Color Palettes';
+$this->setPageTitle('Modern Theme Settings');
 
 $swatch = function (string $color, string $title = '') {
     return Html::tag('span', '', [
@@ -30,6 +30,8 @@ $swatch = function (string $color, string $title = '') {
 
 $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
 ?>
+
+<h1 class="mt2026-config-page-title"><?= Yii::t('ModernTheme.config', 'Modern Theme Settings') ?></h1>
 
 <div class="panel panel-default">
     <div class="panel-heading">
@@ -94,7 +96,7 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
 
                         <!-- Apply form -->
                         <?php if (!$isActive): ?>
-                            <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>">
+                            <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
                                 <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
                                 <input type="hidden" name="palette" value="<?= Html::encode($key) ?>">
                                 <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">
@@ -129,7 +131,7 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
         </div>
     </div>
     <div class="panel-body">
-        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>">
+        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
             <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
             <input type="hidden" name="mobileNavSettingsSubmit" value="1">
 
@@ -209,16 +211,16 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
     </div>
 </div>
 
-<!-- Mail Settings -->
+<!-- Message settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-envelope"></i> <?= Yii::t('ModernTheme.config', 'Mail Settings') ?></strong>
+        <strong><i class="fa fa-envelope"></i> <?= Yii::t('ModernTheme.config', 'Message settings') ?></strong>
         <div class="text-muted mt2026-config-meta-text">
-            Configure the messaging experience in the mail module.
+            Configure the messaging experience.
         </div>
     </div>
     <div class="panel-body">
-        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>">
+        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
             <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
             <input type="hidden" name="mailSettingsSubmit" value="1">
 
@@ -256,7 +258,7 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
             </div>
 
             <button type="submit" class="btn btn-primary btn-sm" style="margin-top:8px;">
-                <i class="fa fa-save"></i> <?= Yii::t('ModernTheme.config', 'Save Mail Settings') ?>
+                <i class="fa fa-save"></i> <?= Yii::t('ModernTheme.config', 'Save message settings') ?>
             </button>
         </form>
     </div>
@@ -271,7 +273,7 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
         </div>
     </div>
     <div class="panel-body">
-        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>">
+        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
             <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
             <input type="hidden" name="dashboardComposerSubmit" value="1">
 
@@ -310,7 +312,7 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
         </div>
     </div>
     <div class="panel-body">
-        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>">
+        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
             <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
             <div class="form-group">
                 <label for="peopleNavLabel" class="control-label">

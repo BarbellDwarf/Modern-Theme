@@ -26,7 +26,12 @@ use humhub\helpers\Html;
         $options = $entry->getHtmlOptions();
         $class = $options['class'] ?? '';
         $class = is_array($class) ? implode(' ', $class) : $class;
-        $options['class'] = trim('nav-link ' . ($entry->getIsActive() ? 'active ' : '') . $class);
+        $classes = array_filter(array_merge(
+            ['nav-link'],
+            $entry->getIsActive() ? ['active'] : [],
+            preg_split('/\s+/', trim($class)) ?: []
+        ));
+        $options['class'] = implode(' ', array_values(array_unique($classes)));
         ?>
         <?= Html::a(
             $entry->getIcon() . '<br />' . $entry->getLabel(),

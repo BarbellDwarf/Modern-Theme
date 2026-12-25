@@ -158,7 +158,7 @@
   .wall-entry-header-info > h4 {
     font-weight: $font-weight-semibold;
     color: var(--color-text-primary);
-    font-size: 14.5px;
+    font-size: var(--font-size-base);
     line-height: 1.3;
     margin: 0 0 2px;
   }
@@ -184,7 +184,7 @@
     gap: 6px;
     min-width: 0;
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 500;
     line-height: 1.35;
     color: var(--color-text-muted);
@@ -196,7 +196,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 12px;
+      font-size: var(--font-size-xs);
       font-weight: 500;
     }
 
@@ -231,7 +231,7 @@
 
     time.tt.timeago {
       flex: 0 0 auto;
-      font-size: 12px;
+      font-size: var(--font-size-xs);
       font-weight: 500;
       color: var(--color-text-muted);
     }
@@ -280,7 +280,7 @@
 
     > h5 .wall-entry-icons {
       margin-left: 4px;
-      font-size: 12px;
+      font-size: var(--font-size-xs);
     }
   }
 }
@@ -409,7 +409,7 @@
   min-height: 36px;
   padding-top: 8px;
   padding-bottom: 8px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   line-height: 1.2;
 }
 
@@ -449,7 +449,7 @@
   visibility: visible !important;
 
   &::before {
-    font-size: 18px !important;
+    font-size: var(--font-size-lg) !important;
     color: var(--color-text-secondary, #4b5563) !important;
   }
 
@@ -463,15 +463,63 @@
 // all child elements (links, .likeLinkContainer) already have explicit font-sizes.
 .stream-entry-addons .wall-entry-controls.wall-entry-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  row-gap: 4px;
   font-size: 0;
   vertical-align: middle;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .stream-entry-addons .wall-entry-controls.wall-entry-links > * {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
+}
+
+// Post footer comment/addon links: one pill treatment at every width.
+.stream-entry-addons {
+  a[data-action-click="comment.toggleComment"]:not(.d-none),
+  .comment-link,
+  .content-addon-link {
+    display: inline-flex !important;
+    align-items: center;
+    padding: 0 10px;
+    line-height: 1;
+    border-radius: 999px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    color: var(--color-text-secondary, #4b5563) !important;
+    font-size: var(--font-size-xs) !important;
+    font-weight: 500;
+    text-decoration: none;
+    background: transparent;
+    margin-right: 6px;
+    min-height: 44px;
+    vertical-align: middle;
+    white-space: nowrap;
+    flex: 0 0 auto;
+
+    &:hover,
+    &:active {
+      background: var(--color-bg-secondary, #f3f4f6);
+      color: var(--color-text-primary, #111827) !important;
+    }
+
+    .comment-count {
+      color: var(--color-primary, #1e6ad6);
+      font-size: var(--font-size-xs) !important;
+    }
+  }
+
+  a[data-action-click="comment.toggleComment"]::before {
+    content: '\f0e5';
+    display: inline-block;
+    font-family: FontAwesome;
+    margin-right: 4px;
+    font-size: var(--font-size-sm) !important;
+    vertical-align: -2px;
+  }
 }
 
 // The like/unlike anchor links are REPLACED by our emoji trigger visually.
@@ -487,7 +535,7 @@
   visibility: visible !important;
 
   &::before {
-    font-size: 18px !important;
+    font-size: var(--font-size-lg) !important;
     color: var(--color-text-secondary, #4b5563) !important;
   }
 
@@ -502,14 +550,14 @@
 }
 
 .wall-entry-controls .likeCount {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   line-height: 1.2;
 }
 
 // Dashboard single-stream return control.
 .back_button_holder .btn {
   min-height: 36px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 // Space feed filter was a 70x19 target with a 10.5px label.
@@ -519,7 +567,7 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 10px;
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   line-height: 1;
 }
 
@@ -577,14 +625,14 @@
   .stream-entry .timestamp,
   .stream-entry .time,
   .stream-entry-meta {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.4;
   }
 
   // Icons in the same meta row stay at 12px so the row still fits one line.
   .wall-entry .wall-entry-header h4 .time i,
   .wall-entry .wall-entry-header h4 .time span {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -601,7 +649,7 @@
   .wall-entry-header-info h5 time,
   .wall-entry-header-info h5 .wall-entry-icons,
   .wall-entry-header-info h5 .wall-entry-icons i {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -615,7 +663,7 @@
 
   &::after {
     content: "Save";
-    font-size: 12.5px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     margin-left: 6px;
   }
@@ -623,7 +671,8 @@
 
 // Post share control (work package 34 B3). Sized to the action row so the
 // footer stays one 32px line next to the Comment/React pills.
-.wall-entry-controls .mt2026-share-btn {
+.wall-entry-controls .mt2026-share-btn,
+.wall-entry-footer > .mt2026-share-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -637,7 +686,7 @@
   background: transparent;
   color: var(--color-text-secondary, #4b5563);
   cursor: pointer;
-  font-size: 18px;
+  font-size: var(--font-size-lg);
   line-height: 1;
   flex: 0 0 auto;
 
@@ -647,15 +696,13 @@
   }
 
   .fa {
-    font-size: 18px;
+    font-size: var(--font-size-lg);
   }
 }
 
 // streamPolish also appends a copy straight onto .wall-entry-footer, which puts
 // a second share icon at the left of the footer block. One control per row.
-.mt2026-share-btn:not(.wall-entry-controls .mt2026-share-btn) {
-  display: none !important;
-}
+.wall-entry:has(.wall-entry-controls .mt2026-share-btn) .wall-entry-footer > .mt2026-share-btn { display: none !important; }
 
 .mt2026-toast {
   position: fixed;
@@ -669,11 +716,22 @@
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   padding: 8px 14px;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms ease-in-out;
 }
 .mt2026-toast.is-visible {
   opacity: 1;
+}
+
+
+/* mt2026 tablet touch target: space link visible only 768-991, keeps h5 hidden on phones */
+@media (min-width: 768px) and (max-width: 991px) {
+  .wall-entry-header .wall-entry-header-info > h5 > .wall-entry-container-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 44px !important;
+    height: auto !important;
+  }
 }

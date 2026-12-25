@@ -124,7 +124,7 @@ body.mt2026-keyboard-open {
                     border-radius: 0 !important;
                     background: transparent !important;
                     color: var(--color-text-muted, #6b7280) !important;
-                    font-size: 14px;
+                    font-size: var(--font-size-sm);
                     font-weight: 600;
                     white-space: nowrap;
                     text-decoration: none;
@@ -133,7 +133,7 @@ body.mt2026-keyboard-open {
                     i,
                     .fa,
                     .glyphicon {
-                        font-size: 14px;
+                        font-size: var(--font-size-sm);
                         line-height: 1;
                     }
 
@@ -281,57 +281,10 @@ body.mt2026-keyboard-open {
         margin-top: 8px;
     }
 
-    // Style comment/addon links as pill buttons
-    .stream-entry-addons {
-        a[data-action-click="comment.toggleComment"]:not(.d-none),
-        .comment-link,
-        .content-addon-link {
-            // Inline flex keeps the label and " (N)" on one line, so the pill
-            // can never break between the word and the count.
-            display: inline-flex !important;
-            align-items: center;
-            padding: 0 10px;
-            line-height: 1;
-            border-radius: 999px;
-            border: 1px solid var(--color-border, #e5e7eb);
-            color: var(--color-text-secondary, #4b5563) !important;
-            font-size: 12.5px !important;
-            font-weight: 500;
-            text-decoration: none;
-            background: transparent;
-            margin-right: 6px;
-            min-height: 32px;
-            vertical-align: middle;
-            white-space: nowrap;
-            flex: 0 0 auto;
-
-            &:hover,
-            &:active {
-                background: var(--color-bg-secondary, #f3f4f6);
-                color: var(--color-text-primary, #111827) !important;
-            }
-
-            .comment-count {
-                color: var(--color-primary, #1e6ad6);
-                font-size: 12px !important;
-            }
-        }
-
-        // Prepend comment icon via pseudo-element
-        a[data-action-click="comment.toggleComment"]::before {
-            content: '\f0e5';
-            display: inline-block;
-            font-family: FontAwesome;
-            margin-right: 4px;
-            font-size: 14px !important;
-            vertical-align: -2px;
-        }
-    }
-
     // Reaction summary link on far right
     .mt2026-summary-link {
         margin-left: auto;
-        font-size: 14px;
+        font-size: var(--font-size-sm);
     }
 }
 
@@ -345,12 +298,12 @@ body.mt2026-keyboard-open {
     
     // Base body text at 17px on phones for readability without iOS zoom.
     body {
-        font-size: 17px;
+        font-size: var(--font-size-lg);
     }
     
-    h1 { font-size: $font-size-2xl; }
-    h2 { font-size: $font-size-xl; }
-    h3 { font-size: $font-size-lg; }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); }
+    h3 { font-size: var(--font-size-lg); }
 }
 
 // -----------------------------------------------------------------------
@@ -404,6 +357,29 @@ body.mt2026-keyboard-open {
     }
 }
 
+// Desktop: left-align the profile key/value list at the card content inset.
+@media (min-width: 992px) {
+    #user-profile-about .profile-item {
+        margin-left: -28px;
+
+        .field-title {
+            flex: 0 0 auto;
+            width: auto;
+            max-width: 40%;
+            padding-left: 0;
+            padding-right: 16px;
+            text-align: left !important;
+        }
+
+        .field-value {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+            padding-left: 0;
+        }
+    }
+}
+
 // Subtle divider between profile fields for readability
 #user-profile-about .profile-item + .profile-item {
     border-top: 1px solid var(--color-border-light);
@@ -450,7 +426,7 @@ body.mt2026-keyboard-open {
 
         .mt2026-pc-name {
             display: block;
-            font-size: 14px;
+            font-size: var(--font-size-sm);
             font-weight: 600;
             color: var(--color-text-primary, #111827);
             line-height: 1.3;
@@ -471,7 +447,7 @@ body.mt2026-keyboard-open {
         }
 
         .mt2026-pc-title {
-            font-size: 12px;
+            font-size: var(--font-size-xs);
             color: var(--color-text-muted, #6b7280);
             line-height: 1.3;
             white-space: nowrap;
@@ -485,7 +461,7 @@ body.mt2026-keyboard-open {
         }
 
         .mt2026-pc-phone {
-            font-size: 12px;
+            font-size: var(--font-size-xs);
             margin-top: 3px;
             white-space: nowrap;
             overflow: hidden;
@@ -498,7 +474,7 @@ body.mt2026-keyboard-open {
                 align-items: center;
                 gap: 4px;
 
-                i { font-size: 10px; }
+                i { font-size: var(--font-size-xs); }
 
                 &:hover {
                     color: var(--color-primary, #1e6ad6);
@@ -514,7 +490,7 @@ body.mt2026-keyboard-open {
         text-align: center;
 
         .btn {
-            font-size: 12px;
+            font-size: var(--font-size-xs);
             padding: 4px 10px;
         }
     }
@@ -561,7 +537,30 @@ body.mt2026-keyboard-open {
   display: none !important;
 }
 
+.mt2026-people-invite-mobile {
+  display: none;
+}
+
 @media (max-width: 991px) {
+  .mt2026-people-invite-mobile {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 4px 12px;
+
+    > div {
+      margin-left: 0 !important;
+      float: none !important;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 14px;
+    }
+  }
+
   // Hide the entire people panel (heading + search body) — FAB replaces it
   .mt2026-people-panel {
     display: none !important;
@@ -587,8 +586,8 @@ body.mt2026-keyboard-open {
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    z-index: 1035; // above bottom nav (1030)
+    font-size: var(--font-size-xl);
+    z-index: 950;
     cursor: pointer;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 
@@ -610,7 +609,7 @@ body.mt2026-keyboard-open {
     left: 0;
     right: 0;
     background: var(--color-bg-primary, #fff);
-    z-index: 1040;
+    z-index: 1035;
     padding: 10px 12px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
     display: none !important;
@@ -635,7 +634,7 @@ body.mt2026-keyboard-open {
       border: none;
       background: transparent;
       color: var(--color-text-primary, #111827);
-      font-size: 18px;
+      font-size: var(--font-size-lg);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -652,7 +651,7 @@ body.mt2026-keyboard-open {
     input[type="search"] {
       flex: 1;
       height: 40px;
-      font-size: 16px; // prevents iOS zoom
+      font-size: var(--font-size-base); // prevents iOS zoom
       border: 1px solid var(--color-border, #e5e7eb);
       border-radius: 20px;
       padding: 0 14px;
@@ -684,7 +683,7 @@ body.mt2026-keyboard-open {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: var(--font-size-base);
       cursor: pointer;
 
       &:active {
@@ -715,13 +714,13 @@ body.mt2026-keyboard-open {
         width: 100%;
         min-height: 44px;
         padding: 0 12px;
-        font-size: 12.5px;
+        font-size: var(--font-size-xs);
         color: var(--color-text-secondary);
         background: var(--color-bg-primary);
         border: 1px solid var(--color-border);
 
         i {
-            font-size: $font-size-base;
+            font-size: var(--font-size-base);
             color: var(--color-success, #28a745);
         }
 
@@ -807,9 +806,9 @@ body.mt2026-keyboard-open {
             max-width: calc(100vw - 8px) !important;
         }
 
-        // Check if dropdown needs to flip up
-        body .btn-group[role="group"] .dropdown-menu,
-        body .nav-item.dropdown .dropdown-menu {
+        // The dropdown manager owns the position of shown menus
+        body .btn-group[role="group"] .dropdown-menu:not(.mt2026-dropdown-fixed),
+        body .nav-item.dropdown .dropdown-menu:not(.mt2026-dropdown-fixed) {
             // Default: dropdown below button
             top: 100% !important;
             bottom: auto !important;
@@ -945,7 +944,7 @@ body.mt2026-keyboard-open {
         border-radius: var(--radius, 8px);
         background: var(--color-bg-primary, #fff);
         color: var(--color-text-secondary, #4b5563);
-        font-size: 14px;
+        font-size: var(--font-size-sm);
         font-weight: 600;
         line-height: 1.2;
 
@@ -968,7 +967,7 @@ body.mt2026-keyboard-open {
     .wall-entry-header .timestamp,
     .stream-entry-header .timestamp,
     .comment .single-comment .comment-heading .timestamp {
-        font-size: 14px;
+        font-size: var(--font-size-sm);
     }
 }
 
@@ -991,7 +990,7 @@ body.mt2026-keyboard-open {
     .s-wall-entry .wall-entry-body li,
     .s-wall-entry .wall-entry-content p,
     .s-wall-entry .wall-entry-content li {
-        font-size: 16px !important;
+        font-size: var(--font-size-base) !important;
         line-height: 1.55 !important;
         color: var(--color-text-primary, #111827) !important;
     }
@@ -1170,7 +1169,7 @@ body.mt2026-keyboard-open {
         display: block;
         margin: 0;
         padding: 0 !important; // .py-2 uses !important
-        font-size: 12px;
+        font-size: var(--font-size-xs);
         color: var(--color-text-secondary);
         white-space: nowrap;
         overflow: hidden;
@@ -1220,7 +1219,7 @@ body.mt2026-keyboard-open {
         min-width: 0 !important;
         min-height: 0 !important;
         padding: 0 !important;
-        font-size: 14px !important;
+        font-size: var(--font-size-sm) !important;
         line-height: 1;
     }
 }
@@ -1234,15 +1233,15 @@ body.mt2026-keyboard-open {
         border-top: 1px solid var(--color-border);
     }
 
-    // Let a short notification keep its natural width so the unread dot sits
-    // after the text; the auto right margin absorbs the rest of the row.
+    // Text fills the row so every unread dot lands in the same right-hand column.
     #notification_overview_list .hh-list > a.d-flex > .flex-grow-1 {
-        flex-grow: 0 !important; // .flex-grow-1 uses !important
+        flex-grow: 1 !important; // .flex-grow-1 uses !important
+        min-width: 0;
     }
 
     #notification_overview_list .hh-list > a.d-flex > .order-last {
-        margin-left: 8px;
-        margin-right: auto;
+        margin-left: 8px !important;
+        margin-right: 0 !important;
     }
 }
 
@@ -1261,4 +1260,1960 @@ body.mt2026-keyboard-open {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
   }
+}
+
+
+// Touch target floor for tablet/mobile action controls.
+@media (max-width: 991px) {
+  .mt2026-share-btn,
+  .mt2026-reaction-trigger,
+  .panel-profile-controls .dropdown-toggle,
+  .wall-entry-controls .dropdown-toggle,
+  .comment .dropdown-toggle,
+  #mobile-more-btn,
+  #mobile-spaces-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  .wall-entry-links a,
+  .stream-entry-controls a,
+  .like.toggleLike,
+  .comment.toggleComment {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .comment-container .dropdown-menu,
+  .comment-entry-form .dropdown-menu,
+  .comment_create .dropdown-menu {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  .comment-container,
+  .comment_create,
+  .comment-entry-form,
+  .comment-entry-form .richtext-create-input-group,
+  .comment-entry-form .richtext-create-buttons {
+    overflow: visible !important;
+  }
+  .row.cards,
+  .row.space-content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .profile-user-photo-container .space-acronym {
+    text-shadow: none;
+  }
+}
+@media (max-width: 400px) {
+  .img-profile-data h1 {
+    font-size: var(--font-size-lg) !important;
+    overflow-wrap: anywhere;
+  }
+}
+
+
+/* mt2026-fab-clearance */
+@media (max-width: 991px) {
+  #layout-content .row.cards:has(> .card-people) {
+    padding-bottom: 168px !important;
+  }
+}
+
+
+/* mt2026 table short landscape */
+@media (max-width: 991px) and (max-height: 520px) and (orientation: landscape) {
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content,
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .container,
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .container-fluid,
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content .layout-content-container {
+    height: calc(100dvh - var(--mt2026-topbar-height, 54px) - 7px) !important;
+    max-height: calc(100dvh - var(--mt2026-topbar-height, 54px) - 7px) !important;
+  }
+  body.mt2026-mail-page.mt2026-mail-fullscreen .conversation-entry-list {
+    padding-bottom: 8px !important;
+  }
+}
+
+/* mt2026 narrow profile header title room */
+@media (max-width: 400px) {
+  .panel-profile {
+    grid-template-columns: 56px minmax(0, 1fr) !important;
+  }
+  .panel-profile .controls.controls-header {
+    grid-column: 2 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+  }
+  .comment_create .richtext-create-buttons .btn-comment-submit,
+  .comment-entry-form .richtext-create-buttons .btn-comment-submit,
+  .comment_create .btn-comment-submit {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+@media (max-width: 991px) {
+  /* mt2026 comment submit touch */
+  .comment_create .btn-comment-submit,
+  .comment-entry-form .btn-comment-submit {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+
+/* mt2026 round2 fixes */
+.panel-profile .panel-profile-header .profile-user-photo-container,
+.profile-layout-container .panel-profile .panel-profile-header .profile-user-photo-container {
+  z-index: 2 !important;
+}
+
+#dropdown-search.dropdown-menu.show {
+  max-height: calc(100dvh - var(--mt2026-topbar-height, 54px) - 12px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+#dropdown-search .dropdown-search-list {
+  max-height: calc(100dvh - 200px) !important;
+  overflow-y: auto !important;
+}
+
+.mobile-bottom-nav .mobile-nav-item.active .nav-label,
+.comment-count,
+.comment-count a,
+.nav-link.active {
+  color: var(--color-primary-strong) !important;
+}
+[data-bs-theme="dark"] .mobile-bottom-nav .mobile-nav-item.active .nav-label,
+[data-bs-theme="dark"] .comment-count,
+[data-bs-theme="dark"] .comment-count a,
+[data-bs-theme="dark"] .nav-link.active {
+  color: var(--color-text-accent) !important;
+}
+
+.mt2026-mobile-brand,
+.mobile-bottom-nav .mobile-nav-item > a,
+.mobile-bottom-nav .mobile-nav-item .nav-link,
+.mt2026-calendar-toolbar .btn,
+.fc-button,
+.fc-button-group > .btn,
+.mt2026-profile-edit-btn,
+.profile-user-photo-container + .btn,
+#peoplefilters-keyword,
+.mt2026-people-panel input[type="text"],
+.mt2026-people-panel input[type="search"],
+.mt2026-drawer-settings select,
+.mt2026-drawer-settings input,
+.mt2026-drawer-settings button,
+.mt2026-drawer-close,
+.mt2026-mail-topbar-toggle,
+.mt2026-mail-settings-btn,
+#mail-conversation-create-button,
+.mail-message-form .btn,
+.mail-message-form button,
+.mail-message-form .dropdown-toggle,
+.mail-message-form .dropdown-item,
+.comment-container .dropdown-item,
+.comment-container a.link,
+.comment-container .btn,
+.comment-container .dropdown-toggle,
+.wall-entry-controls .dropdown-toggle,
+.wall-entry-controls a,
+.stream-entry-controls .dropdown-toggle,
+.stream-entry-controls a,
+.panel-profile-controls .dropdown-toggle,
+.panel-profile-controls .btn,
+.preferences > .dropdown > .dropdown-toggle,
+.preferences .dropdown-toggle,
+.space-header-controls .dropdown-toggle {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+.wall-entry-controls a,
+.stream-entry-controls a,
+.comment-container a.link,
+.comment-container .btn,
+.comment-container .dropdown-toggle,
+.wall-entry-controls .dropdown-toggle,
+.stream-entry-controls .dropdown-toggle,
+.preferences > .dropdown > .dropdown-toggle {
+  display: inline-flex !important;
+  align-items: center;
+}
+@media (max-width: 991px) {
+  .ProseMirror-menubar .ProseMirror-icon,
+  .ProseMirror-menubar button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+  .ProseMirror-menubar {
+    overflow-x: auto !important;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 767px) {
+  .panel-profile .panel-profile-header .img-profile-data,
+  .profile-layout-container .panel-profile .panel-profile-header .img-profile-data {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+  .panel-profile .panel-profile-header .img-profile-data h1,
+  .panel-profile .panel-profile-header .img-profile-data h1 a,
+  .profile-layout-container .panel-profile .panel-profile-header .img-profile-data h1,
+  .profile-layout-container .panel-profile .panel-profile-header .img-profile-data h1 a {
+    color: var(--color-text-primary, #111827) !important;
+    text-shadow: none !important;
+  }
+
+  body.mt2026-mail-page.mt2026-mail-has-conversation #mail-conversation-overview {
+    top: var(--mt2026-topbar-height, 54px) !important;
+    bottom: 0 !important;
+    height: auto !important;
+    max-height: calc(100dvh - var(--mt2026-topbar-height, 54px)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.mt2026-mail-page.mt2026-mail-has-conversation.mail-list-open #mail-conversation-overview .inbox-wrapper,
+  body.mt2026-mail-page.mt2026-mail-has-conversation.mail-list-open #mail-conversation-overview .inbox-wrapper.d-none {
+    display: block !important;
+  }
+  body.mt2026-mail-page.mt2026-mail-has-conversation.mail-list-open #mail-conversation-overview .inbox-wrapper:has(#inbox) {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  body.mt2026-mail-page.mt2026-mail-has-conversation.mail-list-open #inbox {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto !important;
+  }
+
+  .comment-container:has(.comment_create.show-on-mobile) {
+    padding-bottom: 96px !important;
+  }
+}
+
+@media (min-width: 992px) {
+  .space-content.mt2026-no-sidebar .layout-sidebar-container,
+  .profile-content.mt2026-no-sidebar .layout-sidebar-container {
+    display: none !important;
+  }
+  .space-content.mt2026-no-sidebar .layout-content-container,
+  .profile-content.mt2026-no-sidebar .layout-content-container {
+    max-width: calc(100% - 240px) !important;
+  }
+}
+@media (min-width: 1200px) {
+  .space-content.mt2026-no-sidebar .layout-content-container,
+  .profile-content.mt2026-no-sidebar .layout-content-container {
+    max-width: calc(100% - 260px) !important;
+  }
+}
+@media (min-width: 1400px) {
+  .space-content.mt2026-no-sidebar .layout-content-container,
+  .profile-content.mt2026-no-sidebar .layout-content-container {
+    max-width: calc(100% - 280px) !important;
+  }
+}
+
+
+/* mt2026 round2 second pass */
+@media (min-width: 992px) and (max-width: 1199px) {
+  #topbar #top-menu-nav > li:has(a[href*="/usermap"]),
+  #topbar #top-menu-nav > li > a[href*="/usermap"] {
+    display: none !important;
+  }
+}
+
+.mobile-bottom-nav .nav-item {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.mobile-bottom-nav .nav-item.active,
+.mobile-bottom-nav .nav-item.active .mobile-nav-label,
+.mobile-bottom-nav .nav-item.active .nav-label {
+  color: var(--color-primary-strong) !important;
+}
+[data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active,
+[data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active .mobile-nav-label,
+[data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active .nav-label {
+  color: var(--color-text-accent) !important;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  .comment-container:focus-within .ProseMirror-menubar,
+  .comment_create:focus-within .ProseMirror-menubar,
+  .comment-entry-form:focus-within .ProseMirror-menubar {
+    display: block !important;
+  }
+  .comment-container:has(.comment_create.show-on-mobile) {
+    padding-bottom: 96px !important;
+  }
+  .comment-container > .comment_create.show-on-mobile {
+    margin-bottom: 72px !important;
+  }
+}
+
+
+/* mt2026 round2 tablet comments */
+@media (min-width: 768px) and (max-width: 991px) {
+  .comment-container:focus-within .ProseMirror-menubar,
+  .comment_create:focus-within .ProseMirror-menubar,
+  .comment-entry-form:focus-within .ProseMirror-menubar {
+    display: block !important;
+  }
+  .comment-container:has(.comment_create.show-on-mobile) {
+    padding-bottom: 96px !important;
+  }
+}
+@media (max-width: 991px) {
+  body.mt2026-mail-page:not(.mt2026-mail-has-conversation) #mail-conversation-overview {
+    min-height: 0 !important;
+    max-height: calc(100dvh - var(--mt2026-topbar-height, 54px) - 7px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+
+/* mt2026 round2 touch specificity */
+html body .mt2026-reaction-trigger,
+html body button.mt2026-reaction-trigger,
+html body a.mt2026-reaction-trigger,
+html body .wall-entry-controls .mt2026-reaction-trigger {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+html body .comment-container .comment_create .richtext-create-buttons .btn-comment-submit,
+html body .comment-container > .comment_create.show-on-mobile .richtext-create-buttons .btn-comment-submit,
+html body .comment_create .richtext-create-buttons .btn-comment-submit,
+html body .comment-entry-form .richtext-create-buttons .btn-comment-submit {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+html body .mt2026-drawer-settings select,
+html body .mt2026-drawer-settings .mt2026-setting-font-scale {
+  min-height: 44px !important;
+}
+
+
+.layout-sidebar-container.mt2026-empty-sidebar { display: none !important; }
+
+
+/* mt2026 round3 fixes */
+/* Dark-mode text accent tokens: use the lighter primary token on dark surfaces */
+[data-bs-theme="dark"] .panel-activities .link-accent,
+[data-bs-theme="dark"] .link-accent,
+[data-bs-theme="dark"] .link,
+[data-bs-theme="dark"] a.link,
+[data-bs-theme="dark"] .count.link-accent,
+[data-bs-theme="dark"] .nav-link.active,
+[data-bs-theme="dark"] .list-group-item.active,
+[data-bs-theme="dark"] .layout-nav-container a.list-group-item.active,
+[data-bs-theme="dark"] #topbar .user-title strong,
+[data-bs-theme="dark"] h3.card-title,
+[data-bs-theme="dark"] .wall-stream-filter-toggle,
+[data-bs-theme="dark"] #conversation-filter-link {
+  color: var(--color-text-accent) !important;
+}
+[data-bs-theme="dark"] .card-details {
+  color: #cbd5e1 !important;
+}
+
+/* Light-mode small orange text and links: use the contrast-safe strong token */
+#topbar .user-title strong,
+#topbar .account .user-title strong,
+.container-cards .card h3.card-title,
+h3.card-title,
+.wall-stream-filter-toggle,
+#conversation-filter-link,
+.mt2026-config-section .alert a,
+.alert-info a[href*="/admin/setting/design"],
+a[href*="/admin/setting/design"] {
+  color: var(--color-primary-strong) !important;
+}
+
+/* Dark admin palette hex labels */
+[data-bs-theme="dark"] .mt2026-config-hex-labels code {
+  color: #fdba74 !important;
+}
+
+/* Calendar toolbar buttons have fc-* classes, not .fc-button */
+.fc-toolbar button,
+.fc-toolbar .btn,
+button[class*="fc-"],
+.fc-button-group > .btn,
+.fc-button-group .btn,
+.fc-prev-button,
+.fc-next-button,
+.fc-today-button,
+.fc-create-button,
+.fc-dayGridMonth-button,
+.fc-timeGridWeek-button,
+.fc-timeGridDay-button,
+.fc-listWeek-button,
+.mt2026-calendar-toolbar .btn,
+.mt2026-calendar-toolbar button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Keep comment action menus above the fixed bottom nav on tablets */
+.dropdown-menu.mt2026-dropdown-up {
+  top: auto !important;
+  bottom: 100% !important;
+  margin-bottom: 4px !important;
+  transform: none !important;
+}
+
+/* Mail formatting toolbar setting and composer controls */
+.mail-message-form .ProseMirror-menubar {
+  display: none !important;
+}
+.mail-message-form .ProseMirror-menubar.mt2026-formatting-bar-visible {
+  display: flex !important;
+}
+.mail-message-form .btn-sm,
+.mail-message-form button,
+.mail-message-form .btn {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+
+/* Mail settings drawer: usable font-size row on narrow drawer */
+.mt2026-drawer-settings-list .setting-item {
+  flex-wrap: nowrap;
+}
+.mt2026-drawer-settings-list .setting-item .setting-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.mt2026-drawer-settings-list .setting-item:has(.mt2026-setting-font-scale) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.mt2026-drawer-settings-list .mt2026-setting-font-scale {
+  flex: 0 0 auto;
+  width: auto !important;
+  min-width: 72px;
+  max-width: 100%;
+}
+
+@media (max-width: 991px) {
+  .mt2026-drawer-settings-list .setting-item:has(.mt2026-setting-enter-to-send) { display: none !important; }
+}
+
+/* Mail drawer below the topbar on phones and tablets */
+@media (max-width: 991px) {
+  body.mt2026-mail-page.mt2026-mail-has-conversation #mail-conversation-overview {
+    top: var(--mt2026-topbar-height, 54px) !important;
+    bottom: 0 !important;
+    height: auto !important;
+    max-height: calc(100dvh - var(--mt2026-topbar-height, 54px)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Phone space header: keep title row 1, stats row 2, actions row 3 */
+@media (max-width: 480px) {
+  .panel-profile .controls.controls-header {
+    grid-column: 2 / -1 !important;
+    grid-row: 3 !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+  }
+  .panel-profile .statistics {
+    grid-column: 2 / -1 !important;
+    grid-row: 2 !important;
+  }
+}
+
+/* Dark People FAB: keep the icon readable on the dark surface */
+[data-bs-theme="dark"] .mt2026-search-fab {
+  background: var(--color-primary-strong) !important;
+  color: #fff !important;
+}
+
+/* Residual touch-target floor on tablets and phones */
+@media (max-width: 1199px) {
+  #layout-content .btn-sm,
+  #layout-content .btn-danger,
+  .form-button-search,
+  .mt2026-config-section .btn,
+  .mt2026-config-section button[type="submit"],
+  a.btn.btn-accent,
+  .btn-accent,
+  .mt2026-search-overlay input[type="text"],
+  .mt2026-search-overlay button,
+  .mt2026-search-overlay .mt2026-search-overlay-back,
+  #conversation-filter-link,
+  #mail-filter-menu input[type="text"],
+  #mail-filter-menu input[type="search"],
+  .mt2026-summary-link,
+  .mt2026-calendar-toolbar .btn,
+  .mt2026-calendar-toolbar button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+}
+#conversation-filter-link,
+.wall-stream-filter-toggle,
+.mt2026-summary-link {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mail fullscreen shell: no horizontal bleed at tablet/compact widths */
+body.mt2026-mail-page.mt2026-mail-fullscreen #mail-conversation-root,
+body.mt2026-mail-page.mt2026-mail-fullscreen #mail-conversation-root .messages,
+body.mt2026-mail-page.mt2026-mail-fullscreen #mail-conversation-root > .mt2026-mail-shell,
+body.mt2026-mail-page.mt2026-mail-fullscreen .mt2026-mail-shell,
+body.mt2026-mail-page.mt2026-mail-fullscreen #mail-conversation-root .mt2026-mail-composer-dock,
+body.mt2026-mail-page.mt2026-mail-fullscreen #mail-conversation-root .mail-message-form {
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 1100px) {
+  body.mt2026-mail-page.mt2026-mail-fullscreen .mt2026-mail-index > .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  body.mt2026-mail-page.mt2026-mail-fullscreen .mt2026-mail-index > .row > [class*="col-"] {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Dashboard Latest activities list should scroll instead of clipping rows */
+.hh-list.activities {
+  max-height: 400px;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+/* Low-contrast light controls and links */
+.select2-selection__placeholder,
+.picker-text.no-image {
+  color: var(--color-text-secondary) !important;
+  opacity: 1 !important;
+}
+.highlight {
+  color: #7a2e05 !important;
+  background-color: rgba(251, 146, 60, 0.25) !important;
+}
+a[href*="/admin/setting/design"] {
+  text-decoration: underline;
+}
+
+/* Brand title ellipsis */
+#topbar .topbar-brand #text-logo,
+#topbar #text-logo.navbar-brand {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Search close hit area and focus visibility */
+#dropdown-search-close {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+@media (max-width: 1024px) {
+  #dropdown-search-close {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+
+/* mt2026 round3 final overrides */
+.mt2026-reaction-picker.visible { display: flex !important; }
+#layout-content .alert-info a[href*="/admin/setting/design"],
+.alert-info a[href*="/admin/setting/design"],
+.mt2026-config-section .alert a[href*="/admin/setting/design"] {
+  color: #7a2e05 !important;
+  text-decoration: underline;
+}
+[data-bs-theme="dark"] .wall-entry-container-link.link-accent,
+[data-bs-theme="dark"] .panel-activities .link-accent,
+[data-bs-theme="dark"] .count.link-accent,
+[data-bs-theme="dark"] span.count.link-accent,
+[data-bs-theme="dark"] .link-accent {
+  color: var(--color-text-accent) !important;
+}
+[data-bs-theme="dark"] .card-details {
+  color: #cbd5e1 !important;
+}
+@media (max-width: 1280px) {
+  #layout-content .btn-sm,
+  #layout-content .btn-accent,
+  #layout-content .btn-danger,
+  .form-button-search {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+}
+
+/* mt2026 final smoke touch fix */
+html body .mt2026-summary-link,
+html body .mt2026-summary-link a,
+html body a.mt2026-summary-link {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* mt2026 final review fixes */
+html[data-bs-theme="dark"] #topbar .user-title,
+html[data-bs-theme="dark"] #topbar .user-title strong,
+html[data-bs-theme="dark"] #topbar .account .user-title,
+html[data-bs-theme="dark"] #topbar .account .user-title strong,
+html[data-bs-theme="dark"] .container-cards .card h3.card-title,
+html[data-bs-theme="dark"] h3.card-title,
+html[data-bs-theme="dark"] .nav-link.active,
+html[data-bs-theme="dark"] .nav-tabs .nav-link.active,
+html[data-bs-theme="dark"] .list-group-item.active,
+html[data-bs-theme="dark"] .layout-nav-container a.active,
+html[data-bs-theme="dark"] .layout-nav-container .nav-link.active,
+html[data-bs-theme="dark"] .layout-nav-container a.list-group-item.active,
+html[data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active,
+html[data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active .nav-label,
+html[data-bs-theme="dark"] .link-accent,
+html[data-bs-theme="dark"] .count.link-accent,
+html[data-bs-theme="dark"] span.count.link-accent,
+html[data-bs-theme="dark"] .wall-entry-container-link.link-accent {
+  color: var(--color-text-accent) !important;
+}
+html[data-bs-theme="dark"] .highlight {
+  color: #fdba74 !important;
+  background-color: rgba(251, 146, 60, 0.25) !important;
+}
+html[data-bs-theme="dark"] #layout-content .alert-info a[href*="/admin/setting/design"],
+html[data-bs-theme="dark"] #layout-content .alert-info a,
+html[data-bs-theme="dark"] #layout-content .alert a,
+html[data-bs-theme="dark"] a[href*="/admin/setting/design"] {
+  color: #fdba74 !important;
+}
+@media (max-width: 991px) {
+  #layout-content .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+html body .d-none,
+#layout-content .d-none,
+#layout-content .btn.d-none,
+html body .btn.d-none {
+  display: none !important;
+}
+
+
+/* mt2026 summary link final specificity */
+html body .wall-entry-controls .mt2026-summary-link,
+html body .wall-entry-controls a.mt2026-summary-link,
+html body .wall-entry-links .mt2026-summary-link,
+html body .wall-entry-links a.mt2026-summary-link {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* mt2026 button, settings control and datepicker audit fixes */
+.ui-datepicker {
+  z-index: 1015 !important;
+}
+#conversation-settings-button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.dropdown:has(#conversation-settings-button) {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 767px) {
+  input.form-control:not([type="checkbox"]):not([type="radio"]),
+  select.form-control,
+  select.form-select,
+  .select2-selection--single,
+  .select2-selection--multiple {
+    min-height: 44px !important;
+  }
+  .select2-selection--single {
+    height: 44px !important;
+    display: flex !important;
+    align-items: center;
+  }
+  .select2-selection--single .select2-selection__rendered {
+    line-height: 42px !important;
+  }
+  .select2-selection--single .select2-selection__arrow {
+    height: 42px !important;
+    top: 1px !important;
+  }
+  .select2-results__option {
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center;
+  }
+  .form-check {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 0 !important;
+  }
+  .form-check-inline {
+    display: inline-flex !important;
+    min-height: 44px;
+    margin-right: 12px;
+  }
+  .form-check-input {
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    flex: 0 0 auto;
+  }
+  .form-switch .form-check-input {
+    width: 44px !important;
+    height: 24px !important;
+  }
+  .form-check-label {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* mt2026 mobile settings controls and disclosure targets */
+@media (max-width: 767px) {
+  #layout-content label:has(> input[type="checkbox"]:not(.form-check-input)),
+  #layout-content label:has(> input[type="radio"]:not(.form-check-input)) {
+    position: relative;
+    display: block;
+    min-height: 44px;
+    padding: 10px 0 10px 36px !important;
+    margin: 0;
+  }
+  #layout-content label > input[type="checkbox"]:not(.form-check-input),
+  #layout-content label > input[type="radio"]:not(.form-check-input) {
+    position: absolute;
+    left: 2px;
+    top: 10px;
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+  }
+  input[type="checkbox"].form-control {
+    width: 24px !important;
+    height: 24px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  .checkbox:has(> input[type="checkbox"]) {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 0 !important;
+  }
+  .checkbox > input[type="checkbox"].form-control {
+    margin: 0 !important;
+    flex: 0 0 auto;
+  }
+  .checkbox > label {
+    padding-left: 0 !important;
+    margin: 0 !important;
+  }
+  .select2-search__field {
+    min-height: 44px !important;
+  }
+  .form-collapsible-fields-label {
+    min-height: 44px !important;
+  }
+  #access-settings-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 0;
+  }
+}
+
+
+/* mt2026 deep audit: buttons, touch targets, dark contrast, floating widgets */
+.wall-entry-controls.wall-entry-links {
+  flex-wrap: wrap !important;
+  row-gap: 4px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.wall-entry-controls.wall-entry-links .mt2026-summary-link {
+  flex: 0 1 auto !important;
+  max-width: 100% !important;
+}
+.wall-entry-header-image a {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+html[data-bs-theme="dark"] .layout-sidebar-container .list-group-item.active,
+html[data-bs-theme="dark"] .space-layout-container .list-group-item.active,
+html[data-bs-theme="dark"] .profile-layout-container .list-group-item.active,
+html[data-bs-theme="dark"] .profile-content .list-group-item.active,
+html[data-bs-theme="dark"] .panel-profile .list-group-item.active,
+html[data-bs-theme="dark"] #layout-content .list-group-item.active {
+  background-color: #1e293b !important;
+  color: #fdba74 !important;
+  border-color: rgba(253, 186, 116, 0.3) !important;
+}
+html[data-bs-theme="dark"] .nav-tabs .nav-link[href$="/delete"],
+html[data-bs-theme="dark"] .nav-tabs .nav-link[href*="/delete"] {
+  color: #fca5a5 !important;
+}
+html[data-bs-theme="dark"] .radio-pills .radio.active,
+html[data-bs-theme="dark"] .radio-pills .radio.active label {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+  box-shadow: none !important;
+}
+html[data-bs-theme="dark"] .radio-pills .radio.active label {
+  background-color: transparent !important;
+}
+html[data-bs-theme="dark"] .ProseMirror-menubar {
+  background-color: #222 !important;
+}
+html[data-bs-theme="dark"] .SermonAudio pre,
+html[data-bs-theme="dark"] code,
+html[data-bs-theme="dark"] pre,
+html[data-bs-theme="dark"] kbd {
+  color: #f1f5f9 !important;
+  background-color: #0f172a !important;
+}
+.mt2026-table-checkbox {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.mt2026-table-checkbox input[type="checkbox"] {
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+}
+.humhub-pw-show,
+.humhub-pw-show[role="button"] {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  right: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  box-sizing: border-box;
+}
+.form-check-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+}
+.select2-dropdown.mt2026-select2-fixed {
+  position: fixed !important;
+  top: var(--mt2026-select2-y, 0px) !important;
+  left: var(--mt2026-select2-x, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--mt2026-select2-w, auto) !important;
+  max-width: calc(100vw - 16px) !important;
+  margin: 0 !important;
+  z-index: var(--mt2026-select2-z, 1000) !important;
+}
+.ui-datepicker.mt2026-datepicker-fixed {
+  position: fixed !important;
+  top: var(--mt2026-datepicker-y, 0px) !important;
+  left: var(--mt2026-datepicker-x, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: var(--mt2026-datepicker-z, 1015) !important;
+}
+@media (max-width: 991px) {
+  .dropdown-menu .dropdown-item {
+    min-height: 44px !important;
+  }
+  .modal .btn-close {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 10px !important;
+    box-sizing: border-box;
+  }
+  .modal .btn,
+  #layout-content .btn-primary,
+  .manage-tags-link,
+  .conversation-edit-button,
+  #mail-conversation-header small a,
+  thead th a {
+    min-height: 44px !important;
+  }
+  .manage-tags-link,
+  .conversation-edit-button,
+  #mail-conversation-header small a {
+    display: inline-flex !important;
+    align-items: center;
+    min-width: 44px;
+  }
+  .modal .form-control,
+  .modal .select2-search__field,
+  .mail-message-form .ProseMirror,
+  input.form-control:not([type="checkbox"]):not([type="radio"]),
+  select.form-control,
+  select.form-select,
+  .select2-selection--single,
+  .select2-selection--multiple,
+  .select2-selection__rendered,
+  .select2-results__option,
+  .select2-search__field,
+  .form-collapsible-fields-label {
+    min-height: 44px !important;
+  }
+  .select2-selection--single {
+    height: 44px !important;
+    display: flex !important;
+    align-items: center;
+  }
+  .select2-selection--single .select2-selection__rendered {
+    line-height: 42px !important;
+  }
+  .select2-selection--single .select2-selection__arrow {
+    height: 42px !important;
+    top: 1px !important;
+  }
+  .select2-results__option {
+    display: flex !important;
+    align-items: center;
+  }
+  .form-check {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 0 !important;
+  }
+  .form-check-inline {
+    display: inline-flex !important;
+    min-height: 44px;
+  }
+  .form-check-input {
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    flex: 0 0 auto;
+  }
+  .form-switch .form-check-input {
+    width: 44px !important;
+    height: 24px !important;
+  }
+  .form-check-label {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+  }
+  .mt2026-calendar-toolbar .btn,
+  .mt2026-calendar-toolbar button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  .ui-datepicker td a,
+  .ui-datepicker td span {
+    min-height: 40px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+
+/* mt2026 configs/community deep audit fixes */
+.checkbox,
+.form-check {
+  flex-wrap: wrap;
+}
+.checkbox > label,
+.form-check-label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.form-check .form-text,
+.form-check .help-block,
+.checkbox .form-text,
+.checkbox .help-block {
+  flex: 1 0 100%;
+  margin-left: 0 !important;
+  padding-left: 32px;
+  box-sizing: border-box;
+}
+html:not([data-bs-theme="dark"]) #layout-content code {
+  color: var(--color-primary-strong, #c3490a) !important;
+}
+html:not([data-bs-theme="dark"]) .tooltip .tooltip-inner {
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  color: #fff !important;
+}
+html:not([data-bs-theme="dark"]) .tooltip .tooltip-arrow::before {
+  border-color: var(--color-primary-strong, #c3490a) !important;
+}
+#layout-content .form-collapsible-fields-label,
+#layout-content .collapsible-fields-header {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+@media (max-width: 991px) {
+  html body .list-group a.list-group-item.active,
+  html body .layout-nav-container a.list-group-item.active,
+  html body #layout-content .list-group a.list-group-item.active {
+    background-color: var(--color-primary-strong) !important;
+    color: #fff !important;
+  }
+}
+html[data-bs-theme="dark"] body .btn-primary,
+html[data-bs-theme="dark"] #layout-content .btn-primary,
+html[data-bs-theme="dark"] .btn-primary {
+  background-color: var(--color-primary-strong) !important;
+  border-color: var(--color-primary-strong) !important;
+  color: #fff !important;
+}
+html[data-bs-theme="dark"] #layout-content .layout-nav-container a.list-group-item.active,
+html[data-bs-theme="dark"] .layout-nav-container a.list-group-item.active,
+html[data-bs-theme="dark"] #layout-content .list-group a.list-group-item.active,
+html[data-bs-theme="dark"] .list-group a.list-group-item.active {
+  background-color: #1e293b !important;
+  color: #fdba74 !important;
+  border-color: rgba(253, 186, 116, 0.35) !important;
+}
+html[data-bs-theme="dark"] .nav-tabs .nav-link[href$="/delete"],
+html[data-bs-theme="dark"] .nav-tabs .nav-link[href*="/account/delete"] {
+  color: #fca5a5 !important;
+}
+
+
+/* mt2026 admin deep audit fixes */
+.mt2026-admin-sidebar #admin-menu .list-group-item.active {
+  background-color: var(--color-primary-strong) !important;
+  border-color: var(--color-primary-strong) !important;
+  color: #fff !important;
+}
+html[data-bs-theme="dark"] .mt2026-admin-sidebar #admin-menu .list-group-item.active {
+  background-color: #334155 !important;
+  color: #fdba74 !important;
+  border-color: rgba(253, 186, 116, 0.35) !important;
+}
+html[data-bs-theme="dark"] a.btn-success,
+html[data-bs-theme="dark"] a.btn-success:hover,
+html[data-bs-theme="dark"] a.btn-success:focus,
+html[data-bs-theme="dark"] a.btn-primary,
+html[data-bs-theme="dark"] a.btn-primary:hover,
+html[data-bs-theme="dark"] a.btn-primary:focus,
+html[data-bs-theme="dark"] a.btn-danger,
+html[data-bs-theme="dark"] a.btn-danger:hover,
+html[data-bs-theme="dark"] a.btn-danger:focus {
+  color: #fff !important;
+}
+@media (max-width: 991px) {
+  .select2-selection__clear,
+  .select2-selection__choice__remove,
+  .picker-close {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .select2-selection__clear,
+  .picker-close {
+    display: inline-flex !important;
+  }
+}
+
+
+/* mt2026 stream/comments audit fixes */
+.ProseMirror-menu-dropdown-menu.mt2026-pm-fixed {
+  position: fixed !important;
+  top: var(--mt2026-pm-y, 0px) !important;
+  left: var(--mt2026-pm-x, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: var(--mt2026-pm-z, 1000) !important;
+  max-width: calc(100vw - 16px) !important;
+}
+@media (max-width: 991px) {
+  .ProseMirror-menu-dropdown-menu.mt2026-pm-fixed .ProseMirror-menu-dropdown-item a {
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 10px 12px !important;
+  }
+  .mt2026-toast {
+    bottom: calc(var(--mobile-nav-height, 56px) + 16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+@media (max-width: 359px) {
+  .nested-comments-root .comment_create .richtext-create-input-group,
+  .comment_create .richtext-create-input-group {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .nested-comments-root .comment_create .richtext-create-buttons,
+  .comment_create .richtext-create-buttons {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .nested-comments-root .comment_create .ProseMirror,
+  .comment_create .ProseMirror {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .nested-comments-root .comment_create .btn-comment-submit {
+    margin-left: auto !important;
+  }
+}
+
+
+/* mt2026 follow-up fixes after live audit verification */
+html:not([data-bs-theme="dark"]) #layout-content code,
+html:not([data-bs-theme="dark"]) #layout-content pre code,
+html:not([data-bs-theme="dark"]) code {
+  color: #7a2e05 !important;
+}
+html[data-bs-theme="dark"] body a.btn.btn-success,
+html[data-bs-theme="dark"] #layout-content a.btn.btn-success,
+html[data-bs-theme="dark"] a.btn.btn-success,
+html[data-bs-theme="dark"] a.btn.btn-success:hover,
+html[data-bs-theme="dark"] a.btn.btn-success:focus,
+html[data-bs-theme="dark"] a.btn.btn-success:visited {
+  color: #fff !important;
+}
+html:not([data-bs-theme="dark"]) body .card small,
+html:not([data-bs-theme="dark"]) body .panel small,
+html:not([data-bs-theme="dark"]) body #layout-content small {
+  color: #4b5563 !important;
+}
+@media (max-width: 991px) {
+  .checkbox {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .checkbox > label {
+    min-height: 44px;
+    display: block;
+    align-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 0 !important;
+    margin: 0 !important;
+  }
+  .checkbox > input[type="checkbox"],
+  .checkbox > input[type="radio"] {
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    flex: 0 0 auto;
+  }
+}
+.mt2026-notification-filter-toggle { display: none; }
+body.mt2026-notification-overview-page #layout-content .layout-content-container > .panel > .panel-heading {
+  display: block;
+  position: relative;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding-right: 70px;
+}
+body.mt2026-notification-overview-page #layout-content .layout-content-container > .panel > .panel-heading > .float-end {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  float: none !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 991px) {
+  .mt2026-notification-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    margin: 8px 12px;
+    padding: 8px 14px;
+  }
+  body.mt2026-notification-filters-open { overflow: hidden !important; }
+  body.mt2026-notification-filters-open::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1094;
+  }
+  body.mt2026-notification-filters-open .layout-sidebar-container {
+    display: block !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    width: min(360px, 88vw) !important;
+    max-width: 88vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    background: var(--color-bg-primary, #fff) !important;
+    color: var(--color-text-primary, #111) !important;
+    overflow-y: auto !important;
+    z-index: 1095 !important;
+    padding: 16px !important;
+    box-shadow: var(--shadow-level-5, 0 20px 25px rgba(0, 0, 0, 0.3)) !important;
+  }
+  .mt2026-notification-filter-close {
+    position: fixed;
+    top: 54px;
+    left: calc(min(360px, 88vw) - 52px);
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1096;
+    border: 1px solid var(--color-border, rgba(0, 0, 0, 0.15));
+    border-radius: 8px;
+    background: var(--color-bg-primary, #fff);
+    color: var(--color-text-primary, #111);
+    font-size: var(--font-size-xl);
+    line-height: 1;
+  }
+}
+
+/* mt2026 full review: keep mobile form controls at 16px to prevent iOS focus zoom */
+@media (max-width: 767px) {
+  #layout-content input.form-control:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  #layout-content select.form-control,
+  #layout-content select.form-select,
+  #layout-content textarea.form-control,
+  #layout-content .select2-search__field,
+  #layout-content .select2-selection--single .select2-selection__rendered,
+  #layout-content .select2-results__option,
+  #layout-content .ProseMirror[contenteditable="true"],
+  .modal input.form-control:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .modal .select2-search__field,
+  .modal .select2-selection--single .select2-selection__rendered,
+  .modal .select2-results__option,
+  .modal .ProseMirror[contenteditable="true"] {
+    font-size: var(--font-size-base) !important;
+  }
+}
+
+/* mt2026 notification settings review: card layout keeps WEB/E-MAIL toggles visible, labelled, and clear of mobile nav */
+html body #layout-content #notification_overview_markseen {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.mt2026-notification-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 16px;
+}
+.mt2026-notification-actions .btn,
+.mt2026-notification-actions a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 8px 14px;
+  float: none !important;
+  text-align: center;
+  white-space: normal;
+}
+.mt2026-notification-toggle {
+  flex-direction: column;
+  gap: 4px;
+  min-width: 76px;
+  min-height: 56px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border, rgba(148, 163, 184, 0.28));
+  border-radius: 10px;
+  background: var(--color-bg-secondary, #f8fafc);
+  box-sizing: border-box;
+}
+.mt2026-notification-toggle-label {
+  display: inline-block;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #64748b);
+}
+@media (max-width: 991px) {
+  html body #layout-content #notification_overview_markseen {
+    display: none !important;
+  }
+  body.mt2026-notification-settings-page #layout-content {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid {
+    overflow: visible !important;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid table,
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid tbody {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    table-layout: fixed;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid thead {
+    display: none !important;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid tr {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    gap: 10px;
+    margin: 0 0 10px !important;
+    padding: 12px;
+    border: 1px solid var(--color-border, rgba(148, 163, 184, 0.28));
+    border-radius: 12px;
+    background: var(--color-bg-primary, #fff);
+    box-sizing: border-box;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid td {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left;
+    box-sizing: border-box;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid td.notification-type {
+    display: block !important;
+    grid-column: 1 / -1;
+    padding: 0 0 2px !important;
+    overflow-wrap: anywhere;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid td.mt2026-notification-target {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 72px;
+    padding: 8px 6px !important;
+    border: 1px solid var(--color-border, rgba(148, 163, 184, 0.28)) !important;
+    border-radius: 10px;
+    background: var(--color-bg-secondary, #f8fafc);
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid td.mt2026-notification-target::before {
+    content: attr(data-label);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary, #64748b);
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid .mt2026-notification-toggle-label {
+    display: none;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid .mt2026-notification-toggle {
+    flex-direction: row;
+    gap: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-toggle input[type="checkbox"] {
+    width: 28px !important;
+    height: 28px !important;
+    cursor: pointer;
+  }
+  body.mt2026-notification-settings-page #layout-content .mt2026-notification-toggle input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+  body.mt2026-notification-settings-page .mt2026-notification-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  body.mt2026-notification-settings-page .mt2026-notification-actions .btn,
+  body.mt2026-notification-settings-page .mt2026-notification-actions a:not(.btn) {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+html[data-bs-theme="dark"] .mt2026-notification-toggle,
+html[data-bs-theme="dark"] body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid tr,
+html[data-bs-theme="dark"] body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid td.mt2026-notification-target {
+  background: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+html[data-bs-theme="dark"] .mt2026-notification-toggle-label,
+html[data-bs-theme="dark"] body.mt2026-notification-settings-page #layout-content .mt2026-notification-settings-grid td.mt2026-notification-target::before {
+  color: #cbd5e1 !important;
+}
+
+
+/* mt2026 review round 1: contrast, search/password clearance, and select2 remove control */
+.select2-container .select2-selection--multiple .select2-selection__choice__remove,
+html[data-bs-theme="dark"] .select2-container .select2-selection--multiple .select2-selection__choice__remove {
+  color: inherit !important;
+  opacity: 1 !important;
+  font-weight: 700 !important;
+}
+html:not([data-bs-theme="dark"]) .alert-danger,
+html:not([data-bs-theme="dark"]) .alert-danger strong,
+html:not([data-bs-theme="dark"]) .alert-danger a {
+  color: #991b1b !important;
+}
+body.mt2026-notification-overview-page #layout-content time.tt.timeago,
+body.mt2026-notification-overview-page #layout-content time.timeago {
+  color: var(--color-primary-strong, #b14008) !important;
+}
+html[data-bs-theme="dark"] body.mt2026-notification-overview-page #layout-content time.tt.timeago,
+html[data-bs-theme="dark"] body.mt2026-notification-overview-page #layout-content time.timeago {
+  color: var(--color-text-accent, #fdba74) !important;
+}
+.form-search .form-control {
+  padding-right: 52px !important;
+}
+#layout-content .field-password-newpassword,
+#layout-content .field-password-newpasswordconfirm,
+#layout-content [class*="field-password"] {
+  position: relative;
+}
+#layout-content [class*="field-password"] > input.form-control {
+  padding-right: 56px !important;
+}
+
+/* mt2026 Round 2 review fixes: reveal fields, select2 multiple, narrow tag clear, compact modal clearance, contrast */
+#layout-content [class*="field-"]:has(.humhub-pw-show) { position: relative; }
+#layout-content [class*="field-"]:has(.humhub-pw-show) input.form-control { padding-right: 56px !important; }
+
+html body .select2-container .select2-selection--multiple,
+html body .modal .select2-container .select2-selection--multiple {
+  background-color: var(--color-bg-primary, #fff) !important;
+  border: 1px solid var(--color-border, #cbd5e1) !important;
+  border-radius: 8px !important;
+  min-height: 40px !important;
+  color: var(--color-text-primary, #0f172a) !important;
+}
+html body .select2-container .select2-selection--multiple .select2-selection__rendered,
+html body .modal .select2-container .select2-selection--multiple .select2-selection__rendered {
+  color: var(--color-text-primary, #0f172a) !important;
+  padding-left: 6px !important;
+}
+html body .select2-container .select2-selection--multiple .select2-selection__choice {
+  background: color-mix(in srgb, var(--color-primary, #c3490a) 14%, var(--color-bg-primary, #fff)) !important;
+  border: 1px solid color-mix(in srgb, var(--color-primary, #c3490a) 35%, transparent) !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  border-radius: 999px !important;
+  padding: 2px 8px !important;
+}
+html body .select2-container .select2-selection--multiple .select2-selection__choice__remove {
+  color: inherit !important;
+  opacity: 1 !important;
+  font-weight: 700 !important;
+}
+html body .select2-container .select2-selection--multiple .select2-selection__choice__remove:hover,
+html body .select2-container .select2-selection--multiple .select2-selection__choice__remove:focus-visible {
+  color: var(--color-primary-strong, #b14008) !important;
+  background: transparent !important;
+}
+html body .select2-container .select2-selection--multiple .select2-selection__clear {
+  color: var(--color-text-secondary, #64748b) !important;
+  opacity: 1 !important;
+}
+html body .select2-container.select2-container--focus .select2-selection--multiple,
+html body .select2-container.select2-container--open .select2-selection--multiple,
+html body .select2-container .select2-selection--multiple:focus,
+html body .select2-selection--single:focus {
+  border-color: var(--color-primary, #c3490a) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html[data-bs-theme="dark"] body .select2-container .select2-selection--multiple,
+html[data-bs-theme="dark"] body .modal .select2-container .select2-selection--multiple {
+  background-color: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #f1f5f9 !important;
+}
+html[data-bs-theme="dark"] body .select2-container .select2-selection--multiple .select2-selection__rendered,
+html[data-bs-theme="dark"] body .modal .select2-container .select2-selection--multiple .select2-selection__rendered,
+html[data-bs-theme="dark"] body .select2-container .select2-selection--multiple .select2-selection__choice {
+  color: #f1f5f9 !important;
+}
+html[data-bs-theme="dark"] body .select2-container .select2-selection--multiple .select2-selection__choice {
+  background: color-mix(in srgb, var(--color-primary, #c3490a) 28%, #0f172a) !important;
+  border-color: color-mix(in srgb, var(--color-primary, #c3490a) 45%, transparent) !important;
+}
+html[data-bs-theme="dark"] body .select2-container .select2-selection--multiple .select2-selection__choice__remove {
+  color: #f1f5f9 !important;
+}
+html[data-bs-theme="dark"] body .select2-container .select2-selection--multiple .select2-selection__clear {
+  color: #cbd5e1 !important;
+}
+
+@media (max-width: 400px) {
+  html body .select2-container .select2-selection--multiple:has(.select2-selection__clear) .select2-selection__rendered,
+  html body .modal .select2-container .select2-selection--multiple:has(.select2-selection__clear) .select2-selection__rendered {
+    padding-right: 48px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  body.mobile > .modal-dialog {
+    margin: 10px auto calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: calc(100% - 16px) !important;
+  }
+}
+
+#layout-content details > summary {
+  color: var(--color-primary-strong, #b14008) !important;
+  font-weight: 600;
+}
+html[data-bs-theme="dark"] #layout-content details > summary {
+  color: #fdba74 !important;
+}
+html[data-bs-theme="dark"] .alert-danger,
+html[data-bs-theme="dark"] .alert-danger a,
+html[data-bs-theme="dark"] .alert-danger .alert-link,
+html[data-bs-theme="dark"] .alert-danger strong {
+  color: #fecaca !important;
+}
+html[data-bs-theme="dark"] .alert-danger a,
+html[data-bs-theme="dark"] .alert-danger .alert-link {
+  text-decoration: underline;
+}
+
+/* Round 2 review: dark alert links and narrow select2 multiple chip layout */
+html[data-bs-theme="dark"] body #layout-content .alert-danger a,
+html[data-bs-theme="dark"] body #layout-content .alert-danger .alert-link {
+  color: #fecaca !important;
+  text-decoration: underline !important;
+}
+@media (max-width: 480px) {
+  body:not(.mt2026-mail-page) #layout-content .select2-container .select2-selection--multiple .select2-selection__rendered {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    white-space: normal !important;
+    box-sizing: border-box !important;
+  }
+  body:not(.mt2026-mail-page) #layout-content .select2-container .select2-selection--multiple:has(.select2-selection__clear) .select2-selection__rendered {
+    padding-right: 48px !important;
+  }
+  body:not(.mt2026-mail-page) #layout-content .select2-container .select2-selection--multiple .select2-selection__choice {
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 2px 6px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  body:not(.mt2026-mail-page) #layout-content .select2-container .select2-selection--multiple .select2-selection__choice .select2-selection__choice__remove,
+  body:not(.mt2026-mail-page) #layout-content .select2-container .select2-selection--multiple .select2-selection__choice > .space-acronym,
+  body:not(.mt2026-mail-page) #layout-content .select2-container .select2-selection--multiple .select2-selection__choice > img {
+    display: none !important;
+  }
+  body:not(.mt2026-mail-page) #layout-content .select2-container .select2-selection--multiple .select2-selection__choice .picker-text {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  body:not(.mt2026-mail-page) #layout-content .select2-container .select2-selection--multiple .select2-selection__choice .picker-close {
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+  }
+}
+
+
+/* mt2026 Round 2 focus visibility for button-like composer controls */
+html body #layout-content .btn:focus-visible,
+html body #layout-content .fileinput-button:focus-visible,
+html body #layout-content .dropdown-toggle:focus-visible {
+  outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+
+/* mt2026 review 3: mobile/tablet touch targets */
+@media (max-width: 991px) {
+  small > a[href="https://www.humhub.com"] {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    vertical-align: middle;
+  }
+  #layout-content .table a:has(> img[alt^="Profile picture"]) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    vertical-align: middle;
+  }
+  #layout-content a:has(> .space-acronym) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    vertical-align: middle;
+  }
+  .mt2026-pc-name a {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 44px;
+  }
+  #access-settings-link {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 44px !important;
+  }
+}
+
+
+/* mt2026 review5: author bylines and mailto links get 44px touch height on phones/tablets */
+@media (max-width: 991px) {
+  .wall-entry-header h4 > a[href^="/u/"],
+  .comment-heading > a[href^="/u/"],
+  #layout-content .table td > a[href^="mailto:"] {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 44px;
+    vertical-align: middle;
+  }
+}
+
+@media (max-width: 991px) {
+  .wall-entry-header-info h5 > a[href^="/content/perma"] {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 44px;
+    vertical-align: middle;
+  }
+}
+
+/* mt2026 Review9: keep anchor and keyboard-focused targets clear of fixed bars */
+html {
+  scroll-padding-top: 88px;
+  scroll-padding-bottom: 76px;
+}
+#layout-content a[href],
+#layout-content button,
+#layout-content input,
+#layout-content select,
+#layout-content textarea,
+#layout-content summary,
+#layout-content [tabindex] {
+  scroll-margin-top: 88px;
+  scroll-margin-bottom: 76px;
+}
+@media (max-width: 991px) {
+  html {
+    scroll-padding-top: 76px;
+    scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  #layout-content a[href],
+  #layout-content button,
+  #layout-content input,
+  #layout-content select,
+  #layout-content textarea,
+  #layout-content summary,
+  #layout-content [tabindex] {
+    scroll-margin-top: 76px;
+    scroll-margin-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* mt2026 keyboard/accessibility review 10: image avatar profile links keep 44px touch target */
+@media (max-width: 991px) {
+  #layout-content a[href^="/u/"]:has(> img[alt^="Profile picture"]) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    vertical-align: middle;
+  }
+}
+
+/* mt2026 word spacing: keep natural words whole instead of auto-hyphenating */
+body,
+.panel,
+.card,
+.content span,
+.hh-list > div:not(.stream-end) .flex-grow-1,
+.hh-list > a:not(.stream-end) .flex-grow-1,
+.comment-container .comment .single-comment .comment-message,
+.media .media-body {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+/* mt2026 mobile review: tighten outer card padding and compact notification filter placement */
+@media (max-width: 991px) {
+  body:not(.mt2026-mail-page) #layout-content .panel.panel-default {
+    padding: 8px !important;
+  }
+  body:not(.mt2026-mail-page) #layout-content .mt2026-admin-sidebar > .panel.panel-default,
+  body:not(.mt2026-mail-page) #layout-content .mt2026-admin-content > .panel.panel-default,
+  body:not(.mt2026-mail-page) #layout-content .space-content .layout-nav-container > .panel.panel-default,
+  body:not(.mt2026-mail-page) #layout-content .profile-content .layout-nav-container > .panel.panel-default {
+    padding: 0 !important;
+  }
+  .mt2026-notification-filter-toggle {
+    margin: 0 0 8px !important;
+  }
+}
+
+
+/* mt2026 full audit visual/accessibility fixes */
+#layout-content .required > label.form-label::after {
+  content: "*" !important;
+  margin-left: 3px;
+}
+div.required > label:has(> .required)::after,
+#layout-content .required > label.form-label:has(> .required)::after {
+  content: none !important;
+}
+/* Keep native/custom checkbox and radio boundaries visible in both themes. */
+html body #layout-content input[type="checkbox"]:not(:checked):not(:indeterminate),
+html body #layout-content input[type="radio"]:not(:checked),
+html body .mt2026-drawer-settings input[type="checkbox"]:not(:checked):not(:indeterminate) {
+  border-color: #64748b !important;
+}
+html[data-bs-theme="dark"] body #layout-content input[type="checkbox"]:not(:checked):not(:indeterminate),
+html[data-bs-theme="dark"] body #layout-content input[type="radio"]:not(:checked),
+html[data-bs-theme="dark"] body .mt2026-drawer-settings input[type="checkbox"]:not(:checked):not(:indeterminate) {
+  border-color: #94a3b8 !important;
+}
+/* Accent links must keep white button text rather than the generic link colour. */
+html body #layout-content a.btn.btn-accent,
+html body #layout-content a.btn.btn-accent:hover,
+html body #layout-content a.btn.btn-accent:focus {
+  color: #fff !important;
+}
+/* Calendar dimmed adjacent-month days: readable but still secondary. */
+html body #layout-content .fc .fc-other-month {
+  opacity: 1 !important;
+}
+html body #layout-content .fc .fc-other-month .fc-day-number {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+html[data-bs-theme="dark"] body #layout-content .fc .fc-other-month .fc-day-number {
+  color: #94a3b8 !important;
+}
+/* Marketplace update banner and filter buttons: AA contrast on brand orange. */
+html body .container-modules .container-module-updates {
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  color: #fff !important;
+}
+html body #layout-content .container-modules .container-module-updates > .btn-primary,
+html[data-bs-theme="dark"] body #layout-content .container-modules .container-module-updates > .btn-primary {
+  background-color: rgba(0, 0, 0, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #fff !important;
+}
+html body .container-modules .btn-outline-primary {
+  color: var(--color-primary-strong, #c3490a) !important;
+  border-color: var(--color-primary-strong, #c3490a) !important;
+}
+html body .container-modules .btn-outline-primary.active,
+html body .container-modules .btn-outline-primary:hover,
+html body .container-modules .btn-outline-primary:focus {
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  border-color: var(--color-primary-strong, #c3490a) !important;
+  color: #fff !important;
+}
+html[data-bs-theme="dark"] body .container-modules .btn-outline-primary {
+  color: var(--color-text-accent, #fdba74) !important;
+  border-color: var(--color-text-accent, #fdba74) !important;
+}
+html[data-bs-theme="dark"] body .container-modules .btn-outline-primary.active,
+html[data-bs-theme="dark"] body .container-modules .btn-outline-primary:hover,
+html[data-bs-theme="dark"] body .container-modules .btn-outline-primary:focus {
+  background-color: var(--color-primary-strong, #c3490a) !important;
+  border-color: var(--color-primary-strong, #c3490a) !important;
+  color: #fff !important;
+}
+/* Inline legal/info links need an underline to identify them without relying on colour. */
+#layout-content .panel-body a[target="_blank"]:not(.btn) {
+  text-decoration: underline !important;
+}
+/* Calendar event-form tabs keep a 44px touch target. */
+#calendar-entry-form .calendar-entry-form-tabs .nav-link {
+  min-height: 44px !important;
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 991px), (hover: none) {
+  /* Theme-design upload fields: touch devices have no hover, keep actions visible. */
+  #layout-content .field-admin-logo-file-upload + .image-upload-container .image-upload-buttons,
+  #layout-content .field-admin-icon-file-upload + .image-upload-container .image-upload-buttons,
+  #layout-content .field-admin-loginBg-file-upload + .image-upload-container .image-upload-buttons,
+  #layout-content .field-admin-mailHeader-file-upload + .image-upload-container .image-upload-buttons {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+  }
+  #layout-content .field-admin-logo-file-upload + .image-upload-container .image-upload-buttons .btn,
+  #layout-content .field-admin-icon-file-upload + .image-upload-container .image-upload-buttons .btn,
+  #layout-content .field-admin-loginBg-file-upload + .image-upload-container .image-upload-buttons .btn,
+  #layout-content .field-admin-mailHeader-file-upload + .image-upload-container .image-upload-buttons .btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+
+/* Rich-text formatting toolbars follow neutral themed surfaces in every modal/page. */
+html body .ProseMirror-menubar {
+  background-color: var(--color-bg-secondary, #f3f4f6) !important;
+  color: var(--color-text-primary, #111827) !important;
+  border-color: var(--color-border, #e5e7eb) !important;
+}
+html[data-bs-theme="dark"] body .ProseMirror-menubar {
+  background-color: var(--color-bg-tertiary, #334155) !important;
+  color: var(--color-text-primary, #f1f5f9) !important;
+  border-color: var(--color-border, #334155) !important;
+}
+html body .ProseMirror-menubar .ProseMirror-icon,
+html body .ProseMirror-menubar button,
+html body .ProseMirror-menubar .ProseMirror-menu-dropdown,
+html body .ProseMirror-menubar .ProseMirror-menu-dropdown-item a {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+
+
+/* Search overlay replaces the floating People search button while open. */
+body:has(#mt2026-search-overlay.open) .mt2026-search-fab {
+  display: none !important;
+}
+
+/* mt2026 accent and muted role consistency in dark mode */
+[data-bs-theme="dark"] .wall-entry-header-info > h4 > a:not([class]) {
+  color: var(--color-text-accent) !important;
+}
+[data-bs-theme="dark"] .wall-entry-header-info > h5 > .wall-entry-container-link,
+[data-bs-theme="dark"] .wall-entry-container-link.link-accent {
+  color: var(--color-text-muted) !important;
 }

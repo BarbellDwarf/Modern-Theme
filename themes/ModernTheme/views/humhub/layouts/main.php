@@ -24,6 +24,22 @@ AppAsset::register($this);
 $bodyClasses = DeviceDetectorHelper::getBodyClasses();
 $bodyClasses[] = 'modern-theme';
 
+$mobileBrandTitle = ConfigController::getMobileHeaderTitle() ?: Yii::$app->name;
+$mobileBrandImage = '';
+try {
+    $logo = Yii::$app->img->logo;
+    if (method_exists($logo, 'exists') && $logo->exists()) {
+        $mobileBrandImage = $logo->getUrl(['maxWidth' => 180, 'maxHeight' => 44]);
+    } else {
+        $icon = Yii::$app->img->icon;
+        if (method_exists($icon, 'exists') && $icon->exists()) {
+            $mobileBrandImage = $icon->getUrl(['maxWidth' => 80, 'maxHeight' => 80]);
+        }
+    }
+} catch (\Throwable $e) {
+    $mobileBrandImage = '';
+}
+
 ?>
 
 <?php $this->beginPage() ?>
@@ -44,9 +60,15 @@ $bodyClasses[] = 'modern-theme';
         <!-- start: top navigation bar -->
         <div id="topbar" class="topbar fixed-top navbar">
             <div class="container flex-nowrap">
-                <div class="topbar-brand d-flex text-nowrap overflow-hidden">
+                <div class="topbar-brand d-flex text-nowrap overflow-hidden<?= $mobileBrandImage !== '' ? ' mt2026-mobile-brand-host--logo' : '' ?>">
                     <?= SiteLogo::widget() ?>
-                    <a class="mt2026-mobile-brand" href="<?= Url::home() ?>"><?= Html::encode(ConfigController::getMobileHeaderTitle() ?: Yii::$app->name) ?></a>
+                    <?php if ($mobileBrandImage !== ''): ?>
+                        <a class="mt2026-mobile-brand mt2026-mobile-brand--logo" href="<?= Url::home() ?>">
+                            <img class="mt2026-mobile-brand-logo" src="<?= Html::encode($mobileBrandImage) ?>" alt="<?= Html::encode($mobileBrandTitle) ?>">
+                        </a>
+                    <?php else: ?>
+                        <a class="mt2026-mobile-brand" href="<?= Url::home() ?>"><?= Html::encode($mobileBrandTitle) ?></a>
+                    <?php endif; ?>
                 </div>
 
                 <ul id="top-menu-nav" class="flex-grow-1 nav">
@@ -87,7 +109,9 @@ $bodyClasses[] = 'modern-theme';
         </div>
         <!-- end: top navigation bar -->
 
-        <?= $content ?>
+        <main id="main-content" tabindex="-1">
+            <?= $content ?>
+        </main>
 
         <?php $this->endBody() ?>
     <?= Html::endTag('body') ?>

@@ -33,7 +33,7 @@
     // Space name (add if not present)
     .space-name {
         font-weight: 500;
-        font-size: $font-size-sm;
+        font-size: var(--font-size-sm);
         color: inherit;
         max-width: 150px;
         overflow: hidden;
@@ -58,7 +58,7 @@
         content: '\f0d7'; // FontAwesome chevron-down
         font-family: FontAwesome, 'Font Awesome 5 Free';
         font-weight: 900;
-        font-size: 12px;
+        font-size: var(--font-size-xs);
         margin-left: 4px;
         opacity: 0.7;
         transition: all $transition-base;
@@ -127,7 +127,7 @@
         border-radius: $border-radius-md;
         border: 1px solid var(--color-border, #e5e7eb);
         width: 100%;
-        font-size: $font-size-sm;
+        font-size: var(--font-size-sm);
         
         &:focus {
             border-color: var(--color-primary, #1e6ad6);
@@ -164,7 +164,7 @@
             
             .space-name {
                 font-weight: 500;
-                font-size: $font-size-sm;
+                font-size: var(--font-size-sm);
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
@@ -172,7 +172,7 @@
             }
             
             .space-description {
-                font-size: $font-size-xs;
+                font-size: var(--font-size-xs);
                 color: var(--color-text-secondary, #4b5563);
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -213,7 +213,7 @@
     
     // Section headers in dropdown
     .space-section-header {
-        font-size: $font-size-xs;
+        font-size: var(--font-size-xs);
         font-weight: 600;
         text-transform: uppercase;
         color: var(--color-text-muted, #6b7280);
@@ -241,7 +241,7 @@
         background: var(--color-primary-lightest);
         color: var(--color-primary);
         font-weight: 500;
-        font-size: $font-size-sm;
+        font-size: var(--font-size-sm);
         cursor: pointer;
         transition: all $transition-base;
         
@@ -272,7 +272,7 @@
         
         // Keep dropdown icon visible on mobile
         &::after {
-            font-size: 10px;
+            font-size: var(--font-size-xs);
         }
     }
     

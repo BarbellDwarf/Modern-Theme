@@ -23,7 +23,7 @@
   // Always-visible icon via ::before so it doesn't rely on FA load order
   &::before {
     font-family: FontAwesome, sans-serif;
-    font-size: 14px;
+    font-size: var(--font-size-sm);
     content: '\f118'; // fa-smile-o default (fallback for older browsers)
     content: attr(data-icon, '\f118'); // override with dynamic icon
     display: block;
@@ -32,7 +32,7 @@
 
   &::after {
     content: 'React';
-    font-size: 12.5px;
+    font-size: var(--font-size-xs);
     font-weight: 500;
     line-height: 1;
   }
@@ -53,7 +53,8 @@
 // The reaction emoji injected by reactionPicker.js when the user has reacted.
 .mt2026-trigger-emoji {
   display: inline-block;
-  font-size: 14px;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-size: var(--font-size-sm);
   line-height: 1;
 }
 
@@ -109,12 +110,11 @@
   overflow: visible !important;
 }
 
-// Ensure the comment stacking context doesn't trap the picker below sibling elements.
+// Keep comment wrappers positionable without creating a stacking context that traps menus.
 .single-comment,
 .comment-container,
 .comment-container .comment {
   position: relative;
-  z-index: 20;
 }
 
 @keyframes mt2026PickerIn {
@@ -147,13 +147,13 @@
 }
 
 .mt2026-reaction-emoji {
-  font-size: 22px;
+  font-size: var(--font-size-2xl);
   line-height: 1.2;
   display: block;
 }
 
 .mt2026-reaction-label {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted, #6b7280);
   line-height: 1;
   display: block;
@@ -229,7 +229,7 @@
   padding: 2px 8px;
   border-radius: 12px;
   background: var(--color-bg-secondary, #f3f4f6);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-text-primary);
   cursor: default;
@@ -250,7 +250,7 @@
     justify-content: center;
     min-width: 34px;
     height: 34px;
-    font-size: 20px;
+    font-size: var(--font-size-xl);
     border-radius: 50%;
     background: var(--color-bg-secondary, #f3f4f6);
     flex-shrink: 0;
@@ -271,7 +271,7 @@
   padding: 0 9px;
   border-radius: 999px;
   background: var(--color-bg-secondary, #f3f4f6);
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   font-weight: 500;
   line-height: 1;
   color: var(--color-text-secondary, #6b7280);
@@ -314,7 +314,7 @@
   flex: 0 0 auto;
   text-decoration: none;
   padding: 0;
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   line-height: 1;
   white-space: nowrap;
   color: var(--color-text-secondary, #6b7280);
@@ -330,11 +330,22 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11.5px;
+    font-size: var(--font-size-xs);
     flex-wrap: wrap;
   }
 
   .mt2026-reaction-count {
-    font-size: 11.5px;
+    font-size: var(--font-size-xs);
+  }
+}
+
+
+@media (max-width: 991px) {
+  .upvote,
+  .like,
+  .mt2026-reaction-trigger,
+  .wall-entry-controls .mt2026-reaction-trigger {
+    min-height: 44px !important;
+    min-width: 44px !important;
   }
 }

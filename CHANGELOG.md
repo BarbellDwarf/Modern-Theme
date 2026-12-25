@@ -4,7 +4,56 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
-## [Unreleased]
+## [1.2.1] - 2026-12-24
+
+### Fixed
+- Phone mail screens now have a Back to Spaces arrow in the Conversations header, and the Conversations heading no longer collapses the inbox (UI-0043).
+- The desktop mail conversation shows its reply composer on first load instead of only after clicking a conversation row (UI-0044).
+- An empty My Tags strip is hidden again in the conversation header because the widget's inline hidden state now wins over the theme display rule (UI-0045).
+- Required labels that already carry HumHub's own asterisk no longer get a second asterisk from theme CSS (UI-0046).
+- Messages settings drawer and theme config now say "Message settings" instead of "Mail settings", matching the rest of the Messages UI (UI-0047).
+- The Font size setting in the Messages drawer now scales message bubbles on phones (UI-0048).
+- The Enter to send row is hidden in the phone drawer, where it had no effect (UI-0049).
+- Unchecked checkboxes in the Messages settings drawer keep a visible border in dark mode (UI-0050).
+- Mobile app top inset no longer double-counts the Flutter safe area below the native status bar, removing the large gap above the header.
+- Calendar event creation modal fits the viewport on phones, pins its header and footer, scrolls the form body internally, aligns all checkbox fields, and keeps neutral/active toolbar buttons readable in light and dark themes.
+- Select2 dropdowns open above modals and select values reliably; multiple-select chips keep compact, reachable controls on mobile.
+- Notification overview header actions and filter toggle no longer overlap or add a large empty top gap, and unread dots stay aligned in the right column.
+- First-login driver.js tour popover renders on an opaque themed surface without fade transparency.
+- Light-mode module update notices meet contrast requirements.
+- Space module management rows keep Configure and Enabled actions inside the card at narrow widths instead of clipping past the right edge.
+- Long checkbox labels stay beside their control, required asterisks stay with label text, and unchecked checkbox/radio borders remain visible in both themes.
+- Marketplace update and filter controls meet contrast requirements, and the People-page FAB clearance no longer leaves 168px of dead space under Spaces or Marketplace card grids.
+- Theme-design upload actions are visible without hover on touch devices, calendar other-month dates are readable, and rich-text toolbars use neutral themed surfaces.
+- Escape closes the calendar event modal even when a hidden datepicker node is present.
+- Dropdown menus at 380px-and-narrower phone widths no longer land below the viewport because a legacy CSS flip rule overrode the dropdown manager's fixed position (UI-0041). Select2 clear controls are valid list siblings, and Spaces/People filter selects and icon-only search buttons have accessible names.- Dark mode no longer shows a white band for the default profile and space banner, the Conversations header in the messages dropdown is readable, and the active appearance row in the account menu keeps white text on the primary background.
+- Account menu appearance rows are proper list items without a stray divider on phones, and the Show all messages link no longer carries a mismatched label.
+- Post and comment menus use the themed dropdown surface in light mode instead of the orange primary background with white text.
+- Bare links use the strong primary colour in light mode so they meet contrast requirements, and visited links keep the same colour.
+- Space card Member buttons show their colour and outline in both themes, and the focus halo follows the active palette.
+- Calendar event modal: Tab now leaves the Krajee timepicker instead of trapping focus, and the datepicker observer no longer freezes the page when a date field opens (UI-0014). Active tabs and the timezone link meet AA contrast in light and dark, and the color input has an accessible name (UI-0016, UI-0017).
+- Mail composer ignores ProseMirror placeholder widgets, disables and blocks empty sends, and never posts `Write a message...`; the new-message toolbar no longer overflows the modal body at 320px because hidden rich-text items stay hidden (UI-0021, UI-0008).
+- Design settings palette trigger sits in the page flow at the top of the content instead of floating over form controls and Select2 fields (UI-0009).
+- Shared Select2 controls derive accessible names from labels, titles, or humanized field names, expose `aria-controls` to their listbox, keep alert messages as valid listbox options, and close on the first Escape without the keyup reopening the dropdown (UI-0002, UI-0006, UI-0007).
+- Batch B layout and touch fixes: top-bar context label fits at 1024px (UI-0010); Space settings Name label aligns with the input (UI-0011); phone comment and stream action controls meet 44×44 with the 28px reply avatar keeping its visual size behind a 44×44 hit area (UI-0012, UI-0005); People invite action is restored on phones at 44px and opens the invite modal (UI-0013); mail selected conversation has a visible state in light and dark themes (UI-0033); desktop profile key/value list aligns to the card content inset (UI-0036); stream footer comment control uses the same pill and speech-bubble icon across phone and desktop while the reaction count stays adjacent (UI-0037).
+- Batch C accessibility and markup fixes: a shared 3px brand-derived focus ring with ≥3:1 contrast covers form controls, checkboxes, Select2, calendar modal fields, buttons, links and the stream post menu toggle in both themes, suppresses mouse-only rings and removes double shadows (UI-0018, UI-0003); theme and guest login layouts wrap content in one `<main id="main-content" tabindex="-1">` target and skip-link activation moves focus into it (UI-0015); heading baseline and modal-title levels include `.sr-only` headings, remove the generated duplicate `/mail/index` H1 and keep one level 1 without forward jumps (UI-0019); mobile bottom sheets declare `aria-modal="true"` with an inert background and clear inert while restoring focus on Escape (UI-0020); visible labels, required cues and programmatic help cover mail compose, People invite, admin user/space/topic/tag controls, space member search and mail search (UI-0025).
+- Batch D state and title fixes: every rendered time uses the site timezone with a timezone suffix in tooltip and accessible name, and mail and admin last-login times carry truthful `datetime` values (UI-0022); the unsaved-changes guard compares text inputs, selects, checkboxes, radios, editors and files against initial values across admin, space, mail and theme settings while untouched search forms stay disarmed (UI-0023); the People phone search overlay keeps the active query and the phone empty state exposes a reset action (UI-0024); calendar loading suppresses the empty notice, failed loads clear the spinner and show an error with Retry, and the phone create button sits in the header above the fold (UI-0026); filtered zero-result admin user and space grids offer Reset filters (UI-0027); the Modern Theme config page has a page-specific title and visible H1, and module config pages mark the Modules admin section with active and `aria-current="page"` (UI-0028, UI-0030, partial for core/third-party titles and space About).
+- Batch E colour and action fixes: added a semantic `--color-text-accent` token and adjusted seven light `--color-primary-strong` palette values so all 12 palettes pass WCAG AA contrast in light and dark on `/dashboard` and `/spaces` (UI-0004); unified `.btn-accent` with the `.btn-primary` fill and made the active calendar view toggle use a tinted selected state that stays distinct from the calendar create action (UI-0031); kept author accent and muted space-link roles consistent between themes and moved space card banners, panels and profile banners onto surface tokens (UI-0032).
+- Batch F top-bar and typography fixes: top-bar icons and actions share semantic text tokens with one active primary-strong treatment, the duplicate unlabelled Messages envelope is hidden on desktop while account-menu access stays on phones, active nav classes are deduplicated, and the context pill matches Directory, Messages or Calendar on people, mail and calendar (UI-0034); scoped font sizes use the DESIGN.md token scale, the CSS font-size tokens now render true 12-48px values under HumHub's 14px root so mail timestamps meet the 12px floor and body, metadata and navigation sit on the scale (UI-0035).
+- Batch G page identity and navigation fixes: all 19 affected routes derive page-specific titles and H1 identity from rendered headings, tabs or top-nav labels while keeping the site-name suffix and preserving meaningful existing titles and H1s (UI-0028); space About pages expose a visible About item in the Space menu with one active `aria-current="page"` marker while Stream and Calendar links stay intact, and module config routes continue to mark Modules active (UI-0030).
+- Asset delivery: staging nginx now compresses proxied CSS/JS (`theme.css` 864,169 identity bytes to 117,768 gzip bytes, `Content-Encoding: gzip`), and a regression checks the encoding and compressed ratio (UI-0029).
+- Mobile bottom navigation keeps its 56px content row above the safe area, extends its background through the inset, and no longer shrinks labels below their required line height (UI-0038).
+- Mail message modals keep the rich-text toolbar hidden until the message is focused and show it as a single scrollable row on phones (UI-0039); stream comment Reply shows the composer box instead of only opening the keyboard (UI-0040).
+- Mail conversations on phones now size the fullscreen layout to the visual viewport (`--vvh`), so raising the keyboard shrinks the chat above the keyboard instead of pushing the top of the conversation under the topbar; window scroll is reset while mail fullscreen is active (UI-0042).
+
+### Changed
+- Mobile header uses the uploaded site logo or site icon as a centered 44px brand mark, with the site name as a centered two-line fallback.
+- Mobile content panels use tighter outer padding while admin sidebar and space/profile navigation panels keep their existing layout.
+- The People search FAB hides while the search bar is open.
+- On phones, comment rows are more compact: one action line with plain text Reply and React links, the comment menu on that line for replies and on the heading line for comments that hold replies, replies indented 16px with a reply mark, name and date on one line in the post header, a smaller comment box, and only one comment box open at a time.
+- Reply avatars on phones use the same 28px square as top level comment avatars and stay inside their column instead of spilling into the reply text.
+
+## [1.2.0] - 2026-12-21
 
 ### Added
 - `Mobile header title` theme setting. When set, the phone header shows it instead of the full site name, at 15px on one line with an ellipsis. Empty falls back to the site name.
@@ -52,7 +101,7 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 ## [1.1.1] - 2026-07-30
 
 ### Added
-- One-command update: `php yii modern-theme/update` rebuilds CSS, flushes cache, and republishes assets.
+- One-command update: `php update.php` rebuilds CSS, flushes cache, and republishes assets.
 
 ### Fixed
 - Reaction summary link visibility: removed `!important` on `display` so JS `.show()`/`.hide()` can control visibility.

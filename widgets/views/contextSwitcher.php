@@ -40,6 +40,12 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                     'class' => 'context-user-image',
                     'alt' => Yii::t('base', 'Profile'),
                 ]) ?>
+            <?php elseif ($currentContext === 'people'): ?>
+                <i class="fa fa-users" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'mail'): ?>
+                <i class="fa fa-envelope" aria-hidden="true"></i>
+            <?php elseif ($currentContext === 'calendar'): ?>
+                <i class="fa fa-calendar" aria-hidden="true"></i>
             <?php else: ?>
                 <span class="context-initial">
                     D
@@ -53,8 +59,16 @@ use humhub\modules\space\widgets\Image as SpaceImage;
             $buttonLabel = $currentSpace->name;
         } elseif ($currentContext === 'space') {
             $buttonLabel = 'Space';
-        } else {
+        } elseif ($currentContext === 'people') {
+            $buttonLabel = 'Directory';
+        } elseif ($currentContext === 'mail') {
+            $buttonLabel = Yii::t('base', 'Messages');
+        } elseif ($currentContext === 'calendar') {
+            $buttonLabel = Yii::t('base', 'Calendar');
+        } elseif ($currentContext === 'profile') {
             $buttonLabel = $user->displayName ?? 'Navigate';
+        } else {
+            $buttonLabel = 'Navigate';
         }
         ?>
         <span class="context-label" data-default="<?= Html::encode($buttonLabel) ?>">
@@ -71,6 +85,13 @@ use humhub\modules\space\widgets\Image as SpaceImage;
          role="listbox"
          aria-labelledby="context-switcher-btn"
           style="visibility:hidden;opacity:0;pointer-events:none" aria-hidden="true">
+
+        <div class="context-mobile-header">
+            <button type="button" class="context-mobile-close" data-mt2026-context-close aria-label="Close navigation">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i>
+            </button>
+            <span class="context-mobile-title">Navigate</span>
+        </div>
 
         <!-- Search -->
         <div class="context-search">
@@ -100,6 +121,16 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                     <span class="item-icon"><i class="fa fa-compass"></i></span>
                     <span class="item-label">
                         <span class="item-name"><?= Yii::t('SpaceModule.base', 'Spaces') ?></span>
+                    </span>
+                </a>
+                <a href="<?= Html::encode(Url::to(['/user/people'])) ?>"
+                   class="context-item<?= $currentContext === 'people' ? ' active' : '' ?>"
+                   role="option"
+                   data-context-key="people"
+                   data-search-name="people directory members">
+                    <span class="item-icon"><i class="fa fa-users"></i></span>
+                    <span class="item-label">
+                        <span class="item-name"><?= Yii::t('base', 'Directory') ?></span>
                     </span>
                 </a>
                 <a href="<?= Html::encode($profileUrl ?? Url::to(['/user/profile'])) ?>"
@@ -194,6 +225,8 @@ use humhub\modules\space\widgets\Image as SpaceImage;
             <p class="context-no-spaces">You have not joined any spaces yet.</p>
         </div>
         <?php endif; ?>
+
+        <div class="context-no-results" data-mt2026-context-no-results role="status" hidden>No matches found.</div>
 
         <!-- Keyboard hint footer -->
         <div class="keyboard-hint">

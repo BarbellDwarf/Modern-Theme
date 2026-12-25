@@ -85,7 +85,7 @@
   @media (max-width: 767px) {
     &__placeholder {
       // 15px keeps the prompt legible without forcing the ellipsis on 320px.
-      font-size: 15px;
+      font-size: var(--font-size-base);
     }
 
     &__placeholder-short {

@@ -90,7 +90,7 @@
 // ── LAYOUT HEIGHT PROPAGATION ───────────────────────────────────────────────
 .mt2026-mail-scroll-lock {
   overflow: hidden;
-  height: 100dvh;
+  height: var(--vvh, 100dvh);
 }
 
 .mt2026-mail-index {

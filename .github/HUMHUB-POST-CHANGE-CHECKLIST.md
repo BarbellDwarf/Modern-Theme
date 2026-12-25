@@ -6,10 +6,11 @@ Scope: Use this after editing files in /protected/modules/modern-theme.
 
 ## 0) One-Command Update
 
-Run from the HumHub protected directory after any code change:
+Run from the module directory after any code change:
 
 ```bash
-php yii modern-theme/update
+cd /var/www/humhub/protected/modules/modern-theme
+php update.php
 ```
 
 This rebuilds CSS, compiles to all output locations, flushes cache, and republishes assets. No manual steps needed.

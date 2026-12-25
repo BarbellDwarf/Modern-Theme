@@ -157,7 +157,7 @@
   color: var(--color-text-muted);
   
   i, svg {
-    font-size: 48px;
+    font-size: var(--font-size-5xl);
     margin-bottom: var(--space-4);
     opacity: 0.5;
   }

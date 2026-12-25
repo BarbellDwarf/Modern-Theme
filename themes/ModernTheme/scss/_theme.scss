@@ -69,7 +69,7 @@ a {
   // :focus-visible, not :focus — a mouse click focuses the link and used to
   // paint a ring on the row you just selected (reads as a second selection).
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary)));
     outline-offset: 2px;
   }
 }

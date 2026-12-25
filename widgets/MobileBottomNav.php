@@ -344,8 +344,8 @@ class MobileBottomNav extends Widget
             return 'people';
         }
 
-        // Calendar routes (Calendar is in More sheet)
-        if (strpos($route, 'calendar/') !== false) {
+        // Calendar, mail, and content search live in the More sheet
+        if (strpos($route, 'calendar/') !== false || strpos($route, 'mail') === 0 || strpos($route, 'content/search') === 0) {
             return 'more';
         }
 

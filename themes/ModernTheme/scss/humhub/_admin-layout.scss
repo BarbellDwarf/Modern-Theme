@@ -124,7 +124,7 @@
     display: block;
     width: 100%;
     max-width: none;
-    font-size: 18px;
+    font-size: var(--font-size-lg);
     letter-spacing: -0.01em;
 
     // Heading first, at full width, free to wrap between words.
@@ -332,7 +332,7 @@
     .help-block,
     .invalid-feedback,
     small {
-      font-size: 13px;
+      font-size: var(--font-size-sm);
     }
 
     .text-muted {
@@ -348,7 +348,7 @@
   // Page title: 18px is enough to read as a heading without wrapping the
   // second word onto its own line at 390px.
   .mt2026-admin-content .panel-body h4 {
-    font-size: 18px;
+    font-size: var(--font-size-lg);
     line-height: 1.3;
     margin: 4px 0 8px;
     text-wrap: balance;
@@ -357,7 +357,7 @@
   // Intro copy (module descriptions) was set large enough to eat ~120px.
   .mt2026-admin-content .panel-body > p,
   .mt2026-admin-content .panel-body > .text-body-secondary {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     margin-bottom: 10px;
   }
@@ -405,11 +405,12 @@
 // At 390px the description keeps 50% and hyphenates ("up-coming"), and the
 // actions float mid-card. Give description and actions a full row each.
 @media (max-width: 767px) {
-  .mt2026-admin-content .modules-group .module-row {
+  .mt2026-admin-content .modules-group .module-row,
+  .space-content .modules-group .module-row {
     > div.col-6:not(.module-actions) {
       flex: 0 0 100%;
       max-width: 100%;
-      font-size: 13px;
+      font-size: var(--font-size-sm);
       line-height: 1.45;
       hyphens: none;
       overflow-wrap: normal;
@@ -455,7 +456,7 @@
     display: list-item;
     min-height: 44px;
     padding: 12px 0;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 20px;
     font-weight: 600;
     color: var(--color-primary);
@@ -469,7 +470,7 @@
 
   > p {
     margin: 0 0 10px;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     color: var(--color-text-secondary);
   }
@@ -486,7 +487,7 @@
 @media (max-width: 767px) {
   .mt2026-intro-warning {
     margin: 0 0 10px;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     color: var(--color-text-secondary);
   }
@@ -561,7 +562,7 @@
 
     // Long addresses break anywhere instead of hyphenating across lines.
     td {
-      font-size: 12.5px;
+      font-size: var(--font-size-xs);
       overflow-wrap: anywhere;
       hyphens: none;
     }
@@ -573,4 +574,35 @@
 #admin-menu .list-group-item.active:not(:focus-visible),
 .mt2026-admin-content .table tbody tr.active:not(:focus-visible) {
   outline: none;
+}
+
+
+/* On the narrowest phones the pinned name column leaves no room for row actions. */
+@media (max-width: 359px) {
+  .mt2026-admin-content .panel:has(input[name="UserSearch[freeText]"]) .table {
+    th:first-child,
+    td:first-child,
+    th:nth-child(2),
+    td:nth-child(2) {
+      position: static;
+      left: auto;
+      width: auto;
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+}
+
+
+/* Space manage module rows: actions use a wrapping horizontal row on phones. */
+@media (max-width: 767px) {
+  .space-content .modules-group .module-row > .module-actions {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: 4px;
+    white-space: normal;
+  }
 }

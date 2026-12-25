@@ -21,9 +21,7 @@ body > #layout-content,
 body > .space-layout-container,
 body > .profile-layout-container {
     margin-top: var(--space-2);
-    // Keep all primary page content in a lower stacking context than topbar dropdowns.
     position: relative;
-    z-index: 1;
 }
 
 // Mail fullscreen manages its own viewport sizing; avoid extra top spacing that
@@ -67,7 +65,7 @@ body > .profile-layout-container {
     }
     
     body {
-        font-size: 17px;
+        font-size: var(--font-size-lg);
     }
     
     // Compact panels on mobile
@@ -131,6 +129,40 @@ body > .profile-layout-container {
 // Ultra-wide (4K+) optimizations
 @media (min-width: 2560px) {
     body {
-        font-size: 17px;
+        font-size: var(--font-size-lg);
     }
+}
+
+
+// Keep placeholder text readable in both themes (Bootstrap default is ~0.5 opacity).
+input::placeholder,
+textarea::placeholder,
+.form-control::placeholder,
+.form-select::placeholder {
+  color: var(--color-text-muted) !important;
+  opacity: 1 !important;
+}
+
+
+// Ensure keyboard focus rings are visible on dropdown toggles and action links.
+a:focus-visible,
+button:focus-visible,
+.nav-link:focus-visible,
+.dropdown-toggle:focus-visible,
+.wall-entry .nav-link.dropdown-toggle:focus-visible {
+  outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary))) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+
+/* mt2026 link contrast */
+a:not([class]) { color: var(--color-primary-strong); }
+.link-accent, .panel .link-accent, .count.link-accent { color: var(--color-primary-strong) !important; }
+
+
+/* mt2026 link class contrast */
+a.link:not(.btn):not(.dropdown-item):not(.nav-link):not(.badge),
+.link:not(.btn):not(.dropdown-item):not(.nav-link):not(.badge) {
+  color: var(--color-primary-strong);
 }

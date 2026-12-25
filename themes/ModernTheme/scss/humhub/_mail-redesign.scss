@@ -1,0 +1,1697 @@
+
+/* ==========================================================================
+   Modern Theme mail messenger redesign
+   ========================================================================== */
+.mt2026-mail-page {
+  background: var(--color-bg-secondary, #f1f5f9) !important;
+}
+
+.mt2026-mail-fullscreen #layout-content {
+  height: calc(100dvh - var(--mt2026-topbar-height, 60px) - 8px) !important;
+  max-height: calc(100dvh - var(--mt2026-topbar-height, 60px) - 8px) !important;
+  padding: 8px 14px 12px !important;
+  overflow: hidden !important;
+}
+
+.mt2026-mail-index {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.mt2026-mail-index > .row {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 0 !important;
+  background: var(--color-bg-primary, #fff) !important;
+  border: 1px solid var(--color-border-light, #e2e8f0) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.09) !important;
+  overflow: hidden !important;
+}
+
+.mt2026-mail-index > .row > .col-lg-4 {
+  width: 360px !important;
+  max-width: 360px !important;
+  flex: 0 0 360px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  border-right: 1px solid var(--color-border-light, #e2e8f0) !important;
+  background: var(--color-bg-primary, #fff) !important;
+}
+
+.mt2026-mail-index > .row > .col-lg-8.messages {
+  width: auto !important;
+  max-width: none !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: var(--color-bg-primary, #fff) !important;
+}
+
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--color-bg-primary, #fff) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  transform: none !important;
+  z-index: 2 !important;
+}
+
+#mail-conversation-overview .panel-heading.mt2026-mail-sidebar-head {
+  flex: 0 0 auto !important;
+  position: static !important;
+  margin: 0 !important;
+  padding: 14px 14px 10px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  overflow: visible !important;
+}
+
+.mt2026-mail-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.mt2026-mail-sidebar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-size: var(--font-size-xl) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-decoration: none !important;
+  padding: 4px 2px !important;
+}
+.mt2026-mail-sidebar-title:hover { color: var(--color-primary, #c3490a) !important; }
+.mt2026-mail-sidebar-title .fa-bars { font-size: var(--font-size-base); }
+
+#mail-conversation-create-button.mt2026-mail-new-btn,
+.mt2026-mail-new-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: var(--color-primary-strong, #b14008) !important;
+  color: #fff !important;
+  font-size: var(--font-size-sm) !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+  text-decoration: none !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+  float: none !important;
+}
+.mt2026-mail-new-btn:hover,
+.mt2026-mail-new-btn:focus { background: color-mix(in srgb, var(--color-primary-strong, #b14008), #000 10%) !important; color: #fff !important; }
+.mt2026-mail-new-btn .fa { font-size: var(--font-size-xs); }
+
+.mt2026-mail-filter-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  overflow: visible !important;
+}
+
+#mail-filter-root {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+#mail-filter-menu.mt2026-mail-filter-menu {
+  display: block !important;
+  position: static !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  visibility: visible !important;
+}
+#mail-filter-menu.mt2026-mail-filter-menu > hr { display: none !important; }
+
+.mt2026-mail-filter-form {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.mt2026-mail-search-field {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.mt2026-mail-search-input {
+  width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 46px 0 36px !important;
+  border: 1px solid var(--color-border-light, #e2e8f0) !important;
+  border-radius: 12px !important;
+  background-color: var(--color-bg-secondary, #f1f5f9) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 11px center !important;
+  background-size: 15px 15px !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-size: var(--font-size-sm) !important;
+  line-height: 1.3 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.mt2026-mail-search-input::placeholder { color: var(--color-text-secondary, #64748b) !important; opacity: 1 !important; }
+.mt2026-mail-search-input:focus {
+  border-color: var(--color-primary, #c3490a) !important;
+  background-color: var(--color-bg-primary, #fff) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #c3490a) 18%, transparent) !important;
+}
+
+.mt2026-mail-filter-toggle {
+  position: absolute !important;
+  top: 2px !important;
+  right: 2px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  font-size: var(--font-size-sm) !important;
+  text-decoration: none !important;
+  z-index: 3 !important;
+}
+.mt2026-mail-filter-toggle:hover,
+.mt2026-mail-filter-toggle:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
+#mail-filter-root.mt2026-advanced-open .mt2026-mail-filter-toggle { color: var(--color-primary, #c3490a) !important; background: color-mix(in srgb, var(--color-primary, #c3490a) 12%, transparent) !important; }
+.mt2026-mail-filter-toggle .filterCount { position: absolute; top: 2px; right: 2px; font-size: var(--font-size-xs); font-weight: 700; line-height: 1; color: #fff; background: var(--color-primary-strong, #b14008); border-radius: 999px; padding: 1px 4px; }
+
+.mt2026-mail-filter-advanced {
+  display: none !important;
+}
+#mail-filter-root.mt2026-advanced-open .mt2026-mail-filter-advanced {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 40 !important;
+  padding: 12px !important;
+  background: var(--color-bg-primary, #fff) !important;
+  border: 1px solid var(--color-border, #cbd5e1) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 38px rgba(15, 23, 42, 0.22) !important;
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+}
+.mt2026-mail-filter-advanced .mb-3 { margin: 0 !important; padding: 0 !important; }
+.mt2026-mail-filter-advanced .form-control,
+.mt2026-mail-filter-advanced .select2-selection--single,
+.mt2026-mail-filter-advanced .select2-selection--multiple { min-height: 40px !important; }
+.mt2026-mail-filter-advanced .manage-tags-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+
+.mt2026-mail-inbox-wrapper {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+body.mt2026-mail-page #mail-conversation-overview #inbox {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 4px 10px 14px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  outline: none !important;
+  border-radius: 0 !important;
+}
+#mail-conversation-overview #inbox > div:not(.messagePreviewEntry) {
+  padding: 24px 12px !important;
+  text-align: center;
+  color: var(--color-text-secondary, #64748b);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.messagePreviewEntry,
+body.mt2026-mail-page .messagePreviewEntry {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  min-height: 76px !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 13px !important;
+  background: transparent !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.messagePreviewEntry:hover { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 5%, transparent) !important; }
+.messagePreviewEntry:focus-visible { outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: -2px !important; box-shadow: none !important; }
+body.mt2026-mail-page .messagePreviewEntry.selected,
+body.mt2026-mail-page .messagePreviewEntry[aria-current="true"],
+body.mt2026-mail-page .messagePreviewEntry.active {
+  background: color-mix(in srgb, var(--color-primary, #c3490a) 9%, var(--color-bg-primary, #fff)) !important;
+  border-color: color-mix(in srgb, var(--color-primary, #c3490a) 22%, transparent) !important;
+}
+.messagePreviewEntry .mail-link { display: block; width: 100%; }
+.messagePreviewEntry .mail-link > .d-flex {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  width: 100%;
+  min-width: 0;
+}
+.messagePreviewEntry .flex-shrink-0 { flex: 0 0 auto; margin: 0 !important; }
+.messagePreviewEntry .flex-shrink-0 img,
+.messagePreviewEntry .flex-shrink-0 .img-size-medium {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block;
+}
+.messagePreviewEntry .flex-shrink-0 .img-size-medium { position: relative; display: inline-flex; }
+.messagePreviewEntry .flex-shrink-0 img { border: 0 !important; }
+.messagePreviewEntry .text-break { min-width: 0 !important; flex: 1 1 auto !important; overflow: hidden; }
+.messagePreviewEntry h4 {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px !important;
+  padding: 0 !important;
+  font-size: var(--font-size-sm) !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.messagePreviewEntry h4 time {
+  margin-left: auto;
+  font-size: var(--font-size-xs) !important;
+  font-weight: 500 !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.messagePreviewEntry h5 {
+  margin: 0 0 2px !important;
+  padding: 0 !important;
+  font-size: var(--font-size-sm) !important;
+  font-weight: 650 !important;
+  line-height: 1.3 !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.messagePreviewEntry .mail-last-entry {
+  margin: 0 !important;
+  font-size: var(--font-size-xs) !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.messagePreviewEntry .new-message-badge { float: none !important; display: inline-block; }
+
+/* --- conversation pane --- */
+body.mt2026-mail-page .mt2026-mail-index .conversation-entry-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 18px 18px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  background: var(--color-bg-primary, #fff) !important;
+}
+
+#mail-conversation-root {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: transparent !important;
+}
+
+#mail-conversation-root > .mt2026-mail-shell,
+#mail-conversation-root .messages > .mt2026-mail-shell,
+#mail-conversation-root > .panel.panel-default {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#mail-conversation-root .mt2026-mail-shell > .panel-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body.mt2026-mail-page #mail-conversation-header.panel-heading,
+body.mt2026-mail-page .mt2026-mail-header-shell {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 5 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 64px !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-border-light, #e2e8f0) !important;
+  border-radius: 0 !important;
+  background: var(--color-bg-primary, #fff) !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+body.mt2026-mail-page #mail-conversation-header.mt2026-mail-header-row,
+body.mt2026-mail-page .mt2026-mail-header-row {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas: "title menu" "subtitle menu" !important;
+  align-items: center !important;
+  column-gap: 10px !important;
+  row-gap: 1px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+#mail-conversation-header .mt2026-mail-header-row h1,
+body.mt2026-mail-page #mail-conversation-header h1 {
+  grid-area: title;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-size: var(--font-size-base) !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  align-self: end;
+}
+#mail-conversation-header small,
+body.mt2026-mail-page #mail-conversation-header small {
+  grid-area: subtitle;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: 100%;
+  min-width: 0;
+  font-size: var(--font-size-xs) !important;
+  line-height: 1.25 !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  align-self: start;
+}
+#mail-conversation-header small a {
+  display: inline-flex !important;
+  align-items: center;
+  max-width: 100%;
+  color: var(--color-text-secondary, #64748b) !important;
+  font-size: var(--font-size-xs) !important;
+  line-height: 1.25 !important;
+  text-decoration: none !important;
+  vertical-align: middle;
+}
+#mail-conversation-header small a:hover { color: var(--color-primary, #c3490a) !important; text-decoration: underline !important; }
+body.mt2026-mail-page #mail-conversation-header .float-end {
+  grid-area: menu;
+  float: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  align-self: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#mail-conversation-header .float-end .dropdown { display: inline-flex !important; }
+
+#conversation-settings-button,
+body.mt2026-mail-page #conversation-settings-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  font-size: var(--font-size-sm) !important;
+  cursor: pointer !important;
+}
+#conversation-settings-button:hover,
+#conversation-settings-button:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
+#conversation-settings-button:focus-visible { outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
+
+.mt2026-mail-settings-btn,
+body.mt2026-mail-page .mt2026-mail-settings-btn {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  font-size: var(--font-size-sm) !important;
+  cursor: pointer !important;
+}
+.mt2026-mail-settings-btn:hover,
+.mt2026-mail-settings-btn:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
+.mt2026-mail-settings-btn:focus-visible { outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
+
+body.mt2026-mail-page .mt2026-mail-back-btn,
+body.mt2026-mail-page .mt2026-mail-topbar-toggle { display: none !important; }
+body.mt2026-mail-page .mt2026-mail-back-btn {
+  grid-area: back;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  color: var(--color-text-primary, #0f172a) !important;
+  text-decoration: none !important;
+  font-size: var(--font-size-xl);
+  line-height: 1;
+  flex: 0 0 auto;
+}
+body.mt2026-mail-page .mt2026-mail-back-btn:hover { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent); }
+
+/* conversation entries */
+.mail-conversation-entry,
+body.mt2026-mail-page .mail-conversation-entry {
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  display: block !important;
+  width: 100% !important;
+}
+.mail-conversation-entry > .d-flex,
+body.mt2026-mail-page .mail-conversation-entry > .d-flex {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.mail-conversation-entry.own > .d-flex { justify-content: flex-end !important; }
+.mail-conversation-entry:not(.own) > .d-flex { justify-content: flex-start !important; }
+
+.mail-conversation-entry .conversation-menu {
+  order: 3;
+  flex: 0 0 auto;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  position: static !important;
+  opacity: 0 !important;
+  visibility: visible !important;
+  padding: 0 !important;
+  margin: 0 0 4px !important;
+  transition: opacity 0.14s ease;
+}
+.mail-conversation-entry.own .conversation-menu { order: 1; }
+.mail-conversation-entry:hover .conversation-menu,
+.mail-conversation-entry:focus-within .conversation-menu { opacity: 1 !important; }
+@media (hover: none) { .mail-conversation-entry .conversation-menu { opacity: 0.65 !important; } }
+.conversation-menu-item { margin: 0 !important; padding: 0 !important; }
+.mail-conversation-entry .conversation-edit-button,
+.mail-conversation-entry .conversation-menu .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  font-size: var(--font-size-xs) !important;
+  text-decoration: none !important;
+}
+.mail-conversation-entry .conversation-edit-button:hover,
+.mail-conversation-entry .conversation-edit-button:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 10%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
+
+.mail-conversation-entry .author-image {
+  order: 1;
+  float: none !important;
+  flex: 0 0 auto !important;
+  margin: 0 0 4px 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mail-conversation-entry .author-image img {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+.mail-conversation-entry.own .author-image { display: none !important; }
+
+body.mt2026-mail-page .conversation-entry-content,
+body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content {
+  order: 2;
+  display: flex !important;
+  flex-direction: column !important;
+  float: none !important;
+  width: auto !important;
+  max-width: min(72%, 620px) !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 9px 13px !important;
+  border-radius: 18px 18px 18px 4px !important;
+  border: 1px solid var(--color-border-light, #e2e8f0) !important;
+  background: var(--color-bg-secondary, #f1f5f9) !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-size: var(--font-size-base) !important;
+  line-height: 1.45 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+  overflow-wrap: anywhere;
+}
+body.mt2026-mail-page .mail-conversation-entry.own .conversation-entry-content {
+  border-radius: 18px 18px 4px 18px !important;
+  border-color: transparent !important;
+  background: var(--color-primary-strong, #b14008) !important;
+  color: #fff !important;
+}
+body.mt2026-mail-page .conversation-entry-content .markdown-render {
+  display: block;
+  float: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+}
+body.mt2026-mail-page .conversation-entry-content .markdown-render p { margin: 0 0 4px; }
+body.mt2026-mail-page .conversation-entry-content .markdown-render p:last-child { margin-bottom: 0; }
+body.mt2026-mail-page .conversation-entry-content .markdown-render a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+body.mt2026-mail-page .conversation-entry-content .author-label {
+  display: block;
+  margin-bottom: 3px;
+  font-size: var(--font-size-xs) !important;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0.8;
+}
+body.mt2026-mail-page .conversation-entry-time {
+  align-self: flex-end;
+  float: none !important;
+  margin-top: 4px !important;
+  padding: 0 !important;
+  font-size: var(--font-size-xs) !important;
+  line-height: 1 !important;
+  color: inherit !important;
+  opacity: 0.72;
+  white-space: nowrap;
+  text-align: right;
+}
+body.mt2026-mail-page .conversation-entry-content:not(.own) .conversation-entry-time { color: var(--color-text-secondary, #64748b) !important; opacity: 1; }
+body.mt2026-mail-page .conversation-entry-badge { text-align: center; padding: 12px 0 6px !important; }
+body.mt2026-mail-page .conversation-entry-badge span { box-shadow: none !important; border: 1px solid var(--color-border-light, #e2e8f0); background: var(--color-bg-secondary, #f1f5f9) !important; color: var(--color-text-secondary, #64748b) !important; border-radius: 999px !important; padding: 3px 10px !important; font-size: var(--font-size-xs) !important; font-weight: 600; text-transform: none !important; }
+
+/* composer */
+body.mt2026-mail-page .mt2026-mail-composer-dock {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 4 !important;
+  margin: 0 !important;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--color-border-light, #e2e8f0) !important;
+  background: var(--color-bg-primary, #fff) !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+body.mt2026-mail-page .mail-message-form,
+body.mt2026-mail-page .mail-message-form.panel,
+body.mt2026-mail-page .mail-message-form > .panel-body {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  position: relative !important;
+  z-index: auto !important;
+}
+body.mt2026-mail-page .mail-message-form > .panel-body { overflow: visible !important; }
+body.mt2026-mail-page .mail-message-form form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.mt2026-mail-page .richtext-create-input-group {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 5px !important;
+  border: 1px solid var(--color-border, #cbd5e1) !important;
+  border-radius: 24px !important;
+  background: var(--color-bg-secondary, #f1f5f9) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+body.mt2026-mail-page .richtext-create-input-group:focus-within {
+  border-color: var(--color-primary, #c3490a) !important;
+  background: var(--color-bg-primary, #fff) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #c3490a) 16%, transparent) !important;
+}
+body.mt2026-mail-page .field-replyform-message {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.mt2026-mail-page .field-replyform-message .form-group,
+body.mt2026-mail-page .field-replyform-message .mb-3 { margin: 0 !important; padding: 0 !important; }
+body.mt2026-mail-page .field-replyform-message .form-control,
+body.mt2026-mail-page .field-replyform-message .humhub-ui-richtext {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: 44px !important;
+  width: 100% !important;
+  padding: 0 !important;
+}
+body.mt2026-mail-page .mt2026-mail-composer-dock .ProsemirrorEditor,
+body.mt2026-mail-page .mt2026-mail-composer-dock .ProsemirrorEditor > div { width: 100% !important; min-width: 0 !important; }
+body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror {
+  min-height: 44px !important;
+  max-height: 140px !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+  padding: 11px 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-size: var(--font-size-base) !important;
+  line-height: 1.45 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  word-break: break-word;
+}
+body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar-wrapper { width: 100% !important; }
+body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar {
+  display: none !important;
+  flex-wrap: wrap !important;
+  gap: 2px;
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-border-light, #e2e8f0) !important;
+  background: transparent !important;
+  padding: 2px 4px 5px !important;
+  margin: 0 0 2px !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar.mt2026-formatting-bar-visible { display: flex !important; }
+body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menuitem .ProseMirror-icon { background: transparent !important; border: 0 !important; color: var(--color-text-secondary, #64748b) !important; }
+body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menuitem .ProseMirror-icon:hover { color: var(--color-primary, #c3490a) !important; background: color-mix(in srgb, var(--color-text-primary, #0f172a) 7%, transparent) !important; }
+
+body.mt2026-mail-page .richtext-create-buttons {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 0 1px 0 !important;
+  align-self: flex-end !important;
+}
+body.mt2026-mail-page .richtext-create-buttons .btn-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+body.mt2026-mail-page .richtext-create-buttons .fileinput-button,
+body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  font-size: var(--font-size-base) !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  position: relative;
+}
+body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 30px !important; min-width: 30px !important; font-size: var(--font-size-xs) !important; }
+body.mt2026-mail-page .richtext-create-buttons .fileinput-button:hover,
+body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle:hover { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 9%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
+body.mt2026-mail-page .richtext-create-buttons .fileinput-button:focus-visible,
+body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 9%, transparent) !important; color: var(--color-primary, #c3490a) !important; outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
+body.mt2026-mail-page .richtext-create-buttons .fileinput-button input[type="file"] { display: none !important; }
+body.mt2026-mail-page .richtext-create-buttons .reply-button,
+body.mt2026-mail-page .reply-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 50% !important;
+  background: var(--color-primary-strong, #b14008) !important;
+  color: #fff !important;
+  font-size: var(--font-size-lg) !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2) !important;
+  cursor: pointer !important;
+}
+body.mt2026-mail-page .richtext-create-buttons .reply-button:hover,
+body.mt2026-mail-page .richtext-create-buttons .reply-button:focus-visible { background: color-mix(in srgb, var(--color-primary-strong, #b14008), #fff 10%) !important; color: #fff !important; outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
+body.mt2026-mail-page .richtext-create-buttons .reply-button .fa { font-size: var(--font-size-lg) !important; }
+
+body.mt2026-mail-page .mt2026-mail-upload-progress { margin: 6px 4px 0 !important; }
+body.mt2026-mail-page .mt2026-mail-upload-preview { margin: 8px 0 0 !important; }
+
+/* empty conversation state */
+body.mt2026-mail-page .mt2026-mail-composer-dock:empty { display: none !important; }
+body.mt2026-mail-page:not(.mt2026-mail-has-conversation) .mt2026-mail-composer-dock { display: none !important; }
+body.mt2026-mail-page:not(.mt2026-mail-has-conversation) .mt2026-mail-index .col-lg-8.messages {
+  background: var(--color-bg-secondary, #f1f5f9) !important;
+}
+
+/* compose / conversation modals */
+body.mt2026-mail-page .modal-dialog {
+  max-width: min(560px, calc(100vw - 24px)) !important;
+  margin: 12px auto !important;
+}
+body.mt2026-mail-page .modal-content {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: calc(100dvh - 24px) !important;
+  border: 1px solid var(--color-border-light, #e2e8f0) !important;
+  border-radius: 18px !important;
+  background: var(--color-bg-primary, #fff) !important;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28) !important;
+  overflow: hidden !important;
+}
+body.mt2026-mail-page .modal-header {
+  flex: 0 0 auto !important;
+  padding: 14px 18px !important;
+  border-bottom: 1px solid var(--color-border-light, #e2e8f0) !important;
+}
+body.mt2026-mail-page .modal-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 14px 18px !important;
+  overflow-y: auto !important;
+}
+body.mt2026-mail-page .modal-footer {
+  flex: 0 0 auto !important;
+  padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  border-top: 1px solid var(--color-border-light, #e2e8f0) !important;
+  background: var(--color-bg-primary, #fff) !important;
+}
+
+// HumHub wraps the compose fields in a form between .modal-content and the body,
+// so the column flex layout has to continue through the form for the body to scroll.
+body.mt2026-mail-page .modal-content > form {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
+/* dark mode surface and contrast */
+html[data-bs-theme="dark"] .mt2026-mail-page { background: #0b1220 !important; }
+html[data-bs-theme="dark"] .mt2026-mail-index > .row {
+  background: #111827 !important;
+  border-color: #334155 !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4) !important;
+}
+html[data-bs-theme="dark"] .mt2026-mail-index > .row > .col-lg-4,
+html[data-bs-theme="dark"] .mt2026-mail-index > .row > .col-lg-8.messages,
+html[data-bs-theme="dark"] body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
+  background: #111827 !important;
+  border-color: #334155 !important;
+}
+html[data-bs-theme="dark"] #mail-conversation-overview .panel-heading.mt2026-mail-sidebar-head,
+html[data-bs-theme="dark"] body.mt2026-mail-page .mt2026-mail-header-shell,
+html[data-bs-theme="dark"] body.mt2026-mail-page .mt2026-mail-composer-dock {
+  background: #111827 !important;
+  border-color: #334155 !important;
+}
+html[data-bs-theme="dark"] .mt2026-mail-search-input {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+html[data-bs-theme="dark"] .messagePreviewEntry:hover { background: rgba(148, 163, 184, 0.1) !important; }
+html[data-bs-theme="dark"] .messagePreviewEntry.selected,
+html[data-bs-theme="dark"] .messagePreviewEntry[aria-current="true"],
+html[data-bs-theme="dark"] .messagePreviewEntry.active {
+  background: rgba(251, 146, 60, 0.14) !important;
+  border-color: rgba(251, 146, 60, 0.38) !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page .mt2026-mail-index .conversation-entry-list { background: #111827 !important; }
+html[data-bs-theme="dark"] body.mt2026-mail-page .conversation-entry-content:not(.own) {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page .richtext-create-input-group {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror { color: #f1f5f9 !important; }
+html[data-bs-theme="dark"] .mt2026-mail-filter-advanced,
+html[data-bs-theme="dark"] .mt2026-mail-page .modal-content { background: #111827 !important; border-color: #334155 !important; }
+html[data-bs-theme="dark"] .mt2026-mail-page .modal-header,
+html[data-bs-theme="dark"] .mt2026-mail-page .modal-footer { background: #111827 !important; border-color: #334155 !important; }
+
+/* tablet and phone */
+@media (max-width: 991px) {
+  body.mt2026-mail-page.mt2026-mail-fullscreen {
+    padding-bottom: 0 !important;
+    --mobile-nav-height: 0px;
+  }
+  body.mt2026-mail-page.mt2026-mail-fullscreen .mobile-bottom-nav { display: none !important; }
+  body.mt2026-mail-page.mt2026-mail-fullscreen::after { display: none !important; }
+  body.mt2026-mail-page.mt2026-mail-fullscreen #layout-content {
+    height: calc(var(--vvh, 100dvh) - var(--mt2026-topbar-height, 60px)) !important;
+    max-height: calc(var(--vvh, 100dvh) - var(--mt2026-topbar-height, 60px)) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-index { height: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+  body.mt2026-mail-page .mt2026-mail-index > .row {
+    height: 100% !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: var(--color-bg-primary, #fff) !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-index > .row > .col-lg-4 {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-index > .row > .col-lg-8.messages { display: none !important; }
+  body.mt2026-mail-page.mt2026-mail-has-conversation .mt2026-mail-index > .row > .col-lg-4 { display: none !important; }
+  body.mt2026-mail-page.mt2026-mail-has-conversation .mt2026-mail-index > .row > .col-lg-8.messages {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+  }
+  body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+    position: relative !important;
+    display: flex !important;
+  }
+  #mail-conversation-overview .panel-heading.mt2026-mail-sidebar-head { padding: 14px 14px 10px !important; }
+  .mt2026-mail-new-btn { min-height: 44px !important; height: 44px !important; }
+  .mt2026-mail-filter-toggle { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; top: 0 !important; right: 0 !important; }
+  body.mt2026-mail-page #mail-conversation-header.panel-heading,
+  body.mt2026-mail-page .mt2026-mail-header-shell {
+    min-height: 64px !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  body.mt2026-mail-page #mail-conversation-header.mt2026-mail-header-row,
+  body.mt2026-mail-page .mt2026-mail-header-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto !important;
+    grid-template-areas: "back title menu" "back subtitle menu" !important;
+    column-gap: 6px !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-back-btn {
+    display: inline-flex !important;
+    grid-area: back !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  body.mt2026-mail-page #conversation-settings-button { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
+  body.mt2026-mail-page .mt2026-mail-settings-btn { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
+  body.mt2026-mail-page .mt2026-mail-index .conversation-entry-list { padding: 14px 12px 6px !important; }
+  body.mt2026-mail-page .conversation-entry-content,
+  body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content { max-width: 82% !important; font-size: calc(var(--font-size-base) * var(--mt2026-mail-font-scale, 1)) !important; padding: 9px 12px !important; }
+  body.mt2026-mail-page .mail-conversation-entry .conversation-menu { opacity: 0.7 !important; }
+  body.mt2026-mail-page .mail-conversation-entry .conversation-edit-button,
+  body.mt2026-mail-page .mail-conversation-entry .conversation-menu .btn { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }
+  body.mt2026-mail-page .mt2026-mail-composer-dock { padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.mt2026-mail-page .richtext-create-input-group { gap: 4px !important; padding: 4px !important; border-radius: 24px !important; }
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror { min-height: 44px !important; max-height: 120px !important; padding: 10px 6px !important; }
+  body.mt2026-mail-page .richtext-create-buttons .fileinput-button { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
+  body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 30px !important; height: 44px !important; min-width: 30px !important; min-height: 44px !important; }
+  body.mt2026-mail-page .richtext-create-buttons .reply-button,
+  body.mt2026-mail-page .reply-button { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
+  body.mt2026-mail-page .messagePreviewEntry { min-height: 76px !important; padding: 11px 10px !important; }
+  body.mt2026-mail-page #mail-conversation-overview .panel-heading.mt2026-mail-sidebar-head { flex-direction: column !important; }
+}
+
+
+/* fixed sidebar header stacking: override legacy panel-heading flex row rules */
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar .panel-heading.mt2026-mail-sidebar-head {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+}
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar .panel-heading.mt2026-mail-sidebar-head .mt2026-mail-sidebar-top {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar .panel-heading.mt2026-mail-sidebar-head .mt2026-mail-sidebar-title {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: flex-start !important;
+}
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar .panel-heading.mt2026-mail-sidebar-head .mt2026-mail-new-btn {
+  margin-left: auto !important;
+  float: none !important;
+  flex: 0 0 auto !important;
+}
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar .inbox-wrapper.mt2026-mail-filter-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+  order: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  align-self: stretch !important;
+}
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar #mail-filter-root {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+}
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar .mt2026-mail-search-field {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar .mt2026-mail-filter-menu,
+body.mt2026-mail-page #mail-conversation-overview.mt2026-mail-sidebar .mt2026-mail-filter-form {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Keep the mail filter/search wrapper visible after mobile back even if a legacy single-message class lingers */
+body.mt2026-mail-page #mail-conversation-overview .inbox-wrapper.mt2026-mail-filter-wrapper {
+  display: block !important;
+}
+
+
+/* mt2026 mail final polish after visual verification */
+body.mt2026-mail-page .mt2026-mail-filter-toggle {
+  font-size: 0 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-indent: 0 !important;
+}
+body.mt2026-mail-page .mt2026-mail-filter-toggle > .fa,
+body.mt2026-mail-page .mt2026-mail-filter-toggle > i {
+  font-size: var(--font-size-base) !important;
+  line-height: 1 !important;
+}
+body.mt2026-mail-page .mt2026-mail-filter-toggle .filterCount {
+  font-size: var(--font-size-xs) !important;
+}
+body.mt2026-mail-page #conversation-tags-root {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+body.mt2026-mail-page #conversation-tags-root:empty { display: none !important; }
+body.mt2026-mail-page #conversation-tags-root .my-tags-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: var(--font-size-xs) !important;
+  font-weight: 600 !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+body.mt2026-mail-page #conversation-tags-root .badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--color-primary, #c3490a) 12%, transparent) !important;
+  color: var(--color-primary, #c3490a) !important;
+  font-size: var(--font-size-xs) !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 991px) {
+  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-edit-button.time.badge.btn-icon-only,
+  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-menu .conversation-edit-button,
+  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-menu .btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    background: color-mix(in srgb, var(--color-text-primary, #0f172a) 5%, transparent) !important;
+    color: var(--color-text-secondary, #64748b) !important;
+    border: 1px solid var(--color-border-light, #e2e8f0) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-edit-button .fa {
+    font-size: var(--font-size-sm) !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-menu {
+    opacity: 0.85 !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar {
+    display: none;
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    gap: 2px !important;
+    padding: 4px !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar.mt2026-formatting-bar-visible {
+    display: flex !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar-wrapper {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menu-group,
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar > div {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menuitem,
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menu-dropdown-wrapper {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menuitem .ProseMirror-icon,
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menu-dropdown,
+  body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menu-dropdown .ProseMirror-icon {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+
+/* mt2026 high-specificity tags row and mobile edit control overrides */
+html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  margin: 0 !important;
+  gap: 8px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-border-light, #e2e8f0) !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+html body.mt2026-mail-page #mail-conversation-root #conversation-tags-root > .my-tags-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  font-size: var(--font-size-xs) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  color: var(--color-text-secondary, #64748b) !important;
+}
+html body.mt2026-mail-page #mail-conversation-root #conversation-tags-root .badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--color-primary, #c3490a) 12%, transparent) !important;
+  color: var(--color-primary, #c3490a) !important;
+  font-size: var(--font-size-xs) !important;
+}
+@media (max-width: 991px) {
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .conversation-edit-button.time.badge.btn-icon-only,
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu-item .conversation-edit-button,
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    background: color-mix(in srgb, var(--color-text-primary, #0f172a) 5%, transparent) !important;
+    color: var(--color-text-secondary, #64748b) !important;
+    border: 1px solid var(--color-border-light, #e2e8f0) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+  }
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .conversation-edit-button .fa,
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .btn .fa {
+    font-size: var(--font-size-sm) !important;
+  }
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu {
+    opacity: 0.85 !important;
+  }
+}
+
+/* mt2026 final tags row and desktop edit button polish */
+html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  align-self: stretch !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 44px !important;
+  max-height: none !important;
+  padding: 8px 14px !important;
+  margin: 0 !important;
+  gap: 8px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-border-light, rgba(148, 163, 184, 0.22)) !important;
+  background: transparent !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  text-align: left !important;
+}
+html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body > .my-tags-label {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--color-text-secondary, #64748b) !important;
+  font-size: var(--font-size-xs) !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+}
+html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body > a.link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body .badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--color-primary, #c3490a) 12%, transparent) !important;
+  color: var(--color-primary, #c3490a) !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+@media (min-width: 992px) {
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .conversation-menu-item .conversation-edit-button.time.badge.btn-icon-only,
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--color-text-secondary, #64748b) !important;
+    border: 1px solid var(--color-border-light, rgba(148, 163, 184, 0.22)) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+  }
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .conversation-edit-button .fa {
+    font-size: var(--font-size-sm) !important;
+  }
+}
+
+/* mt2026 full review: advanced filter picker fields, tag plus target, mobile new message */
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container {
+  display: block !important;
+  width: 100% !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 44px !important;
+  padding: 4px 8px !important;
+  border: 1px solid var(--color-border, #cbd5e1) !important;
+  border-radius: 10px !important;
+  background-color: var(--color-bg-primary, #fff) !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  box-shadow: none !important;
+  cursor: text !important;
+  box-sizing: border-box !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-selection__rendered {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-search--inline {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 1 1 80px !important;
+  min-width: 60px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-search__field {
+  width: 100% !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-size: var(--font-size-sm) !important;
+  line-height: 1.4 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-search__field::placeholder {
+  color: var(--color-text-secondary, #64748b) !important;
+  opacity: 1 !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-selection__choice {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 2px 8px !important;
+  border: 1px solid var(--color-border-light, #e2e8f0) !important;
+  border-radius: 999px !important;
+  background: var(--color-bg-secondary, #f1f5f9) !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-size: var(--font-size-xs) !important;
+  line-height: 1.4 !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-selection__choice__remove {
+  margin: 0 !important;
+  padding: 0 2px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--color-text-secondary, #64748b) !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple:hover {
+  border-color: var(--color-border-dark, #94a3b8) !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container--focus .select2-selection--multiple,
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container--open .select2-selection--multiple {
+  border-color: var(--color-primary, #c3490a) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #c3490a) 18%, transparent) !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .message-tag-filter-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .message-tag-filter-group > small {
+  display: flex !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: var(--font-size-xs) !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .manage-tags-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--color-border-light, #e2e8f0) !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--color-primary, #c3490a) !important;
+  font-size: var(--font-size-xs) !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+}
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .manage-tags-link:hover,
+body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .manage-tags-link:focus-visible {
+  background: color-mix(in srgb, var(--color-primary, #c3490a) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--color-primary, #c3490a) 35%, transparent) !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple {
+  border-color: #334155 !important;
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-search__field {
+  color: #f1f5f9 !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-search__field::placeholder {
+  color: #94a3b8 !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-selection__choice {
+  border-color: #334155 !important;
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-selection__choice__remove {
+  color: #cbd5e1 !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .manage-tags-link {
+  border-color: #334155 !important;
+  color: #fdba74 !important;
+}
+@media (max-width: 991px) {
+  body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-container .select2-selection--multiple .select2-search__field {
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .manage-tags-link {
+    min-height: 44px !important;
+  }
+  #mail-conversation-create-button.mt2026-mail-new-btn,
+  .mt2026-mail-new-btn {
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body {
+    padding: 0 8px 0 14px !important;
+  }
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body > a.link {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+/* mt2026 full review contrast and mobile zoom fixes */
+html:not([data-bs-theme="dark"]) body.mt2026-mail-page .mt2026-mail-search-input::placeholder {
+  color: #475569 !important;
+}
+html:not([data-bs-theme="dark"]) body.mt2026-mail-page .mt2026-mail-filter-advanced .manage-tags-link {
+  color: var(--color-primary-strong, #cc4d0a) !important;
+}
+html:not([data-bs-theme="dark"]) body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body .badge {
+  color: var(--color-primary-dark, #ad4109) !important;
+}
+html[data-bs-theme="dark"] body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body .badge {
+  background: rgba(251, 146, 60, 0.16) !important;
+  color: #fdba74 !important;
+}
+body.mt2026-mail-page .mail-conversation-entry.own .conversation-entry-content .conversation-entry-time {
+  color: #fff !important;
+  opacity: 1 !important;
+}
+@media (max-width: 767px) {
+  html body.mt2026-mail-page .mt2026-mail-search-input,
+  html body.mt2026-mail-page #mail-filter-root .mt2026-mail-filter-advanced .select2-search__field {
+    font-size: var(--font-size-base) !important;
+  }
+}
+
+/* mt2026 full review: drawer checkbox visual size stays compact inside 44px label row */
+body.mt2026-mail-page .mt2026-drawer-settings .setting-item input[type="checkbox"] {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+/* mt2026 full review: tag manager reuses the conversation header id outside the mail shell */
+body:not(.mt2026-mail-page) #mail-conversation-header.panel-heading > .float-end {
+  float: none !important;
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+}
+
+/* mt2026 mail phone navigation and empty tags fixes (UI-0043, UI-0045) */
+.mt2026-mail-spaces-back {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-size: var(--font-size-xl) !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+}
+.mt2026-mail-spaces-back:hover,
+.mt2026-mail-spaces-back:focus-visible {
+  background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important;
+  color: var(--color-primary, #c3490a) !important;
+}
+.mt2026-mail-spaces-back:focus-visible {
+  outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 991px) {
+  body.mt2026-mail-page .mt2026-mail-sidebar-title .d-sm-none { display: none !important; }
+  body.mt2026-mail-page .mt2026-mail-sidebar-title:not([href]) { cursor: default !important; }
+  body.mt2026-mail-page .mt2026-mail-sidebar-title:not([href]):hover { color: var(--color-text-primary, #0f172a) !important; }
+}
+html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body[style*="display: none"],
+html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell > #conversation-tags-root.panel-body[style*="display:none"],
+body.mt2026-mail-page #conversation-tags-root[style*="display: none"],
+body.mt2026-mail-page #conversation-tags-root[style*="display:none"] {
+  display: none !important;
+}

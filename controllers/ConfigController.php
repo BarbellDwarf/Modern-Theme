@@ -50,7 +50,9 @@ class ConfigController extends Controller
                 $settings->set('mobileMoreAutoModules', Yii::$app->request->post('mobileMoreAutoModules') ? 1 : 0);
                 $settings->set('mobileMoreHiddenModuleIds', trim((string)Yii::$app->request->post('mobileMoreHiddenModuleIds', '')));
                 // Written to this module's own scope, read by getMobileHeaderTitle().
-                Yii::$app->getModule('modern-theme')->settings->set('mobileHeaderTitle', trim((string)Yii::$app->request->post('mobileHeaderTitle', '')));
+                $mobileHeaderTitle = trim((string)Yii::$app->request->post('mobileHeaderTitle', ''));
+                Yii::$app->getModule('modern-theme')->settings->set('mobileHeaderTitle', $mobileHeaderTitle);
+                Yii::$app->settings->set('mobileHeaderTitle', $mobileHeaderTitle);
 
                 // Flush entire cache — Yii2 Cache::delete() doesn't support wildcard patterns.
                 // Short TTLs (60s/300s) mean minimal impact on config-save (rare operation).
@@ -142,6 +144,8 @@ class ConfigController extends Controller
 
     public function actionRebuildCss()
     {
+        $this->forcePostRequest();
+
         $ok = Module::rebuildThemeCss();
         Yii::$app->response->format = 'json';
         return ['success' => $ok];
@@ -252,7 +256,10 @@ class ConfigController extends Controller
     public static function isMailEnterToSendEnabled(): bool
     {
         $value = Yii::$app->settings->get('mailEnterToSend');
-        return $value !== '0' && $value !== false && $value !== null;
+        if ($value === null || $value === '') {
+            return true;
+        }
+        return $value !== '0' && $value !== false && $value !== 0 && $value !== 'false';
     }
 
     public static function getMailFontScale(): int

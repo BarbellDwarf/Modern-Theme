@@ -163,7 +163,7 @@
             }
             
             .list-subtitle {
-                font-size: $font-size-sm;
+                font-size: var(--font-size-sm);
                 color: var(--color-text-secondary, #4b5563);
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -179,7 +179,7 @@
     
     .list-group-item {
         padding: space(2) space(3);
-        font-size: $font-size-sm;
+        font-size: var(--font-size-sm);
     }
 }
 
@@ -208,7 +208,7 @@
         
         .list-group-item {
             padding: space(2) space(3);
-            font-size: $font-size-sm;
+            font-size: var(--font-size-sm);
         }
     }
     

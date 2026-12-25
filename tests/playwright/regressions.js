@@ -1,0 +1,2664 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const https = require('https');
+
+/** Raw HTTP GET that preserves Content-Encoding; used for the asset transfer regression. */
+function rawAssetGet(url, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const lib = url.startsWith('https:') ? https : http;
+    const req = lib.get(url, { headers }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => resolve({
+        status: res.statusCode,
+        headers: res.headers,
+        bytes: Buffer.concat(chunks).length,
+      }));
+    });
+    req.on('error', reject);
+    req.setTimeout(15000, () => req.destroy(new Error(`Timeout fetching ${url}`)));
+  });
+}
+
+/**
+ * Permanent rendered regressions for fixed UI findings.
+ *
+ * Add one entry per finding in docs/ui-findings.md. Each check runs against the
+ * real rendered page in a logged-in staging context.
+ *
+ * Entry shape:
+ *   {
+ *     id: 'UI-0001',
+ *     route: '/mail/mail/index',
+ *     widths: [320, 390],            // optional, default [390]
+ *     themes: ['light', 'dark'],    // optional, default both
+ *     check: async (page) => ({ ok: true, detail: '...' }),
+ *   }
+ *
+ * Rules: deterministic; read-only interactions only (no real posts/comments/messages);
+ * fails on the pre-fix code and passes after; return a short, useful detail.
+ */
+
+async function openCalendarEventModal(page) {
+  await page.waitForSelector('.fc-create-button', { state: 'visible', timeout: 15000 });
+  await page.click('.fc-create-button');
+  await page.waitForSelector('#globalModal.show', { timeout: 10000 });
+  await page.waitForTimeout(350);
+  if (await page.locator('#calendarentryform-start_time').count() === 0) {
+    const value = await page.evaluate(() => {
+      const select = document.querySelector('#globalModal select');
+      if (!select) return '';
+      const option = Array.from(select.options).find((o) => o.value);
+      if (!option) return '';
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      return option.value;
+    });
+    if (!value) throw new Error('No calendar option in modal');
+    await page.click('#globalModal button[type=submit]');
+    await page.waitForFunction(() => {
+      return document.querySelector('#globalModal.show #calendarentryform-start_time') !== null;
+    }, null, { timeout: 15000 });
+  }
+  await page.waitForTimeout(1000);
+}
+
+async function openMailComposeModal(page) {
+  await page.click('#mail-conversation-create-button');
+  await page.waitForSelector('.modal.show .modal-body', { timeout: 10000 });
+  await page.waitForTimeout(450);
+}
+
+async function openDashboardComments(page) {
+  const toggle = page.locator('.stream-entry-addons a[data-action-click="comment.toggleComment"]:visible').first();
+  await toggle.waitFor({ state: 'visible', timeout: 15000 });
+  if (await page.locator('.single-comment .wall-entry-controls:visible').count() === 0) {
+    await toggle.click();
+    await page.waitForTimeout(1200);
+  }
+  await page.waitForSelector('.single-comment .wall-entry-controls', { state: 'visible', timeout: 10000 });
+}
+
+function parseCssColor(value) {
+  const s = String(value || '').trim();
+  let m = s.match(/^rgba?\(([^)]+)\)$/);
+  if (m) {
+    const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+    if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) {
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+  }
+  m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+  if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+  if (s === 'transparent') return [0, 0, 0, 0];
+  return null;
+}
+
+function cssLuminance(rgb) {
+  const c = rgb.slice(0, 3).map((v) => {
+    const n = v / 255;
+    return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+function cssContrast(fg, bg) {
+  const l1 = cssLuminance(fg);
+  const l2 = cssLuminance(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+async function focusStyle(page, selector, targetSelector) {
+  await page.evaluate(({ selector }) => {
+    const visible = (e) => {
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+    };
+    const els = Array.from(document.querySelectorAll(selector));
+    const el = els.find(visible) || els[0];
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }, { selector });
+  await page.waitForTimeout(500);
+  return page.evaluate(({ selector, targetSelector }) => {
+    const parse = (value) => {
+      const s = String(value || '').trim();
+      let m = s.match(/^rgba?\(([^)]+)\)$/);
+      if (m) {
+        const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+        return p.length >= 3 ? [p[0], p[1], p[2], p.length > 3 ? p[3] : 1] : null;
+      }
+      m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+      if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+      return null;
+    };
+    const visible = (e) => {
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+    };
+    const els = Array.from(document.querySelectorAll(selector));
+    const el = els.find(visible) || els[0];
+    if (!el) return { missing: true };
+    let target = el;
+    if (targetSelector) {
+      const container = el.closest('.select2-container');
+      target = (container && container.querySelector(targetSelector)) || el.closest(targetSelector) || document.querySelector(targetSelector) || el;
+    }
+    const cs = getComputedStyle(target);
+    let bg = null;
+    // Outline is offset outside the control, so contrast is measured against the adjacent surface.
+    let node = target.parentElement || target;
+    while (node) {
+      const bgRaw = getComputedStyle(node).backgroundColor;
+      const parsed = parse(bgRaw);
+      if (parsed && parsed[3] >= 0.99) { bg = bgRaw; break; }
+      node = node.parentElement;
+    }
+    if (!bg) bg = 'rgb(255, 255, 255)';
+    return {
+      outlineStyle: cs.outlineStyle,
+      outlineWidth: cs.outlineWidth,
+      outlineColor: cs.outlineColor,
+      boxShadow: cs.boxShadow,
+      bg,
+      focusVisible: el.matches(':focus-visible'),
+    };
+  }, { selector, targetSelector });
+}
+
+function focusRingOk(style) {
+  if (!style || style.missing) return { ok: false, contrast: 0 };
+  const fg = parseCssColor(style.outlineColor);
+  const bg = parseCssColor(style.bg);
+  const contrast = fg && bg ? cssContrast(fg, bg) : 0;
+  const ok = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2 &&
+    style.boxShadow === 'none' && contrast >= 3;
+  return { ok, contrast: Number(contrast.toFixed(2)) };
+}
+
+async function collectHeadings(page) {
+  return page.evaluate(() => {
+    const all = Array.from(document.querySelectorAll('#layout-content h1, #layout-content h2, #layout-content h3, #layout-content h4, #layout-content h5, #layout-content h6, .modal.show h1, .modal.show h2, .modal.show h3, .modal.show h4, .modal.show h5, .modal.show h6'));
+    const list = all.filter((h) => {
+      const s = getComputedStyle(h);
+      const r = h.getBoundingClientRect();
+      const sr = !!h.closest('.sr-only,.visually-hidden');
+      return !h.closest('.d-none,[hidden]') && s.display !== 'none' && s.visibility !== 'hidden' &&
+        s.opacity !== '0' && ((r.width > 1 || r.height > 1) || sr);
+    }).map((h) => ({
+      tag: h.tagName,
+      level: parseInt(h.getAttribute('aria-level'), 10) || parseInt(h.tagName.charAt(1), 10),
+      text: (h.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40),
+      cls: String(h.className || ''),
+      id: h.id || '',
+    }));
+    const levels = list.map((h) => h.level);
+    return {
+      list,
+      levels,
+      oneCount: levels.filter((l) => l === 1).length,
+      maxJump: levels.reduce((m, l, i) => i ? Math.max(m, l - levels[i - 1]) : m, 0),
+      h1Count: document.querySelectorAll('h1').length,
+    };
+  });
+}
+
+async function auditLabeledField(page, selector, opts = {}) {
+  return page.evaluate(({ selector, opts }) => {
+    const el = document.querySelector(selector);
+    if (!el) return { missing: true };
+    const visible = (e) => {
+      if (!e) return false;
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+    };
+    let editor = el;
+    if (selector === '#createmessage-message') editor = el.querySelector('.ProseMirror') || el;
+    const labelledby = (editor.getAttribute('aria-labelledby') || el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+    let label = el.labels && Array.from(el.labels).find((l) => visible(l) && (l.textContent || '').trim());
+    if (!label && labelledby.length) {
+      const candidate = document.getElementById(labelledby[0]);
+      if (visible(candidate) && (candidate.textContent || '').trim()) label = candidate;
+    }
+    if (!label) {
+      const field = el.closest('.field-createmessage-message,.mb-3,.field-emails');
+      if (field) {
+        const candidate = field.querySelector('label.mt2026-field-label');
+        if (visible(candidate)) label = candidate;
+      }
+    }
+    const labelText = label ? (label.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    const associated = !!(label && ((el.labels && Array.from(el.labels).includes(label)) || labelledby.includes(label.id)));
+    const cue = !!(label && ((label.querySelector('.required,abbr') && visible(label.querySelector('.required,abbr'))) || /\*/.test(labelText)));
+    const required = el.getAttribute('aria-required') === 'true' || !!el.required || editor.getAttribute('aria-required') === 'true';
+    let control = selector === '#createmessage-message' ? editor : el;
+    if (el.classList.contains('select2-hidden-accessible')) {
+      const container = (el.nextElementSibling && el.nextElementSibling.classList.contains('select2-container'))
+        ? el.nextElementSibling
+        : (el.closest('.field-createmessage-recipient,.field-topicsettingsform-pickervisibility,.col-lg-4,.flex-fill,.mb-3') || {}).querySelector?.('.select2-container');
+      if (container) control = container;
+    }
+    const cr = control.getBoundingClientRect();
+    const lr = label ? label.getBoundingClientRect() : null;
+    const described = (el.getAttribute('aria-describedby') || editor.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)
+      .map((id) => document.getElementById(id)).filter(Boolean)
+      .map((e) => (e.textContent || '').trim()).filter(Boolean);
+    return {
+      labelText,
+      labelVisible: !!label && visible(label),
+      associated,
+      required,
+      cue,
+      controlVisible: visible(control),
+      leftDelta: lr ? Math.abs(lr.left - cr.left) : null,
+      described: described.length,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      ariaLabel: el.getAttribute('aria-label'),
+    };
+  }, { selector, opts });
+}
+
+module.exports = [
+  {
+    id: 'UI-0001',
+    route: '/mail/mail/index',
+    widths: [320],
+    check: async (page, helpers) => {
+      // The gate opens the route at 320x844; reset to the 320x640 viewport named by the finding, then navigate again.
+      await page.setViewportSize({ width: 320, height: 640 });
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.click('#mail-conversation-create-button');
+      await page.waitForSelector('.modal.show .modal-dialog');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const body = document.querySelector('.modal.show .modal-body');
+        const content = document.querySelector('.modal.show .modal-content');
+        const footer = document.querySelector('.modal.show .modal-footer');
+        const btns = [...document.querySelectorAll('.modal.show .modal-footer button')].filter((b) => b.checkVisibility());
+        const send = btns.find((b) => /send/i.test(b.innerText));
+        const cancel = btns.find((b) => /cancel/i.test(b.innerText));
+        const vh = innerHeight;
+        const hit = (el) => {
+          const x = el.getBoundingClientRect();
+          const h = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2);
+          return !!h && (h === el || el.contains(h));
+        };
+        return {
+          scrolls: body.scrollHeight > body.clientHeight + 2,
+          bodyH: body.clientHeight,
+          footerBottom: footer.getBoundingClientRect().bottom,
+          contentBottom: content.getBoundingClientRect().bottom,
+          sendOk: !!send && send.getBoundingClientRect().bottom <= vh && hit(send),
+          cancelOk: !!cancel && cancel.getBoundingClientRect().bottom <= vh && hit(cancel),
+        };
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(500);
+      const closed = await page.locator('.modal.show').count();
+      const active = await page.evaluate(() => document.activeElement && document.activeElement.id);
+      return {
+        ok: r.footerBottom <= r.contentBottom + 1 && r.sendOk && r.cancelOk && closed === 0 && active === 'mail-conversation-create-button',
+        detail: JSON.stringify({ ...r, closed, active }),
+      };
+    },
+  },
+  {
+    id: 'UI-0014',
+    route: '/calendar',
+    widths: [390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar');
+      await openCalendarEventModal(page);
+      await page.locator('#calendarentry-title').focus();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      const before = await page.evaluate(() => document.activeElement && document.activeElement.id);
+      if (before !== 'calendarentryform-start_time') {
+        return { ok: false, detail: `did not reach start time (active=${before})` };
+      }
+      const step = await Promise.race([
+        page.keyboard.press('Tab').then(() => page.evaluate(() => {
+          const a = document.activeElement;
+          return { active: a && (a.id || a.tagName), responsive: true };
+        })),
+        new Promise((resolve) => setTimeout(() => resolve({ active: 'timeout', responsive: false }), 1500)),
+      ]);
+      const responsive = await Promise.race([
+        page.evaluate(() => true),
+        new Promise((resolve) => setTimeout(() => resolve(false), 1000)),
+      ]);
+      return {
+        ok: step.active !== 'calendarentryform-start_time' && step.active !== 'timeout' && responsive,
+        detail: JSON.stringify({ before, ...step, responsive }),
+      };
+    },
+  },
+  {
+    id: 'UI-0021',
+    route: '/mail/mail/index',
+    widths: [1440],
+    check: async (page) => {
+      const posts = [];
+      await page.route('**/mail/**', (route) => {
+        const request = route.request();
+        if (request.method() !== 'POST') return route.continue();
+        posts.push({ url: request.url(), body: request.postData() || '' });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' });
+      });
+      await page.waitForTimeout(600);
+      if (await page.locator('.mail-message-form .ProseMirror:visible').count() === 0) {
+        const entry = page.locator('.messagePreviewEntry').first();
+        if (await entry.count()) {
+          await entry.click();
+          await page.waitForTimeout(1500);
+        }
+      }
+      const editor = page.locator('.mail-message-form .ProseMirror:visible').first();
+      await editor.waitFor({ state: 'visible', timeout: 10000 });
+      const initial = await page.evaluate(() => {
+        const form = document.querySelector('.mail-message-form');
+        const btn = form && form.querySelector('.reply-button');
+        const hidden = form && form.querySelector('[name$="[message]"]');
+        return { disabled: btn ? btn.disabled : null, hidden: hidden ? hidden.value : null };
+      });
+      await editor.click();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(450);
+      await page.evaluate(() => {
+        const btn = document.querySelector('.mail-message-form .reply-button');
+        if (btn) btn.click();
+      });
+      await page.waitForTimeout(450);
+      const empty = await page.evaluate(() => {
+        const form = document.querySelector('.mail-message-form');
+        const btn = form && form.querySelector('.reply-button');
+        const hidden = form && form.querySelector('[name$="[message]"]');
+        const editorEl = form && form.querySelector('.ProseMirror');
+        return {
+          disabled: btn ? btn.disabled : null,
+          hidden: hidden ? hidden.value : null,
+          editorText: editorEl ? editorEl.textContent : '',
+        };
+      });
+      const emptyPosts = posts.length;
+      await editor.click();
+      await page.keyboard.type('regression probe text');
+      await page.waitForTimeout(200);
+      const enabled = await page.evaluate(() => {
+        const btn = document.querySelector('.mail-message-form .reply-button');
+        return btn ? !btn.disabled : false;
+      });
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(900);
+      const realPosts = posts.slice();
+      const last = realPosts[realPosts.length - 1];
+      const ok = initial.disabled === true
+        && empty.disabled === true
+        && !/Write a message/i.test(initial.hidden || '')
+        && !/Write a message/i.test(empty.hidden || '')
+        && !String(empty.hidden || '').trim()
+        && emptyPosts === 0
+        && enabled
+        && realPosts.length >= 1
+        && /regression probe text/.test(last ? last.body : '')
+        && !/Write a message/i.test(last ? last.body : '');
+      return {
+        ok,
+        detail: JSON.stringify({ initial, empty, emptyPosts, enabled, postCount: realPosts.length, last: last ? { url: last.url, body: last.body.slice(0, 160) } : null }),
+      };
+    },
+  },
+  {
+    id: 'UI-0008',
+    route: '/mail/mail/index',
+    widths: [320],
+    check: async (page) => {
+      await openMailComposeModal(page);
+      await page.locator('.modal.show .ProseMirror').first().click();
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const modal = document.querySelector('.modal.show .modal-content');
+        const body = modal.querySelector('.modal-body');
+        const field = modal.querySelector('.field-createmessage-message');
+        const menubar = modal.querySelector('.ProseMirror-menubar');
+        const triggers = [...modal.querySelectorAll('.ProseMirror-menubar .ProseMirror-menu-trigger, .ProseMirror-menubar .ProseMirror-menu-dropdown')]
+          .filter((e) => {
+            const cs = getComputedStyle(e);
+            const rect = e.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 1 && rect.height > 1;
+          });
+        const rect = (e) => {
+          const r = e.getBoundingClientRect();
+          return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), Math.round(r.right)];
+        };
+        return {
+          body: [body.clientWidth, body.scrollWidth, rect(body)],
+          field: [field.clientWidth, field.scrollWidth, rect(field)],
+          menubar: menubar ? [menubar.clientWidth, menubar.scrollWidth, rect(menubar)] : null,
+          menubarDisplay: menubar ? getComputedStyle(menubar).display : null,
+          triggerCount: triggers.length,
+          hiddenDnoneVisible: [...modal.querySelectorAll('.ProseMirror-menubar .d-none')].filter((e) => getComputedStyle(e).display !== 'none').length,
+        };
+      });
+      const menubarVisible = r.menubar && r.menubarDisplay !== 'none' && r.menubar[2][3] > 0;
+      const ok = r.body[1] <= r.body[0] + 1
+        && r.field[1] <= r.field[0] + 1
+        && menubarVisible
+        && r.menubar[2][3] <= 64
+        && r.menubar[0] <= r.field[0]
+        && r.menubar[2][4] <= r.field[2][4] + 1
+        && r.triggerCount > 0
+        && r.hiddenDnoneVisible === 0;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0009',
+    route: '/admin/setting/design',
+    widths: [320, 390],
+    check: async (page) => {
+      const r = await page.evaluate(() => {
+        const trigger = document.querySelector('.palette-trigger');
+        if (!trigger) return { missing: true };
+        const tr = trigger.getBoundingClientRect();
+        const candidates = [...document.querySelectorAll('input:not([type="hidden"]), select, textarea, .select2-container, .page-link, button')]
+          .filter((el) => {
+            if (el === trigger || trigger.contains(el) || el.contains(trigger)) return false;
+            if (el.closest('#moderntheme-palette-switcher')) return false;
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.02) return false;
+            const rect = el.getBoundingClientRect();
+            return rect.width > 1 && rect.height > 1;
+          });
+        const overlaps = [];
+        const hits = [];
+        for (const el of candidates) {
+          const r = el.getBoundingClientRect();
+          const ix = Math.max(0, Math.min(tr.right, r.right) - Math.max(tr.left, r.left));
+          const iy = Math.max(0, Math.min(tr.bottom, r.bottom) - Math.max(tr.top, r.top));
+          if (ix > 0 && iy > 0) {
+            overlaps.push({ tag: el.tagName, cls: String(el.className).slice(0, 60), ix: Math.round(ix), iy: Math.round(iy) });
+          }
+          if (r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth) {
+            const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            if (h && (h === trigger || trigger.contains(h))) {
+              hits.push({ tag: el.tagName, cls: String(el.className).slice(0, 60) });
+            }
+          }
+        }
+        return {
+          trigger: { x: Math.round(tr.left), y: Math.round(tr.top), w: Math.round(tr.width), h: Math.round(tr.height) },
+          visible: tr.width > 1 && tr.height > 1 && tr.bottom > 0 && tr.top < innerHeight,
+          candidateCount: candidates.length,
+          overlaps,
+          hits,
+        };
+      });
+      const ok = !r.missing && r.visible && r.trigger.w >= 44 && r.trigger.h >= 44 && r.overlaps.length === 0 && r.hits.length === 0;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0002',
+    route: '/calendar',
+    widths: [390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar');
+      await openCalendarEventModal(page);
+      await page.waitForFunction(() => {
+        return document.querySelectorAll('#globalModal.show .select2-selection[role="combobox"]').length >= 3;
+      }, null, { timeout: 8000 }).catch(() => {});
+      const r = await page.evaluate(() => {
+        const modal = document.querySelector('#globalModal.show');
+        if (!modal) return { modal: false, comboboxes: [] };
+        const comboboxes = [...modal.querySelectorAll('.select2-selection[role="combobox"]')]
+          .map((el) => ({ name: el.getAttribute('aria-label') || '', outer: el.outerHTML.slice(0, 120) }));
+        return { modal: true, comboboxes };
+      });
+      const bad = r.comboboxes.filter((c) => !c.name.trim() || /[[\]]/.test(c.name));
+      const ok = r.modal && r.comboboxes.length > 0 && bad.length === 0;
+      return { ok, detail: JSON.stringify({ count: r.comboboxes.length, bad, names: r.comboboxes.map((c) => c.name) }) };
+    },
+  },
+  {
+    id: 'UI-0006',
+    route: '/mail/mail/index',
+    widths: [320],
+    check: async (page) => {
+      await openMailComposeModal(page);
+      await page.locator('.modal.show .select2-selection').first().click();
+      await page.waitForSelector('.select2-container--open .select2-dropdown', { timeout: 5000 });
+      await page.waitForTimeout(250);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+      const one = await page.evaluate(() => ({
+        openDd: !!document.querySelector('.select2-container--open .select2-dropdown'),
+        modals: document.querySelectorAll('.modal.show').length,
+        active: document.activeElement ? document.activeElement.tagName + '.' + String(document.activeElement.className).slice(0, 40) : null,
+      }));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(500);
+      const two = await page.evaluate(() => ({
+        openDd: !!document.querySelector('.select2-container--open .select2-dropdown'),
+        modals: document.querySelectorAll('.modal.show').length,
+        active: document.activeElement ? document.activeElement.tagName + '#' + document.activeElement.id : null,
+      }));
+      const ok = !one.openDd && one.modals === 1 && two.modals === 0 && two.active === 'BUTTON#mail-conversation-create-button';
+      return { ok, detail: JSON.stringify({ one, two }) };
+    },
+  },
+  {
+    id: 'UI-0007',
+    route: '/mail/mail/index',
+    widths: [320],
+    check: async (page) => {
+      await openMailComposeModal(page);
+      await page.locator('.modal.show .select2-selection').first().click();
+      await page.waitForSelector('.select2-container--open .select2-dropdown', { timeout: 5000 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const combobox = document.querySelector('.modal.show .select2-selection[role="combobox"]');
+        if (!combobox) return { missing: true };
+        const controls = combobox.getAttribute('aria-controls') || '';
+        const listbox = controls ? document.getElementById(controls) : null;
+        const children = listbox ? Array.from(listbox.children).map((el) => ({ role: el.getAttribute('role'), cls: String(el.className).slice(0, 60), text: (el.textContent || '').trim().slice(0, 40) })) : [];
+        return {
+          name: combobox.getAttribute('aria-label') || '',
+          controls,
+          listboxFound: !!listbox,
+          listboxRole: listbox ? listbox.getAttribute('role') : null,
+          children,
+        };
+      });
+      const badChild = r.children ? r.children.some((c) => c.role === 'alert' || (c.role && c.role !== 'option' && c.role !== 'group')) : true;
+      const ok = !r.missing
+        && !!r.name.trim() && r.name !== 'CreateMessage[recipient][]' && !/[[\]]/.test(r.name)
+        && !!r.controls && r.listboxFound && r.listboxRole === 'listbox'
+        && !badChild;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0016',
+    route: '/calendar',
+    widths: [390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar');
+      await openCalendarEventModal(page);
+      const r = await page.evaluate(() => {
+        const parse = (value) => {
+          if (!value) return null;
+          let m = value.match(/rgba?\(([^)]+)\)/i);
+          if (m) {
+            const parts = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);
+            return [parts[0], parts[1], parts[2], parts.length > 3 ? parts[3] : 1];
+          }
+          m = value.match(/color\(srgb\s+([^)]+)\)/i);
+          if (m) {
+            const parts = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);
+            return [parts[0] * 255, parts[1] * 255, parts[2] * 255, parts.length > 3 ? parts[3] : 1];
+          }
+          return null;
+        };
+        const lum = (rgb) => {
+          const a = rgb.slice(0, 3).map((v) => {
+            v = v / 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+        };
+        const bgFor = (el) => {
+          const layers = [];
+          for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+            const c = parse(getComputedStyle(n).backgroundColor);
+            if (c && c[3] > 0.001) {
+              layers.push(c);
+              if (c[3] >= 0.999) break;
+            }
+          }
+          let out = [255, 255, 255];
+          for (let i = layers.length - 1; i >= 0; i--) {
+            const c = layers[i];
+            out = [
+              c[0] * c[3] + out[0] * (1 - c[3]),
+              c[1] * c[3] + out[1] * (1 - c[3]),
+              c[2] * c[3] + out[2] * (1 - c[3]),
+            ];
+          }
+          return out;
+        };
+        const ratioFor = (el) => {
+          if (!el) return null;
+          const fg = parse(getComputedStyle(el).color) || [0, 0, 0, 1];
+          const bg = bgFor(el);
+          const text = [
+            fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+            fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+            fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+          ];
+          const l1 = lum(text);
+          const l2 = lum(bg);
+          const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+          return { ratio: Math.round(ratio * 100) / 100, color: getComputedStyle(el).color, bg: bg.map((v) => Math.round(v)) };
+        };
+        const modal = document.querySelector('#globalModal.show');
+        const tab = modal ? modal.querySelector('.calendar-entry-form-tabs .nav-link.active, .nav-tabs .nav-link.active') : null;
+        const tz = modal ? modal.querySelector('.timeZoneToggle') : null;
+        return { tab: ratioFor(tab), tz: ratioFor(tz), theme: document.documentElement.getAttribute('data-bs-theme') || getComputedStyle(document.documentElement).colorScheme };
+      });
+      const ok = r.tab && r.tz && r.tab.ratio >= 4.5 && r.tz.ratio >= 4.5;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0017',
+    route: '/calendar',
+    widths: [390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar');
+      await openCalendarEventModal(page);
+      const r = await page.evaluate(() => {
+        const el = document.querySelector('#calendarentry-color');
+        if (!el) return { missing: true };
+        let name = el.getAttribute('aria-label') || '';
+        const labelledby = el.getAttribute('aria-labelledby') || '';
+        if (!name && labelledby) {
+          name = labelledby.split(/\s+/).map((id) => {
+            const node = document.getElementById(id);
+            return node ? (node.textContent || '').trim() : '';
+          }).filter(Boolean).join(' ');
+        }
+        if (!name && el.labels) {
+          for (const label of el.labels) {
+            const cs = getComputedStyle(label);
+            if (cs.display !== 'none' && cs.visibility !== 'hidden') name = (label.textContent || '').trim();
+          }
+        }
+        const label = document.querySelector('label[for="calendarentry-color"]');
+        return {
+          name: name.trim(),
+          ariaLabel: el.getAttribute('aria-label') || '',
+          labelText: label ? (label.textContent || '').trim() : '',
+          labelDisplay: label ? getComputedStyle(label).display : null,
+        };
+      });
+      const ok = !r.missing && r.name.length > 0 && !/[[\]]/.test(r.name);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0005',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await openDashboardComments(page);
+      const r = await page.evaluate(() => {
+        const a = document.querySelector('.comment .nested-comments-root .comment-header-image > span > a');
+        if (!a) return { missing: true };
+        const rect = a.getBoundingClientRect();
+        const cs = getComputedStyle(a);
+        const after = getComputedStyle(a, '::after');
+        const expanded = { left: rect.left - 8, top: rect.top - 8, right: rect.right + 8, bottom: rect.bottom + 8 };
+        const cx = (rect.left + rect.right) / 2;
+        const cy = (rect.top + rect.bottom) / 2;
+        const pts = [[0, 0], [-20, 0], [20, 0], [0, -20], [0, 20], [-14, -14], [14, -14], [-14, 14], [14, 14]];
+        const hits = pts.map(([dx, dy]) => {
+          const el = document.elementFromPoint(cx + dx, cy + dy);
+          return !!(el && (el === a || a.contains(el)));
+        });
+        const overlap = [];
+        const row = a.closest('.single-comment');
+        if (row) {
+          row.querySelectorAll('a,button').forEach((el) => {
+            if (el === a || a.contains(el) || el.contains(a)) return;
+            const s = getComputedStyle(el);
+            if (s.display === 'none' || s.visibility === 'hidden') return;
+            const b = el.getBoundingClientRect();
+            if (b.width <= 0 || b.height <= 0) return;
+            const intersects = !(b.right <= expanded.left || b.left >= expanded.right || b.bottom <= expanded.top || b.top >= expanded.bottom);
+            if (intersects) overlap.push((el.textContent || '').trim().slice(0, 20));
+          });
+        }
+        return {
+          w: rect.width, h: rect.height, pos: cs.position,
+          afterContent: after.content, afterInset: after.inset, afterW: after.width, afterH: after.height,
+          hitAll: hits.every(Boolean), hits, overlap,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = !r.missing && r.w >= 27 && r.w <= 29 && r.h >= 27 && r.h <= 29 &&
+        r.pos === 'relative' && r.afterW === '44px' && r.afterH === '44px' && r.afterInset === '-8px' &&
+        r.hitAll && r.overlap.length === 0 && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0010',
+    route: '/s/gracebaptist/home',
+    widths: [1024],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/home');
+      const r = await page.evaluate(() => {
+        const el = document.querySelector('#topbar .context-label');
+        if (!el) return { missing: true };
+        const cs = getComputedStyle(el);
+        return {
+          text: (el.textContent || '').trim(), scrollW: el.scrollWidth, clientW: el.clientWidth,
+          maxW: cs.maxWidth, overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = !r.missing && r.text.length > 0 && r.scrollW <= r.clientW + 2 && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0011',
+    route: '/s/gracebaptist/space/manage',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/space/manage');
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const label = [...document.querySelectorAll('label[for="space-name"]')].find(visible);
+        const input = document.querySelector('#space-name');
+        if (!label || !visible(input)) return { missing: true };
+        const lb = label.getBoundingClientRect();
+        const ib = input.getBoundingClientRect();
+        return {
+          labelLeft: lb.left, inputLeft: ib.left, delta: lb.left - ib.left,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = !r.missing && Math.abs(r.delta) <= 2 && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0012',
+    route: '/dashboard',
+    widths: [390, 320],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await openDashboardComments(page);
+      const r = await page.evaluate(() => {
+        const controls = [...document.querySelectorAll('.single-comment .wall-entry-controls a, .single-comment .wall-entry-controls button')].filter((el) => {
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        });
+        const items = controls.map((el) => {
+          const b = el.getBoundingClientRect();
+          return { text: (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24), w: b.width, h: b.height, react: el.classList.contains('mt2026-reaction-trigger') };
+        });
+        return {
+          items,
+          hasReact: controls.some((el) => el.classList.contains('mt2026-reaction-trigger')),
+          hasReply: controls.some((el) => /reply/i.test(el.textContent || '')),
+          hasThread: controls.some((el) => el.classList.contains('mt2026-thread-open') || /hide.*reply/i.test(el.textContent || '')),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const small = r.items.filter((i) => i.w < 44 || i.h < 44);
+      const ok = r.items.length >= 3 && small.length === 0 && r.hasReact && r.hasReply && r.hasThread && !r.overflow;
+      return { ok, detail: JSON.stringify({ count: r.items.length, small, hasReact: r.hasReact, hasReply: r.hasReply, hasThread: r.hasThread, overflow: r.overflow }) };
+    },
+  },
+  {
+    id: 'UI-0013',
+    route: '/people',
+    widths: [390, 320, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/people');
+      const width = page.viewportSize().width;
+      if (width <= 991) {
+        const btn = page.locator('.mt2026-people-invite-mobile .btn:visible').first();
+        await btn.waitFor({ state: 'visible', timeout: 10000 });
+        const box = await btn.boundingBox();
+        const hit = await page.evaluate(() => {
+          const el = document.querySelector('.mt2026-people-invite-mobile .btn');
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !!(t && (t === el || el.contains(t)));
+        });
+        await btn.click();
+        await page.waitForSelector('.modal.show', { timeout: 10000 });
+        const shown = await page.locator('.modal.show').first().isVisible();
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        const ok = !!box && box.width >= 44 && box.height >= 44 && hit && shown && !overflow;
+        return { ok, detail: JSON.stringify({ width, box, hit, shown, overflow }) };
+      }
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const desktop = [...document.querySelectorAll('.mt2026-people-invite-btn .btn')].find(visible);
+        const mobile = document.querySelector('.mt2026-people-invite-mobile');
+        const db = desktop ? desktop.getBoundingClientRect() : null;
+        return {
+          hasDesktop: !!desktop, box: db ? { w: db.width, h: db.height } : null,
+          mobileDisplay: mobile ? getComputedStyle(mobile).display : null,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = r.hasDesktop && r.box.w >= 120 && r.box.h >= 30 && r.mobileDisplay === 'none' && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0033',
+    route: '/mail/mail/index',
+    widths: [1440, 390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry.selected', { timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const parse = (str) => {
+          str = (str || '').trim();
+          let m = str.match(/^rgba?\(([^)]+)\)$/);
+          if (m) {
+            const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+            return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+          }
+          m = str.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          return null;
+        };
+        const sel = document.querySelector('.messagePreviewEntry.selected');
+        const ina = document.querySelector('.messagePreviewEntry:not(.selected):not([aria-current="true"]):not(.active)');
+        if (!sel || !ina) return { missing: true };
+        const sbg = getComputedStyle(sel).backgroundColor;
+        const ibg = getComputedStyle(ina).backgroundColor;
+        const sc = parse(sbg);
+        const ic = parse(ibg);
+        const text = getComputedStyle(sel).color;
+        const rgbDiff = sc && ic ? Math.abs(sc[0] - ic[0]) + Math.abs(sc[1] - ic[1]) + Math.abs(sc[2] - ic[2]) : 0;
+        const alphaDiff = sc && ic ? Math.abs(sc[3] - ic[3]) : 0;
+        return {
+          selectedBg: sbg, inactiveBg: ibg, text,
+          rgbDiff, alphaDiff, selectedAlpha: sc ? sc[3] : null,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = !r.missing && r.selectedAlpha !== null && r.selectedAlpha > 0.01 &&
+        (r.rgbDiff > 5 || r.alphaDiff > 0.01) && !!r.text && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0036',
+    route: '/u/rook-qa/about',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForSelector('#user-profile-about .profile-item .field-title', { timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const pane = document.querySelector('#user-profile-about .tab-pane.container');
+        const label = document.querySelector('#user-profile-about .profile-item .field-title');
+        if (!pane || !label) return { missing: true };
+        const pb = pane.getBoundingClientRect();
+        const lb = label.getBoundingClientRect();
+        return {
+          paneLeft: pb.left, labelLeft: lb.left, delta: lb.left - pb.left,
+          textAlign: getComputedStyle(label).textAlign,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const align = r.textAlign === 'left' || r.textAlign === 'start';
+      const ok = !r.missing && r.delta >= -2 && r.delta <= 16 && align && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0037',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const r = await page.evaluate(() => {
+        const addon = [...document.querySelectorAll('.stream-entry-addons')].find((a) =>
+          a.querySelector('a[data-action-click="comment.toggleComment"]') && a.querySelector('.mt2026-reaction-trigger'));
+        if (!addon) return { missing: true };
+        const comment = addon.querySelector('a[data-action-click="comment.toggleComment"]');
+        const react = addon.querySelector('.mt2026-reaction-trigger');
+        const count = addon.querySelector('.mt2026-reaction-count') || addon.querySelector('.mt2026-summary-link');
+        if (!comment || !react || !count) return { missingControl: true };
+        const cb = comment.getBoundingClientRect();
+        const rb = react.getBoundingClientRect();
+        const nb = count.getBoundingClientRect();
+        const cs = getComputedStyle(comment);
+        const before = getComputedStyle(comment, '::before');
+        return {
+          text: (comment.textContent || '').replace(/\s+/g, ' ').trim(),
+          w: cb.width, h: cb.height, radius: cs.borderTopLeftRadius,
+          paddingTop: cs.paddingTop, paddingRight: cs.paddingRight, borderTopWidth: cs.borderTopWidth,
+          beforeContent: before.content, beforeFamily: before.fontFamily,
+          commentReactGap: rb.left - cb.right, countGap: nb.left - rb.right,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const hasIcon = !!r.beforeContent && r.beforeContent !== 'none' && /FontAwesome/i.test(r.beforeFamily || '');
+      const ok = !r.missing && !r.missingControl && r.h >= 44 && r.radius === '999px' &&
+        r.paddingTop === '0px' && r.paddingRight === '10px' && r.borderTopWidth === '1px' &&
+        hasIcon && r.commentReactGap >= 0 && r.commentReactGap <= 30 &&
+        r.countGap >= 0 && r.countGap <= 30 && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0003',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.keyboard.press('Tab');
+      const st = await focusStyle(page, '.wall-entry a.nav-link.dropdown-toggle, a[aria-label="Toggle stream entry menu"]');
+      const ring = focusRingOk(st);
+      const gray = !!st && !st.missing && /rgb\(75,\s*85,\s*99\)/.test(st.outlineColor);
+      const ok = !!st && !st.missing && ring.ok && !gray;
+      return { ok, detail: JSON.stringify({ ...st, contrast: ring.contrast, gray }) };
+    },
+  },
+  {
+    id: 'UI-0015',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const before = await page.evaluate(() => {
+        const skip = document.querySelector('a[href="#main-content"]');
+        const skipText = skip ? (skip.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        if (skip) skip.focus();
+        return { skip: !!skip, skipText, focused: document.activeElement === skip };
+      });
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(180);
+      const r = await page.evaluate(() => {
+        const mains = Array.from(document.querySelectorAll('main'));
+        const main = document.getElementById('main-content');
+        return {
+          mainCount: mains.length,
+          tag: main ? main.tagName : null,
+          tabindex: main ? main.getAttribute('tabindex') : null,
+          layoutInMain: !!(main && main.querySelector('#layout-content')),
+          topbarInMain: !!(main && main.querySelector('#topbar')),
+          activeId: document.activeElement ? document.activeElement.id : null,
+          hash: window.location.hash,
+        };
+      });
+      const ok = before.skip && before.focused && r.mainCount === 1 && r.tag === 'MAIN' && r.tabindex === '-1' &&
+        r.layoutInMain && !r.topbarInMain && r.activeId === 'main-content' && r.hash === '#main-content';
+      return { ok, detail: JSON.stringify({ before, ...r }) };
+    },
+  },
+  {
+    id: 'UI-0018',
+    route: '/notification/overview',
+    widths: [390, 1440],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const verify = async (name, selector, targetSelector) => {
+        const st = await focusStyle(page, selector, targetSelector);
+        const ring = focusRingOk(st);
+        details[name] = { ...st, contrast: ring.contrast };
+        if (!ring.ok) failures.push(name);
+        return st;
+      };
+      await helpers.gotoRoute(page, '/notification/overview');
+      if (page.viewportSize().width <= 991) {
+        const toggle = page.locator('.mt2026-notification-filter-toggle:visible').first();
+        if (await toggle.count()) {
+          await toggle.click();
+          await page.waitForTimeout(250);
+        }
+      }
+      await page.keyboard.press('Tab');
+      await verify('checkbox', '#filterform-allfilter, .form-check-input[type=checkbox]');
+      await verify('button', '#layout-content button');
+      await verify('link', '#layout-content a[href]');
+
+      await helpers.gotoRoute(page, '/admin/setting/basic');
+      await page.keyboard.press('Tab');
+      await verify('adminInput', '#layout-content input.form-control:not([type="hidden"])');
+
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await page.keyboard.press('Tab');
+      await verify('select2', '#usersearch-status + .select2-container .select2-selection--single');
+      await verify('adminButton', '#layout-content .input-group button[type="submit"]');
+
+      await helpers.gotoRoute(page, '/calendar');
+      await openCalendarEventModal(page);
+      await page.keyboard.press('Tab');
+      await verify('calendarTitle', '#calendarentry-title');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await openMailComposeModal(page);
+      await page.keyboard.press('Tab');
+      const multi = await verify('select2Multi', '.field-createmessage-recipient .select2-search__field', '.select2-selection--multiple');
+      const inner = await page.evaluate(() => {
+        const el = document.querySelector('.field-createmessage-recipient .select2-search__field');
+        if (!el) return { missing: true };
+        const cs = getComputedStyle(el);
+        return { outlineStyle: cs.outlineStyle, boxShadow: cs.boxShadow };
+      });
+      details.select2MultiInner = inner;
+      if (!multi || multi.missing || inner.missing || inner.outlineStyle !== 'none' || inner.boxShadow !== 'none') failures.push('select2MultiInner');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+
+      await helpers.gotoRoute(page, '/notification/overview');
+      await page.keyboard.press('Tab');
+      await page.evaluate(() => {
+        document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+      });
+      const mouseStyle = await focusStyle(page, '#filterform-allfilter, .form-check-input[type=checkbox]');
+      const mouseSuppressed = !!mouseStyle && !mouseStyle.missing &&
+        (mouseStyle.outlineStyle === 'none' || parseFloat(mouseStyle.outlineWidth) === 0);
+      await page.keyboard.press('Tab');
+      const pointerClassCleared = await page.evaluate(() => !document.documentElement.classList.contains('mt2026-pointer-focus'));
+      details.mouseOnly = { suppressed: mouseSuppressed, pointerClassCleared, outlineStatus: mouseStyle && mouseStyle.outlineStyle };
+      if (!mouseSuppressed || !pointerClassCleared) failures.push('mouseOnly');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0019',
+    route: '/mail/mail/index',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const checkRoute = async (route) => {
+        await helpers.gotoRoute(page, route);
+        if (route.indexOf('/mail') === 0) {
+          await page.waitForSelector('.messagePreviewEntry.selected', { timeout: 10000 }).catch(() => {});
+          await page.waitForTimeout(350);
+        }
+        const h = await collectHeadings(page);
+        const realH1 = await page.evaluate(() => {
+          const el = document.querySelector('#layout-content h1:not([data-mt2026-generated-h1])');
+          return el ? { level: parseInt(el.getAttribute('aria-level'), 10) || 1, count: document.querySelectorAll('h1').length } : null;
+        });
+        const ok = h.list.length > 0 && h.oneCount === 1 && h.maxJump <= 1 && h.h1Count <= 1 && (!realH1 || realH1.level === 1);
+        details[route] = { ok, oneCount: h.oneCount, maxJump: h.maxJump, h1Count: h.h1Count, realH1, levels: h.levels.slice(0, 12), first: h.list.slice(0, 4) };
+        if (!ok) failures.push(route);
+      };
+      await checkRoute('/dashboard');
+      await checkRoute('/spaces');
+      await checkRoute('/marketplace/browse');
+      await checkRoute('/mail/mail/index');
+
+      const modalCheck = async (name, route, opener) => {
+        await helpers.gotoRoute(page, route);
+        await opener(page);
+        const h = await collectHeadings(page);
+        const title = await page.evaluate(() => {
+          const el = document.getElementById('globalModal-title');
+          if (!el) return null;
+          return { level: parseInt(el.getAttribute('aria-level'), 10) || parseInt(el.tagName.charAt(1), 10), aria: el.getAttribute('aria-level') };
+        });
+        const last = h.levels.length ? h.levels[h.levels.length - 1] : 0;
+        const ok = h.list.length > 0 && h.oneCount === 1 && h.maxJump <= 1 && !!title && !!title.aria && title.level === last && title.level <= 4;
+        details[name] = { ok, oneCount: h.oneCount, maxJump: h.maxJump, title, last, levels: h.levels };
+        if (!ok) failures.push(name);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+      };
+      await modalCheck('mailModal', '/mail/mail/index', openMailComposeModal);
+      await modalCheck('calendarModal', '/calendar', openCalendarEventModal);
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0020',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const results = [];
+      const pairs = [['#mobile-spaces-btn', '#mobile-spaces-sheet'], ['#mobile-more-btn', '#mobile-more-sheet']];
+      for (const [btn, sheet] of pairs) {
+        const before = await page.evaluate((sheet) => {
+          const s = document.querySelector(sheet);
+          return { exists: !!s, ariaModal: s ? s.getAttribute('aria-modal') : null };
+        }, sheet);
+        await page.click(btn);
+        await page.waitForTimeout(180);
+        const open = await page.evaluate(({ sheet }) => {
+          const s = document.querySelector(sheet);
+          return {
+            open: s.classList.contains('open'),
+            ariaHidden: s.getAttribute('aria-hidden'),
+            sheetInert: s.hasAttribute('inert'),
+            inertCount: document.querySelectorAll('[inert]').length,
+            mainInert: document.getElementById('main-content')?.hasAttribute('inert') || false,
+            topbarInert: document.getElementById('topbar')?.hasAttribute('inert') || false,
+            focusInside: s.contains(document.activeElement),
+          };
+        }, { sheet });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(180);
+        const closed = await page.evaluate(({ btn, sheet }) => {
+          const s = document.querySelector(sheet);
+          return {
+            open: s.classList.contains('open'),
+            ariaHidden: s.getAttribute('aria-hidden'),
+            inertCount: document.querySelectorAll('[inert]').length,
+            activeId: document.activeElement ? document.activeElement.id : null,
+          };
+        }, { btn, sheet });
+        const ok = before.exists && before.ariaModal === 'true' && open.open && open.ariaHidden === 'false' &&
+          !open.sheetInert && open.inertCount > 0 && open.mainInert && open.topbarInert && open.focusInside &&
+          !closed.open && closed.ariaHidden === 'true' && closed.inertCount === 0 && closed.activeId === btn.slice(1);
+        results.push({ sheet, ok, before, open, closed });
+      }
+      return { ok: results.every((r) => r.ok), detail: JSON.stringify(results) };
+    },
+  },
+  {
+    id: 'UI-0025',
+    route: '/mail/mail/index',
+    widths: [320, 390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const verify = async (name, selector, opts = {}) => {
+        const r = await auditLabeledField(page, selector, opts);
+        const ok = !r.missing && r.labelVisible && r.associated && r.controlVisible &&
+          (!opts.required || (r.required && r.cue)) && (!opts.help || r.described >= 1) &&
+          !r.overflow && (r.leftDelta === null || r.leftDelta <= 16);
+        details[name] = { ok, ...r };
+        if (!ok) failures.push(name);
+      };
+
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry.selected', { timeout: 10000 }).catch(() => {});
+      await verify('mailSearch', '.mt2026-mail-search-input');
+      await openMailComposeModal(page);
+      await verify('mailRecipient', '#createmessage-recipient', { required: true });
+      await verify('mailSubject', '#createmessage-title');
+      await verify('mailMessage', '#createmessage-message', { required: true });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+
+      await helpers.gotoRoute(page, '/people');
+      const inviteBtn = page.locator('.mt2026-people-invite-mobile .btn:visible, .mt2026-people-invite-btn .btn:visible').first();
+      if (await inviteBtn.count()) {
+        await inviteBtn.click();
+        await page.waitForSelector('.modal.show', { timeout: 10000 });
+        await page.waitForTimeout(350);
+        await verify('inviteEmails', '#emails', { required: true, help: true });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+      } else {
+        failures.push('inviteButtonMissing');
+      }
+
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await verify('adminUserSearch', '#usersearch-freetext');
+      await verify('adminUserStatus', '#usersearch-status');
+
+      await helpers.gotoRoute(page, '/admin/space');
+      await verify('adminSpaceSearch', '#spacesearch-freetext');
+      await verify('adminSpaceVisibility', '#spacesearch-visibility');
+
+      await helpers.gotoRoute(page, '/s/gracebaptist/space/manage/member');
+      await verify('memberSearch', '#membershipsearch-freetext');
+      await verify('memberGroup', '#membershipsearch-group_id');
+
+      await helpers.gotoRoute(page, '/admin/setting/topics');
+      await verify('topicAdd', '#addtopicform-name', { required: true });
+      await verify('topicVisibility', '#topicsettingsform-pickervisibility', { help: true });
+
+      await helpers.gotoRoute(page, '/mail/tag/manage');
+      await verify('mailTagAdd', '#messagetag-name');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0022',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const tzPattern = /,\s*\d{1,2}:\d{2}\s*[AP]M\s+[A-Z]{2,5}$/;
+      const failures = [];
+      const collectTimes = (target) => target.evaluate(() => Array.from(document.querySelectorAll('time[datetime]')).map((el) => ({
+        datetime: el.getAttribute('datetime'),
+        text: (el.textContent || '').trim().replace(/\s+/g, ' '),
+        title: el.getAttribute('title') || '',
+        aria: el.getAttribute('aria-label') || '',
+      })));
+      const baseTimes = await collectTimes(page);
+      if (!baseTimes.length) failures.push('no dashboard times');
+      for (const t of baseTimes) {
+        if (!t.title || t.title !== t.aria || !tzPattern.test(t.title)) failures.push('dashboard label ' + t.datetime);
+      }
+
+      const state = await page.context().storageState();
+      const tokyoContext = await page.context().browser().newContext({
+        ignoreHTTPSErrors: true,
+        storageState: state,
+        viewport: { width: 1440, height: 900 },
+        colorScheme: 'light',
+        timezoneId: 'Asia/Tokyo',
+      });
+      let tokyoTimes = [];
+      try {
+        const tokyoPage = await tokyoContext.newPage();
+        await tokyoPage.goto(helpers.baseUrl + '/dashboard', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await tokyoPage.waitForTimeout(900);
+        tokyoTimes = await collectTimes(tokyoPage);
+      } finally {
+        await tokyoContext.close();
+      }
+      const tokyoMap = new Map(tokyoTimes.map((t) => [t.datetime + '|' + t.text, t]));
+      for (const t of baseTimes) {
+        const other = tokyoMap.get(t.datetime + '|' + t.text);
+        if (!other || other.title !== t.title || other.aria !== t.aria || other.text !== t.text) failures.push('tokyo mismatch ' + t.datetime);
+        if (/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t.text) && !t.title.startsWith(t.text)) failures.push('visible mismatch ' + t.datetime);
+      }
+
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry time[datetime]', { timeout: 10000 }).catch(() => {});
+      const mail = await page.evaluate(() => ({
+        list: Array.from(document.querySelectorAll('.messagePreviewEntry time')).map((el) => ({
+          text: (el.textContent || '').trim(),
+          datetime: el.getAttribute('datetime'),
+          title: el.getAttribute('title') || '',
+          aria: el.getAttribute('aria-label') || '',
+        })),
+        related: Array.from(document.querySelectorAll('.conversation-date-badge time, .conversation-entry-time time')).map((el) => ({
+          text: (el.textContent || '').trim(),
+          datetime: el.getAttribute('datetime'),
+          title: el.getAttribute('title') || '',
+          aria: el.getAttribute('aria-label') || '',
+        })),
+      }));
+      if (!mail.list.length) failures.push('mail list missing');
+      for (const t of mail.list) {
+        if (!t.datetime || isNaN(Date.parse(t.datetime))) failures.push('mail datetime ' + t.text);
+        if (!/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t.text)) failures.push('mail visible ' + t.text);
+        if (!t.title || t.aria !== t.title || !tzPattern.test(t.title) || !t.title.startsWith(t.text)) failures.push('mail label ' + t.text);
+      }
+      if (!mail.related.length) failures.push('mail related missing');
+      for (const t of mail.related) {
+        if (!t.datetime || isNaN(Date.parse(t.datetime)) || !t.title || t.aria !== t.title || !tzPattern.test(t.title)) failures.push('mail related ' + t.text);
+      }
+
+      await helpers.gotoRoute(page, '/admin/user/list');
+      const admin = await page.evaluate(() => Array.from(document.querySelectorAll('table tbody td time')).map((el) => ({
+        text: (el.textContent || '').trim(),
+        datetime: el.getAttribute('datetime'),
+        title: el.getAttribute('title') || '',
+        aria: el.getAttribute('aria-label') || '',
+      })));
+      if (!admin.length) failures.push('admin last login missing');
+      for (const t of admin) {
+        if (!t.datetime || isNaN(Date.parse(t.datetime)) || !t.title || t.aria !== t.title || !tzPattern.test(t.title)) failures.push('admin label ' + t.text);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures: failures.slice(0, 8), base: baseTimes.length, tokyo: tokyoTimes.length, mail: mail.list.length, admin: admin.length }) };
+    },
+  },
+  {
+    id: 'UI-0023',
+    route: '/admin/setting/basic',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const inspectForm = (selector) => page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return { missing: true };
+        const form = el.closest('form');
+        const ev = window.jQuery.Event('beforeunload');
+        window.jQuery(window).trigger(ev);
+        return {
+          addition: form ? form.getAttribute('data-ui-addition') : null,
+          state: form && window.jQuery ? window.jQuery(form).data('state') : null,
+          result: ev.result || '',
+          value: el.value,
+        };
+      }, selector);
+      const testForm = async (name, route, selector, nextValue) => {
+        await helpers.gotoRoute(page, route);
+        await page.waitForSelector(selector, { state: 'visible', timeout: 10000 });
+        const before = await inspectForm(selector);
+        const input = page.locator(selector);
+        await input.fill(nextValue !== undefined ? String(nextValue) : String(before.value) + 'X');
+        await input.press('Tab');
+        await page.waitForTimeout(300);
+        const after = await inspectForm(selector);
+        await input.fill(String(before.value));
+        await input.press('Tab');
+        await page.waitForTimeout(250);
+        const reverted = await inspectForm(selector);
+        const ok = !before.missing && !!before.addition && before.addition.split(/\s+/).includes('acknowledgeForm') &&
+          !before.state && !!after.state && !!after.result && !reverted.state && !reverted.result;
+        details[name] = { ok, before, after, reverted };
+        if (!ok) failures.push(name);
+      };
+      await testForm('basicName', '/admin/setting/basic', '#basicsettingsform-name');
+      await testForm('spaceName', '/s/gracebaptist/space/manage', '#space-name');
+      await testForm('mailConfig', '/mail/config', '#config-userconversationrestriction', '2');
+      await testForm('adminAdvanced', '/admin/setting/advanced', '#filesettingsform-allowedextensions', 'txt');
+      await testForm('themeConfig', '/modern-theme/config', '#peopleNavLabel');
+      await helpers.gotoRoute(page, '/people');
+      const search = await page.evaluate(() => {
+        const form = document.querySelector('form.form-search');
+        if (!form) return { missing: true };
+        const ev = window.jQuery.Event('beforeunload');
+        window.jQuery(window).trigger(ev);
+        return { state: window.jQuery(form).data('state'), result: ev.result || '', addition: form.getAttribute('data-ui-addition') };
+      });
+      details.searchForm = search;
+      if (search.missing || search.state || search.result) failures.push('searchForm');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0024',
+    route: '/people?keyword=zzzz-nope-987',
+    widths: [320, 390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      const failures = [];
+      const width = await page.evaluate(() => window.innerWidth);
+      const resetInfo = await page.evaluate(() => {
+        const el = document.querySelector('.mt2026-people-empty-reset');
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return { visible: r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden', href: el.getAttribute('href'), text: el.textContent.trim() };
+      });
+      if (width < 992) {
+        if (!resetInfo || !resetInfo.visible || !/Reset/.test(resetInfo.text) || resetInfo.href !== '/people') failures.push('mobileReset');
+        await page.click('#mt2026-search-fab');
+        await page.waitForTimeout(250);
+        const first = await page.evaluate(() => ({
+          open: document.querySelector('#mt2026-search-overlay').classList.contains('open'),
+          value: document.querySelector('#mt2026-search-overlay input[name="keyword"]').value,
+        }));
+        if (!first.open || first.value !== 'zzzz-nope-987') failures.push('overlayPrefill');
+        await page.click('#mt2026-search-back');
+        await page.waitForTimeout(150);
+        await page.click('#mt2026-search-fab');
+        await page.waitForTimeout(150);
+        const retained = await page.evaluate(() => document.querySelector('#mt2026-search-overlay input[name="keyword"]').value);
+        if (retained !== 'zzzz-nope-987') failures.push('overlayRetain');
+        await page.click('#mt2026-search-back');
+        await page.waitForTimeout(150);
+        await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('.mt2026-people-empty-reset')]);
+        await page.waitForTimeout(900);
+      } else {
+        if (resetInfo && resetInfo.visible) failures.push('desktopExtraReset');
+        const desktopReset = page.locator('a[aria-label="Reset filters"]:visible').first();
+        if (await desktopReset.count() !== 1 || (await desktopReset.getAttribute('href')) !== '/people') failures.push('desktopReset');
+        await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), desktopReset.click()]);
+        await page.waitForTimeout(900);
+      }
+      const after = await page.evaluate(() => ({
+        path: location.pathname + location.search,
+        noResults: document.body.innerText.includes('No results found!'),
+        cards: document.querySelectorAll('#layout-content .card-people').length,
+      }));
+      if (after.path !== '/people' || after.noResults || after.cards < 1) failures.push('resetResult');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, width, resetInfo, after }) };
+    },
+  },
+  {
+    id: 'UI-0026',
+    route: '/calendar',
+    widths: [1440, 390, 320],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const pattern = '**/calendar/global/load-ajax*';
+      const width = await page.evaluate(() => window.innerWidth);
+      if (width <= 320) await page.setViewportSize({ width: 320, height: 640 });
+      let delayed = true;
+      await page.route(pattern, async (route) => {
+        if (!delayed) return route.continue();
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        await route.continue();
+      });
+      await page.goto(helpers.baseUrl + '/calendar?mt2026_regression=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForTimeout(400);
+      await page.waitForSelector('#calendar-overview-loader .hh-loader', { state: 'visible', timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(200);
+      const loading = await page.evaluate(() => ({
+        loader: !!document.querySelector('#calendar-overview-loader .hh-loader'),
+        empty: !!document.querySelector('.mt2026-calendar-empty'),
+      }));
+      if (!loading.loader || loading.empty) failures.push('loadingState');
+      details.loading = loading;
+      await page.waitForFunction(() => !document.querySelector('#calendar-overview-loader .hh-loader'), null, { timeout: 7000 });
+      await page.waitForTimeout(350);
+      const loaded = await page.evaluate(() => {
+        const empty = document.querySelector('.mt2026-calendar-empty');
+        const create = document.querySelector('.fc-create-button');
+        const r = create ? create.getBoundingClientRect() : null;
+        return {
+          empty: empty ? empty.textContent.trim() : '',
+          error: !!document.querySelector('.mt2026-calendar-load-error'),
+          createVisible: !!r && r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight,
+          createTop: r ? Math.round(r.top) : null,
+        };
+      });
+      details.loaded = loaded;
+      if (!/Add one with the \+ button/.test(loaded.empty) || loaded.error) failures.push('loadedCopy');
+      if (width <= 767 && !loaded.createVisible) failures.push('createOffscreen');
+      delayed = false;
+      await page.unroute(pattern);
+
+      let abort = true;
+      await page.route(pattern, async (route) => {
+        if (abort) await route.abort('failed');
+        else await route.continue();
+      });
+      await page.click('.fc-next-button');
+      await page.waitForSelector('.mt2026-calendar-load-error', { timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(250);
+      const failed = await page.evaluate(() => {
+        const loader = document.querySelector('#calendar-overview-loader');
+        const retry = document.querySelector('.mt2026-calendar-retry');
+        const r = retry ? retry.getBoundingClientRect() : null;
+        return {
+          loaderEmpty: !!loader && loader.children.length === 0 && !(loader.textContent || '').trim(),
+          empty: !!document.querySelector('.mt2026-calendar-empty'),
+          error: !!document.querySelector('.mt2026-calendar-load-error[role="alert"]'),
+          retryVisible: !!r && r.width > 0 && r.height > 0,
+        };
+      });
+      details.failed = failed;
+      if (!failed.loaderEmpty || failed.empty || !failed.error || !failed.retryVisible) failures.push('failureState');
+      abort = false;
+      await page.unroute(pattern);
+      await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('.mt2026-calendar-retry')]);
+      await page.waitForTimeout(1200);
+      const retried = await page.evaluate(() => ({
+        error: !!document.querySelector('.mt2026-calendar-load-error'),
+        loader: (document.querySelector('#calendar-overview-loader')?.textContent || '').trim(),
+        toolbar: !!document.querySelector('.fc-toolbar'),
+      }));
+      details.retried = retried;
+      if (retried.error || retried.loader || !retried.toolbar) failures.push('retry');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, width, details }) };
+    },
+  },
+  {
+    id: 'UI-0027',
+    route: '/admin/user/list?UserSearch%5BfreeText%5D=zzzz-nope-987',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const checkGrid = async (name, route, expectedPath) => {
+        await helpers.gotoRoute(page, route);
+        const before = await page.evaluate(() => {
+          const el = document.querySelector('.mt2026-grid-reset');
+          if (!el) return { found: false };
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return {
+            found: true,
+            visible: r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden',
+            text: el.textContent.trim(),
+            href: el.getAttribute('href'),
+            empty: (document.querySelector('.grid-view .empty')?.textContent || '').includes('No results found'),
+          };
+        });
+        let after = {};
+        if (before.found) {
+          await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('.mt2026-grid-reset')]);
+          await page.waitForTimeout(800);
+          after = await page.evaluate(() => ({
+            path: location.pathname + location.search,
+            rows: document.querySelectorAll('.grid-view tbody tr').length,
+            empty: !!document.querySelector('.grid-view .empty'),
+          }));
+        }
+        const ok = before.found && before.visible && /Reset/.test(before.text) && before.empty &&
+          after.path === expectedPath && after.rows > 0 && !after.empty;
+        details[name] = { ok, before, after };
+        if (!ok) failures.push(name);
+      };
+      await checkGrid('user', '/admin/user/list?UserSearch%5BfreeText%5D=zzzz-nope-987', '/admin/user/list');
+      await checkGrid('space', '/admin/space?SpaceSearch%5BfreeText%5D=zzzz-nope-987', '/admin/space');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0028',
+    route: '/modern-theme/config',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      const info = await page.evaluate(() => {
+        const h1s = Array.from(document.querySelectorAll('h1'));
+        const visible = h1s.filter((h) => {
+          const r = h.getBoundingClientRect();
+          const s = getComputedStyle(h);
+          return r.width > 1 && r.height > 1 && s.display !== 'none' && s.visibility !== 'hidden' && !h.closest('.sr-only,.visually-hidden');
+        });
+        return { title: document.title, h1Count: h1s.length, visibleH1: visible.map((h) => h.textContent.trim()) };
+      });
+      const ok = /Modern Theme/.test(info.title) && info.visibleH1.length === 1 && /Modern Theme/.test(info.visibleH1[0]);
+      return { ok, detail: JSON.stringify(info) };
+    },
+  },
+  {
+    id: 'UI-0030',
+    route: '/modern-theme/config',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const activeInfo = () => page.evaluate(() => {
+        const els = Array.from(document.querySelectorAll('#admin-menu a, .mt2026-admin-sidebar a'));
+        return els.filter((a) => {
+          const r = a.getBoundingClientRect();
+          const s = getComputedStyle(a);
+          return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden' &&
+            (a.classList.contains('active') || a.getAttribute('aria-current') === 'page');
+        }).map((a) => ({
+          href: a.getAttribute('href'),
+          text: a.textContent.trim().replace(/\s+/g, ' '),
+          active: a.classList.contains('active'),
+          current: a.getAttribute('aria-current'),
+        }));
+      });
+      for (const route of ['/modern-theme/config', '/mail/config', '/calendar/config']) {
+        await helpers.gotoRoute(page, route);
+        const info = await activeInfo();
+        details[route] = info;
+        if (!info.some((i) => i.href === '/admin/module' && i.active && i.current === 'page' && /Modules/.test(i.text))) {
+          failures.push(route);
+        }
+      }
+      for (const [route, href] of [['/admin/module/list', '/admin/module'], ['/admin/setting/design', '/admin/setting']]) {
+        await helpers.gotoRoute(page, route);
+        const info = await activeInfo();
+        details[route] = info;
+        if (!info.some((i) => i.href === href && i.active)) failures.push(route);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0028-routes',
+    route: '/mail/config',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const expected = {
+        '/mail/mail/index': 'Messages',
+        '/mail/config': 'Messenger Settings',
+        '/mail/tag/manage': 'Manage conversation tags',
+        '/notification/overview': 'Notification Overview',
+        '/notification/admin/defaults': 'Notifications',
+        '/calendar/config': 'Calendar Settings',
+        '/usermap/map': 'User Location Map',
+        '/usermap/admin/index': 'User Location Map Settings',
+        '/sermonaudio/admin': 'SermonAudio Settings',
+        '/dark-mode/admin': 'Dark Mode Settings',
+        '/admin/setting/topics': 'Topics',
+        '/admin/information': 'Information',
+        '/cfiles/config': 'Files Settings',
+        '/birthday/config': 'Birthday Settings',
+        '/family/config': 'Family Settings',
+        '/activity/admin/defaults': 'E-Mail Summaries',
+        '/marketplace/browse': 'Marketplace',
+        '/updater/admin': 'Updater Settings',
+        '/modern-theme/config': 'Modern Theme Settings',
+      };
+      const failures = [];
+      for (const [route, label] of Object.entries(expected)) {
+        await helpers.gotoRoute(page, route);
+        const info = await page.evaluate(() => {
+          const siteMeta = document.querySelector('meta[name="application-name"]');
+          const h1s = Array.from(document.querySelectorAll('h1')).map((h) => ({
+            text: h.textContent.trim().replace(/\s+/g, ' '),
+            visible: (() => {
+              const r = h.getBoundingClientRect();
+              const s = getComputedStyle(h);
+              return r.width > 1 && r.height > 1 && s.display !== 'none' && s.visibility !== 'hidden';
+            })(),
+          }));
+          return {
+            title: document.title,
+            site: siteMeta ? siteMeta.getAttribute('content') : '',
+            h1s,
+          };
+        });
+        const rest = info.title.replace(/^\s*\(\d+\)\s*/, '');
+        const titleOk = !!info.site &&
+          info.title.endsWith(' - ' + info.site) &&
+          info.title.includes(label) &&
+          rest !== info.site &&
+          rest !== 'Administration - ' + info.site;
+        const h1 = info.h1s[0];
+        const h1Ok = info.h1s.length === 1 &&
+          !!h1 &&
+          (route === '/mail/mail/index'
+            ? h1.text !== 'Administration' && h1.text !== info.site
+            : h1.text === label);
+        if (!titleOk || !h1Ok) {
+          failures.push({ route, label, title: info.title, h1s: info.h1s, titleOk, h1Ok });
+        }
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures }) };
+    },
+  },
+  {
+    id: 'UI-0030-about',
+    route: '/s/gracebaptist/about',
+    widths: [390, 1440],
+    themes: ['light', 'dark'],
+    check: async (page) => {
+      const info = await page.evaluate(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 1 && r.height > 1 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const menu = document.getElementById('space-main-menu');
+        if (!menu) return { missing: true };
+        const links = Array.from(menu.querySelectorAll('a.list-group-item'));
+        const byHref = (href) => links.filter((a) => a.getAttribute('href') === href && visible(a));
+        const markers = Array.from(menu.querySelectorAll('.active, [aria-current]')).filter(visible).map((el) => ({
+          text: el.textContent.trim().replace(/\s+/g, ' '),
+          href: el.getAttribute('href'),
+          active: el.classList.contains('active'),
+          current: el.getAttribute('aria-current'),
+        }));
+        const about = byHref('/s/gracebaptist/about').map((a) => ({
+          text: a.textContent.trim().replace(/\s+/g, ' '),
+          active: a.classList.contains('active'),
+          current: a.getAttribute('aria-current'),
+        }));
+        return {
+          stream: byHref('/s/gracebaptist/home').length,
+          calendar: byHref('/s/gracebaptist/calendar').length,
+          about,
+          markers,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+      const ok = !info.missing &&
+        info.stream === 1 &&
+        info.calendar === 1 &&
+        info.about.length === 1 &&
+        info.about[0].active &&
+        info.about[0].current === 'page' &&
+        /About/.test(info.about[0].text) &&
+        info.markers.length === 1 &&
+        info.overflow <= 0;
+      return { ok, detail: JSON.stringify(info) };
+    },
+  },
+  {
+    id: 'UI-0004',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const palettes = [
+        'ocean-blue', 'royal-purple', 'forest-green', 'slate-gray',
+        'sunset-orange', 'rose-pink', 'teal-cyan', 'midnight-dark',
+        'warm-amber', 'cobalt-navy', 'ruby-red', 'lavender',
+      ];
+      const failures = [];
+      const details = {};
+      for (const route of ['/dashboard', '/spaces']) {
+        await helpers.gotoRoute(page, route);
+        await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
+        await page.waitForSelector(route === '/dashboard' ? '.wall-entry-header-info' : '.card-space', { state: 'visible', timeout: 15000 });
+        for (const palette of palettes) {
+          const result = await page.evaluate((pal) => {
+            document.documentElement.setAttribute('data-theme', pal);
+            const parse = (value) => {
+              const s = String(value || '').trim();
+              let m = s.match(/^rgba?\(([^)]+)\)$/);
+              if (m) {
+                const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+                if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+              }
+              m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+              if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+              if (s === 'transparent') return [0, 0, 0, 0];
+              return null;
+            };
+            const lum = (rgb) => {
+              const c = rgb.slice(0, 3).map((v) => {
+                const n = v / 255;
+                return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+              });
+              return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+            };
+            const contrast = (fg, bg) => {
+              const l1 = lum(fg); const l2 = lum(bg);
+              return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            };
+            const opaqueBg = (el) => {
+              let node = el;
+              while (node && node.nodeType === 1) {
+                const c = parse(getComputedStyle(node).backgroundColor);
+                if (c && c[3] >= 0.99) return c;
+                node = node.parentElement;
+              }
+              return parse(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1];
+            };
+            const tokenColor = (token) => {
+              const probe = document.createElement('span');
+              probe.style.color = `var(${token})`;
+              probe.style.position = 'absolute';
+              probe.style.visibility = 'hidden';
+              document.body.appendChild(probe);
+              const value = getComputedStyle(probe).color;
+              probe.remove();
+              return parse(value);
+            };
+            const check = (name, el, token) => {
+              if (!el) return { name, missing: true };
+              const cs = getComputedStyle(el);
+              const fg = parse(cs.color);
+              const bg = opaqueBg(el);
+              const ratio = fg && bg ? contrast(fg, bg) : 0;
+              const tokenRgb = token ? tokenColor(token) : null;
+              const delta = tokenRgb && fg ? Math.max(Math.abs(fg[0] - tokenRgb[0]), Math.abs(fg[1] - tokenRgb[1]), Math.abs(fg[2] - tokenRgb[2])) : 999;
+              return { name, color: cs.color, bg: `rgb(${bg[0]},${bg[1]},${bg[2]})`, ratio: Math.round(ratio * 100) / 100, tokenDelta: Math.round(delta * 10) / 10 };
+            };
+            const out = [];
+            if (location.pathname === '/dashboard') {
+              const author = document.querySelector('.wall-entry-header-info > h4 > a:not([class])');
+              const powered = document.querySelector('a[href*="www.humhub.com"]');
+              out.push(check('author', author, '--color-text-accent'));
+              if (powered) out.push(check('powered', powered));
+            } else {
+              out.push(check('cardTitle', document.querySelector('.card-space .card-title'), '--color-text-accent'));
+              out.push(check('cardDetails', document.querySelector('.card-space .card-details')));
+            }
+            return out;
+          }, palette);
+          const key = `${route}:${palette}`;
+          details[key] = result;
+          for (const item of result) {
+            if (item.missing || !(item.ratio >= 4.5)) failures.push(`${key}:${item.name}`);
+          }
+        }
+        await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0031',
+    route: '/spaces',
+    widths: [1440],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const readAction = async (route, selector, text) => {
+        await helpers.gotoRoute(page, route);
+        const info = await page.evaluate(({ selector, text }) => {
+          const els = Array.from(document.querySelectorAll(selector));
+          const el = text ? els.find((e) => e.textContent.trim().includes(text)) : els[0];
+          if (!el) return null;
+          const cs = getComputedStyle(el);
+          return { bg: cs.backgroundColor, color: cs.color, text: el.textContent.trim().replace(/\s+/g, ' ') };
+        }, { selector, text });
+        if (!info) failures.push(`${route}:missing`);
+        return info;
+      };
+      const actions = [
+        ['/spaces', 'a.btn-accent', 'Create Space'],
+        ['/people', 'a.btn-accent', 'Invite new people'],
+        ['/mail/mail/index', '.mt2026-mail-new-btn', 'New message'],
+        ['/calendar', '.fc-create-button', ''],
+        ['/admin/setting/design', 'button.btn-primary', 'Save'],
+        ['/dashboard', '.mt2026-dashboard-composer__action', 'Post'],
+      ];
+      const bgs = [];
+      for (const [route, selector, text] of actions) {
+        const info = await readAction(route, selector, text);
+        details[route] = info;
+        if (info) bgs.push(info.bg);
+      }
+      const codes = bgs.map((b) => {
+        const m = String(b).match(/^rgba?\(([^)]+)\)$/);
+        return m ? m[1].split(/[\s,\/]+/).slice(0, 3).map((n) => Math.round(Number(n))).join(',') : b;
+      });
+      const unified = bgs.length === actions.length && new Set(codes).size === 1 && codes[0] !== '0,0,0';
+      if (!unified) failures.push('fills-differ');
+      await helpers.gotoRoute(page, '/calendar');
+      const calendar = await page.evaluate(() => {
+        const create = document.querySelector('.fc-create-button');
+        const active = document.querySelector('.fc-dayGridMonth-button.active');
+        if (!create || !active) return { missing: true };
+        const csCreate = getComputedStyle(create);
+        const csActive = getComputedStyle(active);
+        return {
+          createBg: csCreate.backgroundColor,
+          activeBg: csActive.backgroundColor,
+          activeBorder: csActive.borderTopColor,
+          activeColor: csActive.color,
+          activePushed: active.getAttribute('aria-pressed'),
+          activeText: active.textContent.trim(),
+        };
+      });
+      details.calendar = calendar;
+      if (calendar.missing || calendar.createBg === calendar.activeBg || calendar.activePushed !== 'true') {
+        failures.push('calendar-toggle');
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0032',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const read = async (route) => {
+        await helpers.gotoRoute(page, route);
+        await page.waitForTimeout(300);
+        return page.evaluate(() => {
+          const parse = (value) => {
+            const s = String(value || '').trim();
+            let m = s.match(/^rgba?\(([^)]+)\)$/);
+            if (m) {
+              const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+              if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+            }
+            m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+            if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+            if (s === 'transparent') return [0, 0, 0, 0];
+            return null;
+          };
+          const token = (name) => {
+            const probe = document.createElement('span');
+            probe.style.cssText = `position:absolute;visibility:hidden;background-color:var(${name});color:var(${name})`;
+            document.body.appendChild(probe);
+            const cs = getComputedStyle(probe);
+            const out = { color: parse(cs.color), bg: parse(cs.backgroundColor) };
+            probe.remove();
+            return out;
+          };
+          const near = (a, b, tol = 8) => a && b && Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) <= tol;
+          const out = { path: location.pathname, dark: document.documentElement.getAttribute('data-bs-theme') === 'dark' };
+          const accent = token('--color-text-accent').color;
+          const muted = token('--color-text-muted').color;
+          const surfaces = {
+            bgPrimary: token('--color-bg-primary').bg,
+            bgSecondary: token('--color-bg-secondary').bg,
+            bgTertiary: token('--color-bg-tertiary').bg,
+          };
+          out.tokens = { accent, muted, surfaces };
+          const author = document.querySelector('.wall-entry-header-info > h4 > a:not([class])');
+          if (author) {
+            const c = parse(getComputedStyle(author).color);
+            out.author = { color: getComputedStyle(author).color, matchesAccent: near(c, accent, 3), isBlueLink: near(c, [124, 180, 248], 2) };
+          }
+          const spaceLink = document.querySelector('.wall-entry-container-link.link-accent');
+          if (spaceLink) {
+            const c = parse(getComputedStyle(spaceLink).color);
+            out.spaceLink = { color: getComputedStyle(spaceLink).color, matchesMuted: near(c, muted, 3), matchesAccent: near(c, accent, 6) };
+          }
+          const card = document.querySelector('.card-space');
+          if (card) {
+            const cardBg = parse(getComputedStyle(card).backgroundColor);
+            const panel = card.querySelector('.card-panel');
+            const banner = card.querySelector('.card-bg-image');
+            const title = card.querySelector('.card-title');
+            out.card = {
+              cardBg: getComputedStyle(card).backgroundColor,
+              panelBg: panel ? getComputedStyle(panel).backgroundColor : null,
+              bannerBg: banner ? getComputedStyle(banner).backgroundColor : null,
+              panelNearCard: panel ? near(parse(getComputedStyle(panel).backgroundColor), cardBg, 8) : false,
+              bannerNearCard: banner ? near(parse(getComputedStyle(banner).backgroundColor), cardBg, 24) : false,
+              bannerIsOldGrey: banner ? near(parse(getComputedStyle(banner).backgroundColor), [207, 207, 207], 2) : false,
+              panelIsOldDark: panel ? near(parse(getComputedStyle(panel).backgroundColor), [34, 34, 34], 2) : false,
+              titleColor: title ? getComputedStyle(title).color : null,
+              titleMatchesAccent: title ? near(parse(getComputedStyle(title).color), accent, 3) : false,
+            };
+          }
+          const profileBanner = document.querySelector('.profile-banner-image-container');
+          if (profileBanner) {
+            out.profileBanner = {
+              bg: getComputedStyle(profileBanner).backgroundColor,
+              matchesTertiary: near(parse(getComputedStyle(profileBanner).backgroundColor), surfaces.bgTertiary, 4),
+            };
+          }
+          return out;
+        });
+      };
+      for (const route of ['/dashboard', '/spaces', '/s/gracebaptist/home', '/s/gracebaptist/about', '/u/rook-qa/']) {
+        const info = await read(route);
+        details[route] = info;
+        if (route === '/dashboard' && info.author) {
+          if (!info.author.matchesAccent) failures.push('author-role');
+          if (info.dark && info.author.isBlueLink) failures.push('author-blue');
+        }
+        if (route === '/dashboard' && info.spaceLink) {
+          if (!info.spaceLink.matchesMuted || (info.dark && info.spaceLink.matchesAccent)) failures.push('space-link-role');
+        }
+        if (route === '/spaces' && info.card) {
+          if (!info.card.panelNearCard || info.card.panelIsOldDark) failures.push('card-panel');
+          if (!info.card.bannerNearCard || info.card.bannerIsOldGrey) failures.push('card-banner');
+          if (!info.card.titleMatchesAccent) failures.push('card-title-role');
+        }
+        if (info.profileBanner && !info.profileBanner.matchesTertiary) failures.push(`profile-banner:${route}`);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0034',
+    route: '/people',
+    widths: [1440, 390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const routes = [
+        ['/people', 'Directory'],
+        ['/mail/mail/index', 'Messages'],
+        ['/calendar', 'Calendar'],
+      ];
+      for (const [route, expectedPill] of routes) {
+        await helpers.gotoRoute(page, route);
+        const r = await page.evaluate((expectedPill) => {
+          const vis = (el) => {
+            if (!el || !el.isConnected) return false;
+            const s = getComputedStyle(el);
+            if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity || '1') <= 0.02) return false;
+            const b = el.getBoundingClientRect();
+            return b.width > 0 && b.height > 0;
+          };
+          const probeColor = (name) => {
+            const el = document.createElement('span');
+            el.style.color = `var(${name})`;
+            document.body.appendChild(el);
+            const c = getComputedStyle(el).color;
+            el.remove();
+            return c;
+          };
+          const activeLinks = Array.from(document.querySelectorAll('#top-menu-nav > li > a.active')).filter(vis);
+          const ariaLinks = Array.from(document.querySelectorAll('#top-menu-nav > li > a[aria-current="page"]')).filter(vis);
+          const topbarActive = Array.from(document.querySelectorAll('#topbar .nav-link.active')).filter(vis);
+          const active = activeLinks[0] || null;
+          const activeClassAttr = active ? (active.getAttribute('class') || '') : '';
+          const pill = document.querySelector('.context-switcher-button .context-label');
+          const icons = Array.from(document.querySelectorAll('#topbar i.fa')).filter(vis);
+          const activeIcons = icons.filter((i) => i.closest('a.active'));
+          const inactiveIcons = icons.filter((i) => !i.closest('a.active'));
+          const duplicateMail = Array.from(document.querySelectorAll('#topbar #icon-messages, #topbar .notifications a[href*="/mail"], #topbar .notifications .mt2026-header-mail-extra')).filter(vis);
+          return {
+            width: window.innerWidth,
+            pillText: pill ? (pill.textContent || '').trim() : '',
+            expectedPill,
+            activeNavCount: activeLinks.length,
+            ariaCurrentCount: ariaLinks.length,
+            topbarActiveCount: topbarActive.length,
+            activeClassAttr,
+            activeClassTokens: (activeClassAttr.match(/\bactive\b/g) || []).length,
+            activeIsAria: !!(active && ariaLinks[0] === active),
+            visibleMailNav: Array.from(document.querySelectorAll('#top-menu-nav a[href*="/mail"]')).some(vis),
+            duplicateMailCount: duplicateMail.length,
+            mailLinkCount: document.querySelectorAll('#topbar a[href*="/mail"]').length,
+            inactiveColors: Array.from(new Set(inactiveIcons.map((i) => getComputedStyle(i).color))),
+            activeColors: Array.from(new Set(activeIcons.map((i) => getComputedStyle(i).color))),
+            textPrimary: probeColor('--color-text-primary'),
+            primaryStrong: probeColor('--color-primary-strong'),
+            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          };
+        }, expectedPill);
+        details[route] = r;
+        if (r.pillText !== expectedPill) failures.push(`${route}:pill:${r.pillText}`);
+        if (r.duplicateMailCount !== 0) failures.push(`${route}:duplicateMail`);
+        if (r.mailLinkCount < 1) failures.push(`${route}:mailMissing`);
+        if (r.overflow) failures.push(`${route}:overflow`);
+        if (r.width >= 992) {
+          if (r.activeNavCount !== 1 || r.ariaCurrentCount !== 1 || r.topbarActiveCount !== 1 || !r.activeIsAria) failures.push(`${route}:activeMarker`);
+          if (r.activeClassTokens !== 1) failures.push(`${route}:duplicateActiveClass`);
+          if (!r.visibleMailNav) failures.push(`${route}:mailNavHidden`);
+          if (r.inactiveColors.length !== 1 || r.inactiveColors[0] !== r.textPrimary) failures.push(`${route}:inactiveIconColor`);
+          if (!r.activeColors.length || r.activeColors.some((c) => c !== r.primaryStrong)) failures.push(`${route}:activeIconColor`);
+        } else if (r.inactiveColors.length && r.inactiveColors.length !== 1) {
+          failures.push(`${route}:mobileIconColor`);
+        }
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0035',
+    route: '/mail/mail/index',
+    widths: [1440, 390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = { source: {}, live: {} };
+      const allowed = [12, 14, 16, 18, 20, 24, 30, 36, 48];
+      const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name);
+        return entry.isDirectory() ? walk(full) : (entry.name.endsWith('.scss') ? [full] : []);
+      });
+      const scssRoot = path.resolve(__dirname, '../../themes/ModernTheme/scss/humhub');
+      const badSource = [];
+      for (const file of walk(scssRoot)) {
+        const src = fs.readFileSync(file, 'utf8');
+        const decl = /(?<![$\w-])font-size\s*:\s*([^;{}]+);/g;
+        let m;
+        while ((m = decl.exec(src))) {
+          const px = /(-?\d*\.?\d+)px/g;
+          let p;
+          while ((p = px.exec(m[1]))) {
+            const value = Number(p[1]);
+            if (value !== 0 && (!allowed.includes(value) || value < 12)) {
+              badSource.push(`${path.relative(scssRoot, file)}:${value}px`);
+            }
+          }
+        }
+      }
+      details.source = { bad: badSource };
+      if (badSource.length) failures.push('sourceScale');
+
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry.selected', { timeout: 10000 }).catch(() => {});
+      await page.waitForTimeout(350);
+      if (await page.locator('.mail-conversation-entry .conversation-entry-time:visible').count() === 0) {
+        const entry = page.locator('.messagePreviewEntry.selected, .messagePreviewEntry').first();
+        if (await entry.count()) {
+          await entry.click();
+          await page.waitForSelector('.mail-conversation-entry .conversation-entry-time:visible', { timeout: 8000 }).catch(() => {});
+        }
+      }
+      const mail = await page.evaluate(() => {
+        const sizes = (sel) => Array.from(document.querySelectorAll(sel))
+          .filter((el) => {
+            const s = getComputedStyle(el);
+            const b = el.getBoundingClientRect();
+            return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+          })
+          .slice(0, 6)
+          .map((el) => parseFloat(getComputedStyle(el).fontSize));
+        return {
+          timestamps: sizes('.mail-conversation-entry .conversation-entry-time'),
+          content: sizes('.mail-conversation-entry .conversation-entry-content'),
+          nav: sizes('#top-menu-nav > li > a'),
+          body: parseFloat(getComputedStyle(document.body).fontSize),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      details.live.mail = mail;
+      if (!mail.timestamps.length || mail.timestamps.some((v) => v < 12 || !allowed.includes(v))) failures.push('mailTimestamp');
+      if (!mail.content.length || mail.content.some((v) => !allowed.includes(v) || v < 14)) failures.push('mailContent');
+      if (!allowed.includes(mail.body) || mail.body < 12) failures.push('bodySize');
+      if (mail.nav.length && mail.nav.some((v) => v !== 14)) failures.push('navSize');
+      if (mail.overflow) failures.push('mailOverflow');
+
+      for (const [route, label] of [['/s/gracebaptist/home', 'home'], ['/dashboard', 'dashboard']]) {
+        await helpers.gotoRoute(page, route);
+        const r = await page.evaluate(() => {
+          const sizes = (sel) => Array.from(document.querySelectorAll(sel))
+            .filter((el) => {
+              const s = getComputedStyle(el);
+              const b = el.getBoundingClientRect();
+              return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+            })
+            .slice(0, 8)
+            .map((el) => parseFloat(getComputedStyle(el).fontSize));
+          return {
+            streamBody: sizes('.wall-entry-body, .wall-entry-content'),
+            streamMeta: sizes('.wall-entry-header-info > h5 > a, .wall-entry-header-info > h5 time, .wall-entry-header .timestamp'),
+            body: parseFloat(getComputedStyle(document.body).fontSize),
+            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          };
+        });
+        details.live[label] = r;
+        if (!r.streamBody.length || r.streamBody.some((v) => !allowed.includes(v) || v < 14)) failures.push(`${label}:streamBody`);
+        if (!r.streamMeta.length || r.streamMeta.some((v) => !allowed.includes(v) || v < 12)) failures.push(`${label}:streamMeta`);
+        if (!allowed.includes(r.body) || r.body < 12) failures.push(`${label}:body`);
+        if (r.overflow) failures.push(`${label}:overflow`);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0029',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page) => {
+      const cssUrl = await page.evaluate(() => {
+        const link = document.querySelector('link[href*="theme.css"]');
+        return link ? new URL(link.getAttribute('href'), location.href).href : null;
+      });
+      const failures = [];
+      const details = { cssUrl };
+      if (!cssUrl) {
+        failures.push('themeCssLink');
+        return { ok: false, detail: JSON.stringify({ failures, details }) };
+      }
+      const identity = await rawAssetGet(cssUrl, { 'Accept-Encoding': 'identity' });
+      const compressed = await rawAssetGet(cssUrl, { 'Accept-Encoding': 'gzip, br' });
+      const encoding = String(compressed.headers['content-encoding'] || 'identity');
+      details.identity = {
+        status: identity.status,
+        bytes: identity.bytes,
+        encoding: identity.headers['content-encoding'] || 'identity',
+      };
+      details.compressed = { status: compressed.status, bytes: compressed.bytes, encoding };
+      if (identity.status !== 200) failures.push('identityStatus');
+      if (compressed.status !== 200) failures.push('compressedStatus');
+      if (!/^(gzip|br)$/i.test(encoding)) failures.push('compressionEncoding');
+      if (!(compressed.bytes > 0 && compressed.bytes < identity.bytes * 0.5)) failures.push('compressionRatio');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0038',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const cdp = await page.context().newCDPSession(page);
+      const failures = [];
+      const details = {};
+      const setSafeAreaBottom = async (bottom) => {
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+          insets: { top: 0, bottom, left: 0, right: 0 },
+        });
+      };
+      try {
+        await setSafeAreaBottom(34);
+        await helpers.gotoRoute(page, '/dashboard');
+        await page.waitForTimeout(350);
+        const m = await page.evaluate(() => {
+          const nav = document.querySelector('#mt2026-mobile-nav');
+          if (!nav) return { navFound: false };
+          const nr = nav.getBoundingClientRect();
+          const ns = getComputedStyle(nav);
+          const pad = parseFloat(ns.paddingBottom) || 0;
+          const after = getComputedStyle(document.body, '::after');
+          const labels = Array.from(nav.querySelectorAll('.nav-label')).map((el) => {
+            const r = el.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const rr = range.getBoundingClientRect();
+            return {
+              text: el.textContent.trim(),
+              clientH: el.clientHeight,
+              scrollH: el.scrollHeight,
+              top: r.top,
+              bottom: r.bottom,
+              rangeBottom: rr.bottom,
+              flexShrink: getComputedStyle(el).flexShrink,
+            };
+          });
+          return {
+            navFound: true,
+            width: innerWidth,
+            height: innerHeight,
+            nav: { top: nr.top, bottom: nr.bottom, height: nr.height, paddingBottom: pad, zIndex: ns.zIndex },
+            after: { zIndex: after.zIndex },
+            labels,
+          };
+        });
+        details.dashboard = m;
+        if (!m.navFound) failures.push('navMissing');
+        if (m.labels && m.labels.length !== 5) failures.push('labelCount');
+        if (m.nav) {
+          if (m.nav.height < 89) failures.push('navHeight');
+          if (m.nav.bottom < m.height - 1) failures.push('navNotFlushBottom');
+          if (m.nav.paddingBottom < 33) failures.push('safeAreaPadding');
+          if (Number(m.after.zIndex) >= Number(m.nav.zIndex)) failures.push('afterAboveNav');
+        }
+        for (const l of m.labels || []) {
+          if (l.clientH < 15 || l.clientH < l.scrollH - 0.5) failures.push('labelClipped:' + l.text);
+          if (l.rangeBottom > l.bottom + 0.75) failures.push('labelRangeClipped:' + l.text);
+          if (m.nav && l.bottom > m.nav.bottom - m.nav.paddingBottom + 0.75) failures.push('labelBelowContent:' + l.text);
+        }
+      } finally {
+        await setSafeAreaBottom(0).catch(() => {});
+        await cdp.detach().catch(() => {});
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
+  {
+    id: 'UI-0039',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      await page.locator('.conversation-edit-button:visible').first().click();
+      await page.waitForSelector('.modal.show .ProseMirror', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const before = await page.evaluate(() => {
+        const menubar = document.querySelector('.modal.show .ProseMirror-menubar');
+        return menubar ? getComputedStyle(menubar).display : null;
+      });
+      await page.locator('.modal.show .ProseMirror').first().click();
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const modal = document.querySelector('.modal.show .modal-content');
+        const body = modal.querySelector('.modal-body');
+        const menubar = modal.querySelector('.ProseMirror-menubar');
+        const br = body.getBoundingClientRect();
+        const mr = menubar ? menubar.getBoundingClientRect() : null;
+        const triggers = [...modal.querySelectorAll('.ProseMirror-menubar .ProseMirror-menu-trigger, .ProseMirror-menubar .ProseMirror-menu-dropdown')]
+          .filter((e) => {
+            const cs = getComputedStyle(e);
+            const rect = e.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 1 && rect.height > 1;
+          });
+        return {
+          menubarDisplay: menubar ? getComputedStyle(menubar).display : null,
+          menubarHeight: mr ? mr.height : null,
+          menubarRight: mr ? mr.right : null,
+          bodyRight: br.right,
+          bodyScrollWidth: body.scrollWidth,
+          bodyClientWidth: body.clientWidth,
+          docScrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+          hiddenDnoneVisible: [...modal.querySelectorAll('.ProseMirror-menubar .d-none')].filter((e) => getComputedStyle(e).display !== 'none').length,
+          triggerCount: triggers.length,
+        };
+      });
+      const ok = before === 'none'
+        && r.menubarDisplay !== 'none'
+        && r.menubarHeight !== null && r.menubarHeight <= 64
+        && r.menubarRight !== null && r.menubarRight <= r.bodyRight + 1
+        && r.bodyScrollWidth <= r.bodyClientWidth + 1
+        && r.docScrollWidth <= r.innerWidth + 1
+        && r.hiddenDnoneVisible === 0
+        && r.triggerCount > 0;
+      return { ok, detail: JSON.stringify({ beforeDisplay: before, ...r }) };
+    },
+  },
+  {
+    id: 'UI-0040',
+    route: '/dashboard',
+    widths: [390],
+    check: async (page) => {
+      await openDashboardComments(page);
+      const selected = await page.evaluate(() => {
+        const links = [...document.querySelectorAll('.single-comment a[data-action-click="comment.toggleComment"]')]
+          .filter((a) => {
+            const cs = getComputedStyle(a);
+            const r = a.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden'
+              && r.width > 1 && r.height > 1
+              && !a.querySelector('.mt2026-thread-chevron');
+          });
+        if (!links.length) return false;
+        links[0].setAttribute('data-ui0040-reply', '1');
+        return true;
+      });
+      if (!selected) return { ok: false, detail: 'no plain Reply link visible' };
+      await page.locator('[data-ui0040-reply="1"]').click();
+      await page.waitForTimeout(1000);
+      const r = await page.evaluate(() => {
+        const active = document.activeElement;
+        const form = active && active.closest ? active.closest('.comment_create') : null;
+        const cs = form ? getComputedStyle(form) : null;
+        const rect = form ? form.getBoundingClientRect() : null;
+        return {
+          hasForm: !!form,
+          activeTag: active ? active.tagName : null,
+          showOnMobile: form ? form.classList.contains('show-on-mobile') : false,
+          height: rect ? rect.height : null,
+          opacity: cs ? cs.opacity : null,
+          display: cs ? cs.display : null,
+          docScrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        };
+      });
+      const ok = r.hasForm
+        && r.showOnMobile
+        && r.height !== null && r.height > 20
+        && r.opacity !== '0'
+        && r.display !== 'none'
+        && r.docScrollWidth <= r.innerWidth + 1;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0041',
+    route: '/dashboard',
+    widths: [360, 375],
+    check: async (page) => {
+      const marked = await page.evaluate(() => {
+        const btn = [...document.querySelectorAll('.wall-entry [aria-label="Toggle stream entry menu"], .stream-entry [aria-label="Toggle stream entry menu"]')]
+          .find((e) => {
+            const cs = getComputedStyle(e);
+            const r = e.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 1 && r.height > 1;
+          });
+        if (!btn) return false;
+        btn.setAttribute('data-ui0041', '1');
+        return true;
+      });
+      if (!marked) return { ok: false, detail: 'no visible stream entry menu toggle' };
+      await page.locator('[data-ui0041="1"]').click();
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const menu = document.querySelector('.dropdown-menu.show');
+        if (!menu) return { open: false };
+        const cs = getComputedStyle(menu);
+        const rect = menu.getBoundingClientRect();
+        const top = Math.round(rect.top);
+        const bottom = Math.round(rect.bottom);
+        const left = Math.round(rect.left);
+        const right = Math.round(rect.right);
+        const vh = window.innerHeight;
+        const vw = window.innerWidth;
+        const x = Math.min(Math.max(rect.left + rect.width / 2, 0), vw);
+        const y = Math.min(Math.max(rect.top + 20, 0), vh);
+        const at = document.elementFromPoint(x, y);
+        return {
+          open: true,
+          pos: cs.position,
+          top,
+          bottom,
+          left,
+          right,
+          vh,
+          vw,
+          inVp: top >= 0 && bottom <= vh + 1 && left >= 0 && right <= vw + 1,
+          hit: !!at && (at === menu || menu.contains(at)),
+          cls: menu.className,
+        };
+      });
+      const ok = r.open && r.pos === 'fixed' && r.inVp && r.hit;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0042',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(async () => {
+        var html = document.documentElement;
+        var measure = () => {
+          var rect = (sel) => {
+            var el = document.querySelector(sel);
+            if (!el) return null;
+            var b = el.getBoundingClientRect();
+            return [Math.round(b.top), Math.round(b.bottom), Math.round(b.height)];
+          };
+          return {
+            layout: rect('#layout-content'),
+            header: rect('#mail-conversation-header'),
+            dock: rect('.mt2026-mail-composer-dock'),
+            editor: rect('.mt2026-mail-composer-dock .ProseMirror'),
+            bodyH: Math.round(document.body.getBoundingClientRect().height),
+          };
+        };
+        var snap = () => {
+          var m = measure();
+          return {
+            vvh: getComputedStyle(html).getPropertyValue('--vvh').trim(),
+            layout: m.layout,
+            header: m.header,
+            dock: m.dock,
+            editor: m.editor,
+            bodyH: m.bodyH,
+          };
+        };
+        var before = snap();
+        html.style.setProperty('--vvh', '520px');
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        var kb = measure();
+        html.style.setProperty('--vvh', before.vvh || (window.innerHeight + 'px'));
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        var after = measure();
+        return { before, kb, after };
+      });
+      const topbar = r.before.layout[0];
+      const expected = 520 - topbar;
+      const ok = !!r.kb.layout && Math.abs(r.kb.layout[2] - expected) <= 2 && r.kb.layout[1] <= 521 && !!r.kb.header && r.kb.header[1] <= 521 && !!r.kb.dock && r.kb.dock[1] <= 521 && !!r.kb.editor && r.kb.editor[1] <= 521 && r.kb.bodyH <= 522 && !!r.after.layout && r.after.layout[2] >= r.before.layout[2] - 2 && r.after.layout[1] <= r.before.layout[1] + 2;
+      return { ok, detail: JSON.stringify({ topbar, expected, ...r }) };
+    },
+  },
+  {
+    id: 'UI-0043',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.waitForTimeout(500);
+      const before = await page.evaluate(() => {
+        const back = document.querySelector('.mt2026-mail-spaces-back');
+        const title = document.querySelector('.mt2026-mail-sidebar-title');
+        const burger = title ? title.querySelector('.d-sm-none') : null;
+        const rect = back ? back.getBoundingClientRect() : null;
+        return {
+          back: back ? { href: back.getAttribute('href'), aria: back.getAttribute('aria-label'), display: getComputedStyle(back).display, w: Math.round(rect.width), h: Math.round(rect.height) } : null,
+          burgerVisible: burger ? getComputedStyle(burger).display !== 'none' : false,
+          titleAction: title ? title.getAttribute('data-action-click') : 'no-title',
+          entries: [...document.querySelectorAll('.messagePreviewEntry')].filter(e => e.offsetParent !== null).length,
+          inboxH: Math.round((document.getElementById('inbox') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height),
+        };
+      });
+      await page.locator('.mt2026-mail-sidebar-title').click();
+      await page.waitForTimeout(400);
+      const afterHeading = await page.evaluate(() => {
+        const inbox = document.getElementById('inbox');
+        return {
+          entries: [...document.querySelectorAll('.messagePreviewEntry')].filter(e => e.offsetParent !== null).length,
+          inboxH: inbox ? Math.round(inbox.getBoundingClientRect().height) : 0,
+        };
+      });
+      await page.locator('.mt2026-mail-spaces-back').click();
+      await page.waitForURL(/\/spaces$/, { timeout: 8000 }).catch(() => {});
+      const landed = new URL(page.url()).pathname;
+      const ok = !!before.back
+        && before.back.href === '/spaces'
+        && before.back.display !== 'none'
+        && before.back.w >= 44 && before.back.h >= 44
+        && /back to spaces/i.test(before.back.aria || '')
+        && !before.burgerVisible
+        && before.titleAction === null
+        && before.entries > 0 && before.inboxH > 100
+        && afterHeading.entries === before.entries && afterHeading.inboxH >= before.inboxH - 2
+        && landed === '/spaces';
+      return { ok, detail: JSON.stringify({ before, afterHeading, landed }) };
+    },
+  },
+  {
+    id: 'UI-0044',
+    route: '/mail/mail/index',
+    widths: [1440],
+    check: async (page) => {
+      await page.waitForSelector('#mail-conversation-root .mail-conversation-entry, .mt2026-mail-composer-dock .ProseMirror', { timeout: 15000 });
+      await page.waitForTimeout(1000);
+      const r = await page.evaluate(() => {
+        const dock = document.querySelector('.mt2026-mail-composer-dock');
+        const cs = dock ? getComputedStyle(dock) : null;
+        const rect = dock ? dock.getBoundingClientRect() : null;
+        return {
+          hasConv: document.body.classList.contains('mt2026-mail-has-conversation'),
+          dock: dock ? { display: cs.display, h: Math.round(rect.height), top: Math.round(rect.top), bottom: Math.round(rect.bottom) } : null,
+          vh: window.innerHeight,
+        };
+      });
+      const ok = r.hasConv && !!r.dock && r.dock.display !== 'none' && r.dock.h >= 20 && r.dock.bottom <= r.vh + 1;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0045',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const e = document.getElementById('conversation-tags-root');
+        if (!e) return { found: false };
+        const cs = getComputedStyle(e);
+        return { found: true, styleAttr: e.getAttribute('style'), display: cs.display, h: Math.round(e.getBoundingClientRect().height), badges: e.querySelectorAll('.badge').length };
+      });
+      const wantsHidden = r.found && /display\s*:\s*none/i.test(r.styleAttr || '');
+      const ok = r.found && (!wantsHidden || (r.display === 'none' || r.h === 0));
+      return { ok, detail: JSON.stringify({ wantsHidden, ...r }) };
+    },
+  },
+  {
+    id: 'UI-0046',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('#mail-conversation-create-button', { timeout: 15000 });
+      await page.click('#mail-conversation-create-button');
+      await page.waitForSelector('.modal.show #createmessage-recipient', { timeout: 10000 });
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const label = document.querySelector('.modal.show label[for="createmessage-recipient"]');
+        const after = label ? getComputedStyle(label, '::after').content : null;
+        const span = label ? label.querySelector('.required') : null;
+        return { after, spanText: span ? span.textContent : null, spanDisplay: span ? getComputedStyle(span).display : null };
+      });
+      const ok = r.after === 'none' && r.spanText === '*' && r.spanDisplay !== 'none';
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0047',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      await page.click('.mt2026-mail-settings-btn');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const btn = document.querySelector('.mt2026-mail-settings-btn');
+        const d = document.querySelector('.mt2026-drawer-settings');
+        const h3 = d ? d.querySelector('h3') : null;
+        return {
+          btnAria: btn ? btn.getAttribute('aria-label') : null,
+          btnTitle: btn ? btn.getAttribute('title') : null,
+          drawerAria: d ? d.getAttribute('aria-label') : null,
+          h3: h3 ? h3.textContent.trim() : null,
+        };
+      });
+      const ok = r.btnAria === 'Message settings' && r.btnTitle === 'Message settings'
+        && r.drawerAria === 'Message settings' && r.h3 === 'Message settings';
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0048',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const before = await page.evaluate(() => {
+        const el = document.querySelector('.mail-conversation-entry .conversation-entry-content');
+        return el ? parseFloat(getComputedStyle(el).fontSize) : null;
+      });
+      await page.click('.mt2026-mail-settings-btn');
+      await page.waitForTimeout(400);
+      await page.selectOption('.mt2026-setting-font-scale', '130');
+      await page.waitForTimeout(500);
+      const after = await page.evaluate(() => {
+        const el = document.querySelector('.mail-conversation-entry .conversation-entry-content');
+        const root = document.getElementById('mail-conversation-root');
+        return { font: el ? parseFloat(getComputedStyle(el).fontSize) : null, scale: root ? getComputedStyle(root).getPropertyValue('--mt2026-mail-font-scale').trim() : null };
+      });
+      await page.selectOption('.mt2026-setting-font-scale', '100');
+      const ok = before !== null && after.font !== null && after.scale === '1.3' && after.font >= before * 1.25 && after.font <= before * 1.35;
+      return { ok, detail: JSON.stringify({ before, after }) };
+    },
+  },
+  {
+    id: 'UI-0049',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      await page.click('.mt2026-mail-settings-btn');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const input = document.querySelector('.mt2026-drawer-settings .mt2026-setting-enter-to-send');
+        const row = input ? input.closest('.setting-item') : null;
+        const cs = row ? getComputedStyle(row) : null;
+        return { width: window.innerWidth, found: !!input, rowVisible: !!(row && cs && cs.display !== 'none' && row.getBoundingClientRect().height > 0) };
+      });
+      const ok = r.found && (r.width <= 991 ? !r.rowVisible : r.rowVisible);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0050',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      await page.click('.mt2026-mail-settings-btn');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const box = document.querySelector('.mt2026-drawer-settings .mt2026-setting-formatting-bar');
+        const cs = box ? getComputedStyle(box) : null;
+        const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        return { dark: isDark, border: cs ? cs.borderTopColor : null, checked: box ? box.checked : null };
+      });
+      const expected = r.dark ? 'rgb(148, 163, 184)' : 'rgb(100, 116, 139)';
+      const ok = r.checked === false && r.border === expected;
+      return { ok, detail: JSON.stringify({ expected, ...r }) };
+    },
+  },
+];

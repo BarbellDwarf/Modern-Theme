@@ -12,6 +12,7 @@ use humhub\modules\user\components\PeopleQuery;
 use humhub\modules\user\widgets\PeopleCard;
 use humhub\modules\user\widgets\PeopleFilters;
 use humhub\modules\user\widgets\PeopleHeadingButtons;
+use yii\helpers\Url;
 use yii\web\View;
 
 /* @var $this View */
@@ -32,13 +33,22 @@ CardsAsset::register($this);
 
 </div>
 
-<div class="row cards">
+<div class="mt2026-people-invite-mobile"><?= PeopleHeadingButtons::widget() ?></div>
+
+<div class="row cards" aria-live="polite" aria-atomic="false">
     <?php if (!$people->exists()): ?>
         <div class="col-lg-12">
             <div class="panel panel-default">
                 <div class="panel-body">
-                    <strong><?= Yii::t('UserModule.base', 'No results found!'); ?></strong><br/>
-                    <?= Yii::t('UserModule.base', 'Try other keywords or remove filters.'); ?>
+                    <p role="status" aria-live="polite" class="m-0">
+                        <strong><?= Yii::t('UserModule.base', 'No results found!'); ?></strong><br/>
+                        <?= Yii::t('UserModule.base', 'Try other keywords or remove filters.'); ?>
+                    </p>
+                    <div class="mt2026-people-empty-actions">
+                        <a class="btn btn-danger btn-sm mt2026-people-empty-reset" href="<?= Html::encode(Url::to(['/user/people'])) ?>">
+                            <?= Yii::t('UserModule.base', 'Reset filters') ?>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -52,6 +62,9 @@ CardsAsset::register($this);
 <?php if (!$people->isLastPage()) : ?>
     <?= Html::tag('div', '', [
         'class' => 'cards-end',
+        'role' => 'status',
+        'aria-label' => Yii::t('UserModule.base', 'Loading more people'),
+        'aria-live' => 'polite',
         'data-current-page' => $people->pagination->getPage() + 1,
         'data-total-pages' => $people->pagination->getPageCount(),
         'data-ui-loader' => '',

@@ -201,7 +201,7 @@
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba($bg, 0.3), var(--shadow-sm);
+    box-shadow: 0 0 0 3px color-mix(in srgb, #{$bg} 30%, transparent), var(--shadow-sm);
   }
 }
 

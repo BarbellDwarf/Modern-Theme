@@ -26,6 +26,7 @@
     --color-text-muted:     #a3b1c4; // AA on the tertiary dark surface too
     --color-text-light:     #64748b;
     --color-text-inverse:   #0f172a;
+    --color-text-accent:    color-mix(in srgb, var(--color-primary) 45%, #fff);
 
     // Links
     --color-link:       #7cb4f8;
@@ -35,6 +36,9 @@
     --color-border:       #334155;
     --color-border-light: #1e293b;
     --color-border-dark:  #475569;
+
+    // Focus ring must stay >=3:1 against dark page, card and tertiary surfaces in every palette.
+    --color-focus-ring: color-mix(in srgb, var(--color-primary-strong) 60%, #fff);
 
     // NOTE: --color-primary, --color-secondary, and semantic colors
     // are intentionally NOT overridden here. They must come from the

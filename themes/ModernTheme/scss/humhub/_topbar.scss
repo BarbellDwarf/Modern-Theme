@@ -83,7 +83,7 @@
         align-items: center;
         justify-content: center;
         border-radius: 10px;
-        font-size: 20px;
+        font-size: var(--font-size-xl);
 
         &:focus-visible {
             outline: 2px solid var(--color-primary);
@@ -204,7 +204,7 @@
             min-height: 18px;
             height: auto;
             padding: 1px 6px;
-            font-size: 10px;
+            font-size: var(--font-size-xs);
             font-weight: 600;
             line-height: 1.1;
             font-variant-numeric: tabular-nums;
@@ -284,7 +284,7 @@
         min-width: 18px;
         height: 18px;
         padding: 0 5px;
-        font-size: 10px;
+        font-size: var(--font-size-xs);
         font-weight: 700;
         line-height: 18px;
         border-radius: 999px;
@@ -367,7 +367,7 @@
         #top-menu-nav > li > a {
             padding: 4px 6px;
             white-space: nowrap;
-            font-size: 13px;
+            font-size: var(--font-size-sm);
             line-height: 1.05;
         }
 
@@ -393,7 +393,7 @@
             height: 46px;
             min-height: 46px;
             padding: 0;
-            font-size: 20px;
+            font-size: var(--font-size-xl);
 
             &:focus-visible {
                 outline: 2px solid var(--color-primary);
@@ -446,7 +446,7 @@
         #top-menu-nav > li > a {
             white-space: nowrap;
             padding: 4px 8px;
-            font-size: 13px;
+            font-size: var(--font-size-sm);
             line-height: 1.05;
         }
 
@@ -472,7 +472,7 @@
             height: 46px;
             min-height: 46px;
             padding: 0;
-            font-size: 20px;
+            font-size: var(--font-size-xl);
 
             &:focus-visible {
                 outline: 2px solid var(--color-primary);
@@ -547,6 +547,7 @@ body[data-bs-theme="light"] {
     }
 
     #topbar > .container {
+        position: relative;
         height: 54px;
         min-height: 54px;
         padding-left: 12px;
@@ -558,25 +559,76 @@ body[data-bs-theme="light"] {
         padding-top: calc(54px + env(safe-area-inset-top, 0px)) !important;
     }
 
+    // The HumHub mobile app already insets the WebView below the native status bar via Flutter SafeArea;
+    // applying env(safe-area-inset-top) again adds a blank gap above the brand row.
+    body.device-mobile-app {
+        padding-top: 54px !important;
+    }
+
+    body.device-mobile-app #topbar.topbar {
+        height: 54px !important;
+        padding-top: 0 !important;
+    }
+
     #topbar .topbar-brand {
         flex: 1 1 auto;
         min-width: 0;
         max-width: none;
+        justify-content: center;
 
-        // Custom logo markup is hidden; show the site name as plain text.
+        // Custom logo markup is hidden; show the site logo or centered site name instead.
         > :not(.mt2026-mobile-brand) {
             display: none !important;
         }
 
         .mt2026-mobile-brand {
-            display: block !important;
+            display: -webkit-box !important;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            max-height: 2.3em;
             overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            font-size: 15px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-align: center;
+            font-size: var(--font-size-sm);
+            line-height: 1.15;
             font-weight: 600;
             color: var(--color-text-primary);
             text-decoration: none;
+        }
+
+        .mt2026-mobile-brand--logo {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            width: auto;
+            max-width: 100%;
+            min-width: 44px;
+            min-height: 44px;
+            max-height: 44px;
+            padding: 0 4px;
+            box-sizing: border-box;
+        }
+
+        .mt2026-mobile-brand-logo {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            height: 44px;
+            max-height: 44px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        &.mt2026-mobile-brand-host--logo {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            z-index: 1;
+            flex: 0 0 auto;
+            height: 100%;
+            max-width: calc(100% - 216px);
+            transform: translateX(-50%);
         }
     }
 
@@ -617,7 +669,7 @@ body[data-bs-theme="light"] {
         border-radius: 10px;
         background: transparent;
         color: var(--color-text-primary);
-        font-size: 20px;
+        font-size: var(--font-size-xl);
     }
 
     #search-menu-nav {
@@ -643,13 +695,13 @@ body[data-bs-theme="light"] {
         min-width: 44px;
         height: 44px;
         min-height: 44px;
-        font-size: 20px;
+        font-size: var(--font-size-xl);
     }
 
     #topbar .badge-notifications,
     #topbar #badge-messages {
         min-width: 18px;
-        font-size: 11px !important;
+        font-size: var(--font-size-xs) !important;
         line-height: 1.2;
     }
 
@@ -677,11 +729,13 @@ body[data-bs-theme="light"] {
     }
 
     // Mail and appearance stay reachable from the avatar menu on phones.
-    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra {
+    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra,
+    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra-item {
         display: block;
     }
 
-    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra .dropdown-item {
+    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra .dropdown-item,
+    #topbar .dropdown.account .dropdown-menu .mt2026-account-extra-item .dropdown-item {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -808,6 +862,11 @@ body[data-bs-theme="light"] {
         &:hover {
             background: var(--color-bg-tertiary) !important;
         }
+
+        // Active appearance row: white text on the strong primary keeps AA contrast.
+        &.active {
+            color: #fff !important;
+        }
     }
 }
 
@@ -820,4 +879,93 @@ body[data-bs-theme="light"] {
     outline: 3px solid var(--color-primary, #1e6ad6);
     outline-offset: 2px;
     border-radius: $border-radius-sm;
+}
+
+
+// Desktop/tablet topbar fit: keep all controls on one row at 992-1199px.
+@media (min-width: 992px) and (max-width: 1199px) {
+  #topbar .topbar-brand {
+    max-width: 180px;
+  }
+  #topbar .context-switcher .context-switcher-button {
+    max-width: none;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  #topbar .context-switcher .context-label {
+    max-width: min(180px, 20vw);
+  }
+  #topbar #top-menu-nav {
+    gap: 0;
+  }
+  #topbar #top-menu-nav > li > a {
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: var(--font-size-xs);
+  }
+}
+
+#dropdown-search .dropdown-search-list {
+  max-height: calc(100dvh - var(--hh-fixed-header-height, 60px) - 16px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+// Desktop/tablet topbar breathing room: keep nav items from shrinking beneath
+// their labels and truncate a long site title rather than overflowing it.
+@media (min-width: 992px) and (max-width: 1199px) {
+  #topbar #top-menu-nav > li {
+    flex: 0 0 auto !important;
+  }
+}
+
+#topbar .topbar-brand {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* Keep full site title visible at desktop/tablet widths */
+@media (min-width: 992px) {
+  #topbar .topbar-brand {
+    max-width: min(320px, 28vw);
+  }
+  /* Duplicate unlabelled Messages envelope is removed on desktop; the
+     labelled top-menu Messages item and avatar menu remain available. */
+  #topbar .notifications .mt2026-header-mail-extra {
+    display: none !important;
+  }
+}
+
+/* One semantic icon/action treatment across the whole top bar. */
+#topbar .notifications .btn-group > a,
+#topbar .notifications .dropdown-toggle,
+#topbar .topbar-actions .dropdown-toggle,
+#topbar #search-menu-nav > li > a,
+#topbar #mt2026-mobile-search,
+#topbar #top-menu-nav > li > a,
+#topbar .context-switcher-button {
+  color: var(--color-text-primary) !important;
+}
+
+#topbar .notifications .btn-group > a i,
+#topbar .notifications .dropdown-toggle i,
+#topbar .topbar-actions .dropdown-toggle i,
+#topbar #search-menu-nav > li > a i,
+#topbar #mt2026-mobile-search i,
+#topbar #top-menu-nav > li > a i,
+#topbar .context-switcher-button .context-icon i,
+#topbar .context-switcher-button .context-initial,
+#topbar .context-switcher-button .dropdown-arrow i {
+  color: inherit !important;
+}
+
+#topbar #top-menu-nav > li > a.active,
+#topbar #top-menu-nav > li > a.active i {
+  color: var(--color-primary-strong) !important;
+}
+
+#topbar #top-menu-nav > li > a.active {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
 }

@@ -43,6 +43,10 @@ humhub.module('modernTheme.profileInitials', function(module, require, $) {
 
             $container.addClass('mt2026-has-initials');
             $container.append($('<span class="mt2026-profile-initials" aria-hidden="true"></span>').text(initials));
+            var $link = $image.closest('a');
+            if ($link.length && !$link.attr('aria-label')) {
+                $link.attr('aria-label', $image.attr('alt') || ('Profile picture of ' + name));
+            }
         });
     };
 

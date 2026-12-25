@@ -33,7 +33,78 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         }, 120);
     };
 
+    var contrastTextColor = function(el) {
+        var bg = window.getComputedStyle(el).backgroundColor;
+        var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (!m) return;
+        var rgb = [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)].map(function(v) {
+            v = v / 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        var lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+        var whiteContrast = 1.05 / (lum + 0.05);
+        var darkLum = 0.0089;
+        var darkContrast = (lum + 0.05) / (darkLum + 0.05);
+        var color = whiteContrast >= darkContrast ? '#ffffff' : '#111827';
+        el.style.setProperty('color', color, 'important');
+    };
+
+    var syncSpaceNav = function() {
+        var path = window.location.pathname.replace(/\/+$/, '');
+        var match = path.match(/^\/s\/([^\/]+)\/about$/);
+        if (!match) return;
+        var menu = document.getElementById('space-main-menu');
+        if (!menu) return;
+        var list = menu.querySelector('.list-group') || menu;
+        var aboutHref = '/s/' + match[1] + '/about';
+        var links = Array.prototype.slice.call(list.querySelectorAll('a.list-group-item'));
+        var about = links.filter(function(a) {
+            return a.getAttribute('href') === aboutHref;
+        })[0];
+        if (!about) {
+            about = document.createElement('a');
+            about.className = 'list-group-item';
+            about.setAttribute('href', aboutHref);
+            var icon = document.createElement('i');
+            icon.className = 'fa fa-info-circle';
+            icon.setAttribute('aria-hidden', 'true');
+            about.appendChild(icon);
+            about.appendChild(document.createTextNode('About'));
+            list.appendChild(about);
+        }
+        links.forEach(function(a) {
+            if (a === about) return;
+            a.classList.remove('active');
+            a.removeAttribute('aria-current');
+        });
+        about.classList.add('active');
+        about.setAttribute('aria-current', 'page');
+    };
+
     var setLabels = function() {
+        syncSpaceNav();
+
+        $('.space-acronym').each(function() {
+            contrastTextColor(this);
+        });
+
+        $('.layout-sidebar-container').each(function() {
+            var $sidebar = $(this);
+            var $clone = $sidebar.clone();
+            $clone.find('.footer-nav, .text-center, script, style').remove();
+            var hasText = $clone.text().replace(/\s+/g, ' ').trim().length > 0;
+            var hasWidgets = $sidebar.find('.panel, .card, .widget, iframe, form, img').length > 0;
+            var isEmpty = !hasText && !hasWidgets;
+            $sidebar.toggleClass('mt2026-empty-sidebar', isEmpty);
+            if (isEmpty) {
+                $sidebar.attr('aria-hidden', 'true');
+            } else {
+                $sidebar.removeAttr('aria-hidden');
+            }
+            var $content = $sidebar.closest('.space-content, .profile-content');
+            $content.toggleClass('mt2026-no-sidebar', isEmpty);
+        });
+
         // Core renders the space/profile banner through Html::img with no alt.
         // It is a decorative backdrop, so an empty alt is the correct label.
         $('img.img-profile-header-background').each(function() {
@@ -44,7 +115,7 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
 
         $('.preferences .dropdown-toggle').each(function() {
             var $toggle = $(this);
-            if ($toggle.attr('aria-label') !== 'Toggle stream entry menu') {
+            if ($toggle.attr('aria-label') !== 'Toggle stream entry menu' && $toggle.attr('aria-label') !== 'Toggle comment menu') {
                 return;
             }
             if (!$toggle.attr('title')) {

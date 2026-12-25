@@ -56,6 +56,26 @@
   color: var(--color-text-muted);
 }
 
+// Phone-only reset for the People no-results state (desktop keeps the
+// filter panel's icon reset control).
+.mt2026-people-empty-actions {
+  margin-top: var(--space-3);
+}
+
+.mt2026-people-empty-reset {
+  display: none !important;
+}
+
+.mt2026-grid-empty-actions {
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 991px) {
+  .mt2026-people-empty-reset {
+    display: inline-flex !important;
+  }
+}
+
 // Initials avatar for profiles without a photo.
 .profile-user-photo-container.mt2026-has-initials {
   display: flex;
@@ -73,7 +93,7 @@
 
 .mt2026-profile-initials {
   color: #fff;
-  font-size: 2rem;
+  font-size: var(--font-size-3xl);
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -118,25 +138,25 @@
   .tt.timeago,
   time.tt,
   .time {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   .comment-count {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   .badge {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
     padding: 3px 8px; // larger type without pushing a tab past 44px
   }
 
   .btn-outline-accent b,
   .btn-sm b {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   small {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   // Small button variants, plus the accent/warning defaults on admin pages,
@@ -145,22 +165,141 @@
   .btn-accent,
   .btn-warning,
   .btn-outline-accent {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   // Mail conversation list uses bare <time>; calendar uses bare spans in the
   // FullCalendar day header. Neither carries a class the rules above can catch.
   time,
   .fc-day-header span {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 
   .modules-updates-info {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
   }
 }
 
 .card small,
 .panel small {
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;
+}
+
+html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {
+  color: #92400e !important;
+}
+
+
+.profile-user-photo-container.mt2026-has-initials {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  > a,
+  > img,
+  img {
+    display: none !important;
+  }
+  .mt2026-profile-initials {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    z-index: 2;
+  }
+}
+
+// Driver.js first-login tour: vendor popover uses `all: unset` plus a fade-in
+// animation, so any delayed/paused animation or missing vendor rule leaves it
+// transparent. Enforce an opaque themed surface and skip the fade.
+.driver-active .driver-overlay,
+.driver-active .driver-popover {
+  animation: none !important;
+}
+
+.driver-popover {
+  opacity: 1 !important;
+  background-color: var(--color-bg-primary, #ffffff) !important;
+  color: var(--color-text-primary, #111827) !important;
+  border: 1px solid var(--color-border, #e5e7eb) !important;
+  border-radius: var(--radius-lg, 12px) !important;
+  box-shadow: var(--shadow-xl, 0 20px 25px rgba(0, 0, 0, 0.18)) !important;
+
+  .driver-popover-title,
+  .driver-popover-description {
+    color: var(--color-text-primary, #111827) !important;
+  }
+
+  .driver-popover-progress-text {
+    color: var(--color-text-secondary, #475569) !important;
+  }
+
+  .driver-popover-close-btn {
+    color: var(--color-text-secondary, #64748b) !important;
+  }
+
+  .driver-popover-close-btn:hover,
+  .driver-popover-close-btn:focus {
+    color: var(--color-text-primary, #111827) !important;
+  }
+
+  .driver-popover-footer-btn {
+    padding: 6px 10px !important;
+    color: var(--color-text-primary, #111827) !important;
+    background-color: var(--color-bg-secondary, #f3f4f6) !important;
+    border: 1px solid var(--color-border, #cbd5e1) !important;
+    border-radius: var(--radius, 8px) !important;
+  }
+
+  .driver-popover-footer-btn:hover,
+  .driver-popover-footer-btn:focus {
+    background-color: var(--color-bg-tertiary, #e5e7eb) !important;
+    border-color: var(--color-border-dark, #94a3b8) !important;
+  }
+
+  .driver-popover-arrow-side-left {
+    border-left-color: var(--color-bg-primary, #ffffff) !important;
+  }
+
+  .driver-popover-arrow-side-right {
+    border-right-color: var(--color-bg-primary, #ffffff) !important;
+  }
+
+  .driver-popover-arrow-side-top {
+    border-top-color: var(--color-bg-primary, #ffffff) !important;
+  }
+
+  .driver-popover-arrow-side-bottom {
+    border-bottom-color: var(--color-bg-primary, #ffffff) !important;
+  }
+}
+
+
+// Core sets an undefined colour variable on this class, so its label inherits
+// black text and the outline disappears on space cards.
+.btn-outline-accent {
+  color: var(--color-primary-strong, #c3490a) !important;
+  border-color: currentColor !important;
+
+  &:hover,
+  &:focus {
+    color: #fff !important;
+    background-color: var(--color-primary-strong, #c3490a) !important;
+    border-color: var(--color-primary-strong, #c3490a) !important;
+  }
+}
+
+[data-bs-theme="dark"] .btn-outline-accent {
+  color: var(--color-link, #7cb4f8) !important;
+
+  &:hover,
+  &:focus {
+    color: #0f172a !important;
+    background-color: var(--color-link, #7cb4f8) !important;
+    border-color: var(--color-link, #7cb4f8) !important;
+  }
 }

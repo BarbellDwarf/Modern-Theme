@@ -252,6 +252,10 @@ humhub.module('modernTheme.mobileKeyboardFix', function(module, require, $) {
             window.visualViewport.addEventListener('resize', function() {
                 updateVvhVar();
 
+                if (document.body.classList.contains('mt2026-mail-fullscreen') && window.scrollY) {
+                    window.scrollTo(0, 0);
+                }
+
                 if (window.innerWidth > 991) {
                     setKeyboardState(false);
                     return;

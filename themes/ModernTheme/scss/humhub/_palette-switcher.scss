@@ -2,14 +2,11 @@
 // Floating color theme selector
 
 .palette-switcher {
-    position: fixed;
-    bottom: 80px; // Above mobile bottom nav
-    right: 16px;
-    z-index: 1025; // Below modals, above content
-    
-    @media (min-width: 768px) {
-        bottom: 24px; // Lower on desktop (no bottom nav)
-    }
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 var(--space-4);
+    z-index: 950; // Above content, below dropdowns/topbar/modals
 }
 
 .palette-trigger {
@@ -25,7 +22,7 @@
     justify-content: center;
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    font-size: 16px;
+    font-size: var(--font-size-base);
     
     &:hover {
         transform: scale(1.1);
@@ -40,7 +37,7 @@
 
 .palette-popover {
     position: absolute;
-    bottom: 52px;
+    top: 52px;
     right: 0;
     width: 160px;
     background: #fff;
@@ -62,7 +59,7 @@
 }
 
 .palette-title {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -118,7 +115,7 @@
 }
 
 .swatch-label {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: #374151;
     font-weight: 500;
     [data-bs-theme="dark"] & { color: #cbd5e1; }

@@ -9,15 +9,16 @@
     @media (max-width: 991px) {
         display: flex !important;
         position: fixed;
-        bottom: env(safe-area-inset-bottom, 0);
+        bottom: 0;
         left: 0;
         right: 0;
-        height: 56px;
+        box-sizing: border-box;
+        height: calc(56px + env(safe-area-inset-bottom, 0px));
+        padding: 0 0 env(safe-area-inset-bottom, 0px);
         background-color: var(--color-bg-secondary, #f8fafc);
         border-top: 1px solid var(--color-border, #e5e7eb);
         box-shadow: 0 -6px 16px rgba(15, 23, 42, 0.06);
         z-index: $z-mt2026-mobile-nav;
-        padding: 0;
         align-items: stretch;
         justify-content: space-around;
         overflow: hidden; // clip all children to bar bounds
@@ -52,7 +53,9 @@
             }
 
             .nav-icon {
-                font-size: 22px;
+                font-size: var(--font-size-2xl);
+                line-height: 1;
+                flex: 0 0 auto;
                 margin-bottom: 3px;
                 transition: transform $transition-fast, font-size $transition-fast;
                 position: relative;
@@ -72,9 +75,10 @@
             }
 
             .nav-label {
-                font-size: 13px;
+                font-size: var(--font-size-sm);
                 font-weight: 500;
                 line-height: 1.2;
+                flex: 0 0 auto;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -90,7 +94,7 @@
                 min-height: 18px;
                 height: auto;
                 padding: 0 5px;
-                font-size: 11px;
+                font-size: var(--font-size-xs);
                 font-weight: 600;
                 line-height: 1.1;
                 font-variant-numeric: tabular-nums;
@@ -129,7 +133,7 @@
                 }
 
                 .nav-icon {
-                    font-size: 22px;
+                    font-size: var(--font-size-2xl);
                 }
 
                 .nav-label {
@@ -157,9 +161,9 @@
     body {
         padding-bottom: calc(64px + env(safe-area-inset-bottom, 0));
         
-        // Fill the safe-area space (behind OS nav buttons) with solid background.
-        // z-index must be high enough to cover all page content (including modals)
-        // so no UI elements bleed under the gesture bar.
+        // Fill the safe-area space behind OS nav buttons. Keep this below the
+        // fixed bottom nav (z-index 900) so the nav's own background extends
+        // through the safe area, while still covering page content.
         &::after {
             content: '';
             position: fixed;
@@ -168,7 +172,7 @@
             right: 0;
             height: env(safe-area-inset-bottom, 0);
             background-color: var(--color-bg-primary, #ffffff);
-            z-index: 1001;
+            z-index: 899;
             pointer-events: none;
         }
     }
@@ -253,10 +257,12 @@
     .mobile-app .mobile-bottom-nav {
         display: flex !important;
         position: fixed;
-        bottom: env(safe-area-inset-bottom, 0);
+        bottom: 0;
         left: 0;
         right: 0;
-        height: 56px;
+        box-sizing: border-box;
+        height: calc(56px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
         overflow: hidden;
         z-index: $z-mt2026-mobile-nav;
     }
@@ -427,14 +433,14 @@
 
 .mobile-space-initials {
     color: #fff;
-    font-size: 14px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 
 .mobile-space-name {
     flex: 1;
     font-weight: 500;
-    font-size: 0.9375rem;
+    font-size: var(--font-size-base);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -501,19 +507,19 @@
   border-radius: 10px;
   background: var(--color-primary-strong);
   color: #fff;
-  font-size: 16px;
+  font-size: var(--font-size-base);
   flex-shrink: 0;
 }
 
 .mobile-more-label {
   flex: 1;
-  font-size: 16px;
+  font-size: var(--font-size-base);
   font-weight: $font-weight-medium;
 }
 
 .mobile-more-arrow {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 
 // Dark mode inline toggle row
@@ -553,7 +559,7 @@
   border: none;
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 16px;
+  font-size: var(--font-size-base);
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
   -webkit-tap-highlight-color: transparent;
@@ -593,4 +599,43 @@ button.mobile-switch-network-btn.mobile-more-item {
 [data-bs-theme="dark"] .mobile-bottom-nav .nav-item.active .nav-label,
 [data-bs-theme="dark"] .mobile-bottom-nav .mobile-nav-item.active .nav-label {
   color: var(--color-primary-light, #5a8eeb) !important;
+}
+
+
+/* mt2026 short landscape nav hide */
+@media (max-width: 991px) and (max-height: 520px) and (orientation: landscape) {
+  body.mobile .mobile-bottom-nav,
+  body[data-mobile="true"] .mobile-bottom-nav,
+  body.mobile-app .mobile-bottom-nav,
+  .mobile-app .mobile-bottom-nav,
+  body .mobile-bottom-nav.mobile-bottom-nav,
+  .mobile-bottom-nav {
+    display: none !important;
+  }
+}
+
+
+/* Chrome touch targets: keep 44px through tablet portrait/landscape */
+.mobile-sheet .mobile-sheet-close {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: 44px;
+  height: 44px;
+  padding: 0 !important;
+}
+.mobile-sheet .mobile-darkmode-btn {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+.mobile-sheet .mobile-sheet-footer .btn,
+.mobile-sheet .mobile-sheet-footer a {
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
 }

@@ -151,51 +151,70 @@ class ReactionsController extends Controller
         }
 
         $userId = Yii::$app->user->id;
+        $db = Like::getDb();
 
-        // Find any existing like/reaction by this user for this content
-        $existing = Like::find()
-            ->where($this->scope)
-            ->andWhere(['created_by' => $userId])
-            ->one();
+        $transaction = $db->beginTransaction();
+        try {
+            $existing = Like::find()
+                ->where($this->scope)
+                ->andWhere(['created_by' => $userId])
+                ->one();
 
-        $currentUserReaction = null;
+            $currentUserReaction = null;
 
-        if ($existing !== null) {
-            if ($existing->reaction_type === $reactionType) {
-                // Same reaction → toggle off (delete)
-                if ($existing->delete() === false) {
-                    Yii::error('ReactionsController: failed to delete reaction for content ' . $this->identity(), 'modernTheme');
-                    return ['error' => 'Failed to remove reaction.'];
+            if ($existing !== null) {
+                if ($existing->reaction_type === $reactionType) {
+                    if ($existing->delete() === false) {
+                        throw new \RuntimeException('Failed to remove reaction.');
+                    }
+                } else {
+                    $existing->reaction_type = $reactionType;
+                    if (!$existing->save(false)) {
+                        throw new \RuntimeException('Failed to update reaction.');
+                    }
+                    $currentUserReaction = $reactionType;
                 }
             } else {
-                // Different reaction → switch
-                $existing->reaction_type = $reactionType;
-                if (!$existing->save(false)) {
-                    Yii::error('ReactionsController: failed to update reaction for content ' . $this->identity(), 'modernTheme');
-                    return ['error' => 'Failed to update reaction.'];
+                $like = new Like();
+                foreach ($this->scope as $column => $value) {
+                    if ($value !== null) {
+                        $like->$column = $value;
+                    }
+                }
+                $like->reaction_type = $reactionType;
+                if (!$like->save(false)) {
+                    throw new \RuntimeException('Failed to save reaction.');
                 }
                 $currentUserReaction = $reactionType;
             }
-        } else {
-            // No reaction yet → create
-            $like = new Like();
-            foreach ($this->scope as $column => $value) {
-                if ($value !== null) {
-                    $like->$column = $value;
-                }
-            }
-            $like->reaction_type = $reactionType;
-            if (!$like->save(false)) {
-                Yii::error('ReactionsController: failed to save reaction for content ' . $this->identity(), 'modernTheme');
-                return ['error' => 'Failed to save reaction.'];
-            }
-            $currentUserReaction = $reactionType;
-        }
 
-        return [
-            'currentUserReaction' => $currentUserReaction,
-            'reactionCounts' => $this->getReactionCounts(),
-        ];
+            $transaction->commit();
+            return [
+                'currentUserReaction' => $currentUserReaction,
+                'reactionCounts' => $this->getReactionCounts(),
+            ];
+        } catch (\yii\db\IntegrityException $e) {
+            // A concurrent identical request won the unique insert. Return the
+            // current stored state instead of toggling it off a second time.
+            if ($transaction->isActive) {
+                $transaction->rollBack();
+            }
+            $existing = Like::find()
+                ->where($this->scope)
+                ->andWhere(['created_by' => $userId])
+                ->one();
+            return [
+                'currentUserReaction' => $existing ? ($existing->reaction_type ?? 'like') : $reactionType,
+                'reactionCounts' => $this->getReactionCounts(),
+            ];
+        } catch (\Throwable $e) {
+            if ($transaction->isActive) {
+                $transaction->rollBack();
+            }
+            Yii::error('ReactionsController: ' . $e->getMessage() . ' for content ' . $this->identity(), 'modernTheme');
+            Yii::$app->response->statusCode = 500;
+            return ['error' => 'Failed to save reaction.'];
+        }
     }
 
     /**

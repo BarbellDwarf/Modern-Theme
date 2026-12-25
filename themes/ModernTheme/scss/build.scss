@@ -56,7 +56,8 @@
 @import "humhub/dark-mode/dark-mode-stream";        // Stream entries & reactions
 @import "humhub/dark-mode/dark-mode-mail";          // Mail-specific overrides
 @import "humhub/dark-mode/dark-mode-mobile";        // Mobile nav overrides
-@import "humhub/mobile";        // Mobile-specific overrides
+@import "humhub/mobile";
+@import "humhub/mail-redesign";        // Mobile-specific overrides
 
 // ── Polish ────────────────────────────────────────────────────────────────────
 @import "performance";          // CSS containment and GPU acceleration

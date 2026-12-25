@@ -9,7 +9,7 @@
   border: 1px solid var(--color-border, #e5e7eb);
   background: var(--color-bg-primary, #fff);
   color: var(--color-text-primary, #111827);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   line-height: 1.6;
 
   .CodeMirror-gutters {

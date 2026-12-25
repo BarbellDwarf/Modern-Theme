@@ -114,14 +114,14 @@
     .ProseMirror-menu-dropdown-menu,
     .ProseMirror-menu-submenu {
         position: fixed !important;
-        z-index: 9999 !important;
+        z-index: $z-dropdown !important;
         max-height: 40vh;
         overflow-y: auto;
     }
 
     .ProseMirror {
         min-height: 80px !important;
-        font-size: max(1rem, 16px) !important; // prevent iOS zoom on focus
+        font-size: max(1rem, var(--font-size-base)) !important; // prevent iOS zoom on focus
         overflow-y: auto;
         word-break: break-word;
     }
