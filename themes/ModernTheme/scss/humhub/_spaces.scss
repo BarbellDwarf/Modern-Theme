@@ -51,6 +51,25 @@
     }
 }
 
+// Upload controls stay visible instead of appearing only on hover, so touch and
+// keyboard users can reach them. Core only renders them when the viewer may edit.
+#layout-content .panel-profile .image-upload-container .image-upload-buttons {
+    display: block !important;
+}
+
+@media (max-width: 991px) {
+    #layout-content .panel-profile .image-upload-container .image-upload-buttons .fileinput-button {
+        min-width: 44px;
+        min-height: 44px;
+        width: 44px;
+        height: 44px;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
 @media (min-width: 768px) {
     .panel-profile-header .profile-banner-image-container .img-profile-header-background {
         height: 180px;
@@ -327,6 +346,24 @@
 
     .panel-profile .panel-profile-header .profile-banner-image-container > :not(.img-profile-data) {
         display: none !important;
+    }
+
+    // Phones hide the banner, but the cover upload still needs a target. Place
+    // both upload buttons on the card's bottom row, clear of the initials.
+    .panel-profile .panel-profile-header .profile-banner-image-container > .image-upload-buttons {
+        display: block !important;
+    }
+
+    #layout-content .panel-profile .profile-banner-image-container .image-upload-buttons {
+        top: auto !important;
+        right: 12px !important;
+        bottom: 10px !important;
+    }
+
+    #layout-content .panel-profile .profile-user-photo-container .image-upload-buttons {
+        top: auto !important;
+        right: 64px !important;
+        bottom: 10px !important;
     }
 
     // Circular 56px avatar in the first row. Keeping it on row 1 (not spanning

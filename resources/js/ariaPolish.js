@@ -397,6 +397,16 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
     };
 
     function fixInteractiveControls() {
+        [
+            ['.profile-banner-image-container .fileinput-button', 'Change cover image'],
+            ['.profile-user-photo-container .fileinput-button', 'Change profile photo']
+        ].forEach(function(spec) {
+            document.querySelectorAll(spec[0]).forEach(function(el) {
+                if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', spec[1]);
+                if (!el.getAttribute('title')) el.setAttribute('title', spec[1]);
+            });
+        });
+
         var convBtn = document.getElementById('conversation-settings-button');
         if (convBtn) {
             convBtn.setAttribute('role', 'button');

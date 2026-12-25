@@ -3734,4 +3734,46 @@ module.exports = [
       return { ok, detail: JSON.stringify({ clicked, pickerOpened, afterFirst, secondEscapeClosed }) };
     },
   },
+  {
+    id: 'UI-0116',
+    route: '/u/rook-qa/about',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForSelector('.profile-banner-image-container .fileinput-button', { timeout: 10000 });
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const targets = [
+          ['.profile-banner-image-container .fileinput-button', 'Change cover image'],
+          ['.profile-user-photo-container .fileinput-button', 'Change profile photo'],
+        ];
+        const items = targets.map(([selector, expected]) => {
+          const el = document.querySelector(selector);
+          if (!el) return { selector, missing: true, expected };
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return {
+            selector,
+            expected,
+            display: cs.display,
+            visibility: cs.visibility,
+            w: rect.width,
+            h: rect.height,
+            ariaLabel: el.getAttribute('aria-label') || '',
+            tabIndex: el.tabIndex,
+          };
+        });
+        return { items };
+      });
+      const bad = r.items.filter((i) => i.missing
+        || i.display === 'none'
+        || i.visibility === 'hidden'
+        || i.w < 24
+        || i.h < 24
+        || !i.ariaLabel.trim()
+        || i.tabIndex < 0
+        || i.ariaLabel !== i.expected);
+      return { ok: bad.length === 0, detail: JSON.stringify(r) };
+    },
+  },
 ];
