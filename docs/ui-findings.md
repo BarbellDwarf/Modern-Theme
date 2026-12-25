@@ -1,6 +1,6 @@
 # Modern Theme UI Findings Ledger
 
-Last updated: 2026-12-24 (comprehensive read-only audit, see `docs/ui-audit-2026-12-23.md`; fix `7001e47`, regression `d4dd074`; Batch B fix `907593a`, regression `cd9dcce`; Batch C fix `095040a`, regression `aa7294e`; Batch D fix `3ba4a13`, regression `18b0d21`; Batch E fix `5b1b975`, regression `d071b70`; Batch F fix `e2f5bc5`, regression `41380ed`; Batch G fix `606dc4a`, regression `3f483b2`; UI-0029 ops gzip fix, regression `e5b250e`; UI-0038 fix `6ff764d`, regression `edf1388`; UI-0039/UI-0040 fixes `3571660`, regressions `0bf4c2f`; UI-0041 fix `b207261`, test `e709ae6`; UI-0042 fix `7e4d385`, test `62b8718`; UI-0043/UI-0044/UI-0045 fixes `1844bd7`, UI-0046 fixes `7fcf17a` `dd50d86`, tests `183525f`; UI-0047 fixes `8dadf8f` `0ae1c1d`, UI-0048/UI-0049/UI-0050 fix `8dadf8f`, tests `ae174cc`; UI-0051 fixes `8bced16` `8e926e6` `c09f414`, tests `e627251` `fe7b8e0` `7894ad4`; UI-0052–UI-0056 fixes `cfb84e2` `e0090e9` `a1dfd21` (tests `94ac13d`); UI-0057–UI-0060 fixes `09d790f` `25d6bff` (tests `ff2d897`, UI-0034 test `35dff10`)).
+Last updated: 2026-12-24 (comprehensive read-only audit, see `docs/ui-audit-2026-12-23.md`; fix `7001e47`, regression `d4dd074`; Batch B fix `907593a`, regression `cd9dcce`; Batch C fix `095040a`, regression `aa7294e`; Batch D fix `3ba4a13`, regression `18b0d21`; Batch E fix `5b1b975`, regression `d071b70`; Batch F fix `e2f5bc5`, regression `41380ed`; Batch G fix `606dc4a`, regression `3f483b2`; UI-0029 ops gzip fix, regression `e5b250e`; UI-0038 fix `6ff764d`, regression `edf1388`; UI-0039/UI-0040 fixes `3571660`, regressions `0bf4c2f`; UI-0041 fix `b207261`, test `e709ae6`; UI-0042 fix `7e4d385`, test `62b8718`; UI-0043/UI-0044/UI-0045 fixes `1844bd7`, UI-0046 fixes `7fcf17a` `dd50d86`, tests `183525f`; UI-0047 fixes `8dadf8f` `0ae1c1d`, UI-0048/UI-0049/UI-0050 fix `8dadf8f`, tests `ae174cc`; UI-0051 fixes `8bced16` `8e926e6` `c09f414`, tests `e627251` `fe7b8e0` `7894ad4`; UI-0052–UI-0056 fixes `cfb84e2` `e0090e9` `a1dfd21` (tests `94ac13d`); UI-0057–UI-0060 fixes `09d790f` `25d6bff` (tests `ff2d897`, UI-0034 test `35dff10`; UI-0061 fix `30d0f0f`, UI-0062 fix `897a451`, tests `e4e1fd4` `102a395`)).
 
 This is the single list of open, accepted, and fixed UI findings for the Modern Theme. Review passes add new rows here before touching code. New reviews do not re-discover items already in this ledger unless a regression test fails.
 
@@ -10,10 +10,7 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
-|---|---|---|---|---|---|---|---|
-| UI-0061 | Medium | in-progress | Messages — author name contrast with dimmed labels | 390×844 and 1440×900 × light/dark, all 12 palettes | List `.author-label` carries `opacity: 0.8`, so the clamped colour still failed axe (3.25:1 light, 3.38:1 dark) across all palettes on `/mail/mail/index` | `UI-0059` in `tests/playwright/regressions.js` | — |
-| UI-0062 | Medium | in-progress | Calendar — date picker on 320px phones | 320×640 × light | `#ui-datepicker-div` at 320 measured 337 px wide with `left: 8px` → right edge 345 > 320 (clipped off-screen) | `UI-0062` in `tests/playwright/regressions.js` | — |
+None.
 
 ## Accepted (do not re-open without new evidence)
 
@@ -23,11 +20,9 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Not covered yet (coverage gaps, not findings)
 
-- 320×640: Create Space, Invite, Calendar Event, and Delete Confirmation modals were not reached in the last pass.
-- Mail composer and comment box with the mobile keyboard open (390×420 simulated viewport).
-- Toasts, date picker, and lightbox.
-- WebKit/Safari, Firefox, real touch hardware, screen readers.
-- Palette contrast beyond `/dashboard` and `/spaces`; all 12 palettes are now verified on those routes in light and dark.
+- Verified 2026-12-25 on staging: 320×640 Create Space modal (fits, no overflow), calendar "Choose target calendar" step and full Create Event form (fits 320 after Next: dialog l=0 r=320, no horizontal overflow), Delete confirmation modal ("Delete content?", cancel path), date picker (fixed: UI-0062), toast (share button → "Link copied", fully in view at 390×844), comment box with the viewport resized to 460px (composer sticks; after scrollIntoView fully in view), palette contrast across all 12 palettes on `/mail/mail/index` and `/dashboard` light+dark (48/48 axe color-contrast clean after UI-0061), WebKit and Firefox smoke (key routes 390/1440 light+dark: no horizontal overflow, no console errors, h1 present).
+- Still not covered: the space Invite modal (no Invite control is rendered for the QA account on `/s/gracebaptist/space/manage/member`); lightbox (no content images exist on the tested routes); real touch hardware and screen-reader/live-AT passes.
+- Remaining audit noise accepted as-is: 6 clipped admin select2 labels on `/admin/setting/design` phone (text ellipsis in select2), 120 heading-level skips (h1 → h4 section headings across HumHub core templates).
 - 2026-12-23 comprehensive audit gaps: persisting submit/save/send/delete/reset actions, screen readers and live AT, WebKit/Firefox/real touch/mobile keyboard, guest and non-admin permission states, offline/API failures except calendar delays, visual review of 36 of 46 routes and all 11 non-staging palettes, 320/768/1024 full-route sweeps, delete/invite modals on phone, toasts, date pickers, lightboxes, Select2 selection, hover and motion states, deeper performance profiling. Full list in `docs/ui-audit-2026-12-23.md`.
 
 ## Fixed findings
@@ -96,6 +91,8 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 | UI-0058 | 2026-12-25 | `UI-0058` in `tests/playwright/regressions.js` | `09d790f` |
 | UI-0059 | 2026-12-25 | `UI-0059` in `tests/playwright/regressions.js` | `09d790f` |
 | UI-0060 | 2026-12-25 | `UI-0060` in `tests/playwright/regressions.js` | `25d6bff` |
+| UI-0061 | 2026-12-25 | `UI-0059` in `tests/playwright/regressions.js` | `30d0f0f` |
+| UI-0062 | 2026-12-25 | `UI-0062` in `tests/playwright/regressions.js` | `897a451` |
 
 - UI-0001 (High, Mail — New message modal, 320×640, both themes): root cause was HumHub's `<form>` wrapper between `.modal-content` and the modal body, which stopped the column flex layout so the footer was clipped below the dialog. After the fix at 320×640 the body scrolls internally (461px visible, 573px content), the footer ends at 616px inside the 616px dialog, Cancel and Send are in the viewport and hit-testable, Attach Files is reachable by scrolling the body, and Escape closes the modal and returns focus to the opener. 390×844 and 1440×900 unchanged.
 - UI-0005 (Low, Stream reply avatar link, 390×844): reply avatar stays 28×28 visual; an `::after` hit area at -8px gives 44×44 hit coverage with no overlap against visible comment actions. Live: all 9 sampled hit points resolve to the avatar link, no overflow. Regression `UI-0005`.
@@ -149,3 +146,5 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 - UI-0058 (Medium, Top navigation — active menu item, 1440×900, light and dark): `#topbar #top-menu-nav > li > a.active` now uses `--color-primary-strong-hover` in light (4.99:1, was 4.24) and `--color-text-accent` under `[data-bs-theme="dark"]` (7.47:1). UI-0034's expected active icon colour now follows the theme (`35dff10`).
 - UI-0059 (Medium, Messages — author name colour, 390×844 and 1440×900, light and dark): profile colours are inline on `.author-label` (#B565A7 = 3.73:1 on the light list). `ariaPolish.injectShareAndAria()` now clamps each `.author-label` colour against its effective background, darkening (light) or lightening (dark) until ≥4.5:1, then marks `data-mt-contrast="1"`. Measured: 4.65:1 light (rgb(159,89,147)), 4.51:1 dark (rgb(190,119,178)).
 - UI-0060 (Low, Calendar — Filters toggle accessible name, 390×844, light and dark): `calendarPolish.js` no longer sets an `aria-label` ("Filters, N active") that did not contain the visible text; the count span loses `aria-hidden` and renders as `' ' + count`, so the accessible name comes from the content. Measured: `ariaLabel:null`, text `Filters 1`.
+- UI-0061 (Medium, Messages — author name contrast with dimmed labels, 390×844 and 1440×900, light and dark, all 12 palettes): the inbox list renders `.author-label` at `opacity: 0.8`, so the clamp computed 4.65:1 on the opaque colour while the blended result was 3.25:1 light / 3.38:1 dark on `/mail/mail/index` (24 of 48 palette-sweep runs failed axe color-contrast). The clamp in `ariaPolish.js` now multiplies element+ancestor opacity, composites the foreground over the effective background and steps 15% per pass until 4.5:1. Measured: alpha 0.8 → 4.75:1 light (rgb(111,62,103)), 4.83:1 dark (rgb(210,160,201)); palette sweep re-run 48/48 clean.
+- UI-0062 (Medium, Calendar — date picker on 320px phones, 320×640 × light): `#ui-datepicker-div` measured 337 px wide at `left: 8px` → right edge 345 > 320. `_calendar.scss` adds a ≤380px rule fixing `left: 8px` and `width: calc(100vw - 16px)` with the calendar table at 100%. Measured at 320: l=8, r=312, w=304.
