@@ -2841,4 +2841,132 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0057',
+    route: '/calendar/global/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const parse = (str) => {
+          str = (str || '').trim();
+          let m = str.match(/^rgba?\(([^)]+)\)$/);
+          if (m) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+          m = str.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          return null;
+        };
+        const lum = (c) => { const f = (v) => { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const btn = [...document.querySelectorAll('button.btn-primary.active')].find((b) => b.offsetParent !== null);
+        if (!btn) return { found: false };
+        const cs = getComputedStyle(btn);
+        const fg = parse(cs.color);
+        const bg = parse(cs.backgroundColor);
+        if (!fg || !bg) return { found: true, unparsed: cs.color + ' / ' + cs.backgroundColor };
+        const l1 = lum(fg), l2 = lum(bg);
+        return { found: true, text: (btn.textContent || '').trim(), ratio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2), fg: cs.color, bg: cs.backgroundColor };
+      });
+      const ok = r.found && !r.unparsed && r.ratio >= 4.5;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0058',
+    route: '/mail/tag/manage',
+    widths: [1440],
+    check: async (page) => {
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const parse = (str) => {
+          str = (str || '').trim();
+          let m = str.match(/^rgba?\(([^)]+)\)$/);
+          if (m) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+          m = str.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          return null;
+        };
+        const lum = (c) => { const f = (v) => { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const el = [...document.querySelectorAll('#top-menu-nav .nav-link.active')].find((a) => a.offsetParent !== null);
+        if (!el) return { found: false };
+        const cs = getComputedStyle(el);
+        const fg = parse(cs.color);
+        const layers = [];
+        let node = el, solid = null;
+        while (node) {
+          const c = parse(getComputedStyle(node).backgroundColor);
+          if (c && c[3] > 0) { if (c[3] >= 0.999) { solid = c; break; } layers.push(c); }
+          node = node.parentElement;
+        }
+        if (!solid) solid = [255, 255, 255, 1];
+        let bg = [solid[0], solid[1], solid[2]];
+        for (let i = layers.length - 1; i >= 0; i--) {
+          const c = layers[i];
+          bg = [c[0] * c[3] + bg[0] * (1 - c[3]), c[1] * c[3] + bg[1] * (1 - c[3]), c[2] * c[3] + bg[2] * (1 - c[3])];
+        }
+        if (!fg) return { found: true, unparsed: cs.color };
+        const l1 = lum(fg), l2 = lum(bg);
+        return { found: true, text: (el.textContent || '').trim(), ratio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2), fg: cs.color, bg: 'rgb(' + bg.map((v) => Math.round(v)).join(', ') + ')' };
+      });
+      const ok = r.found && !r.unparsed && r.ratio >= 4.5;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0059',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const parse = (str) => {
+          str = (str || '').trim();
+          let m = str.match(/^rgba?\(([^)]+)\)$/);
+          if (m) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+          m = str.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          return null;
+        };
+        const lum = (c) => { const f = (v) => { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const el = [...document.querySelectorAll('.author-label')].find((e) => e.offsetParent !== null);
+        if (!el) return { found: false };
+        const cs = getComputedStyle(el);
+        const fg = parse(cs.color);
+        const layers = [];
+        let node = el, solid = null;
+        while (node) {
+          const c = parse(getComputedStyle(node).backgroundColor);
+          if (c && c[3] > 0) { if (c[3] >= 0.999) { solid = c; break; } layers.push(c); }
+          node = node.parentElement;
+        }
+        if (!solid) solid = [255, 255, 255, 1];
+        let bg = [solid[0], solid[1], solid[2]];
+        for (let i = layers.length - 1; i >= 0; i--) {
+          const c = layers[i];
+          bg = [c[0] * c[3] + bg[0] * (1 - c[3]), c[1] * c[3] + bg[1] * (1 - c[3]), c[2] * c[3] + bg[2] * (1 - c[3])];
+        }
+        if (!fg) return { found: true, unparsed: cs.color };
+        const l1 = lum(fg), l2 = lum(bg);
+        return { found: true, ratio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2), fg: cs.color, bg: 'rgb(' + bg.map((v) => Math.round(v)).join(', ') + ')' };
+      });
+      const ok = r.found && !r.unparsed && r.ratio >= 4.5;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0060',
+    route: '/calendar/global/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const btn = document.querySelector('.mt2026-calendar-filters__toggle');
+        if (!btn) return { found: false };
+        return { found: true, ariaLabel: btn.getAttribute('aria-label'), text: (btn.textContent || '').replace(/\s+/g, ' ').trim() };
+      });
+      const ok = r.found && r.ariaLabel === null && /^Filters(\s\d+)?$/.test(r.text || '');
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
