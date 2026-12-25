@@ -38,9 +38,22 @@ body.mt2026-keyboard-open {
             flex-shrink: 0;
         }
 
+        // Start the dialog near the top of the visible area, not off-screen
+        .modal-dialog {
+            margin-top: 8px !important;
+            margin-bottom: 8px !important;
+        }
+
         // Prevent bottom nav from showing behind the keyboard
         .mobile-bottom-nav {
             display: none !important;
+        }
+
+        // On normal pages, extend the scrollable area by the keyboard height
+        // so the focused field can be scrolled clear of it (iOS Safari in
+        // particular leaves the field covered when the page has no room below).
+        &:not(.mt2026-mail-fullscreen) {
+            padding-bottom: calc(var(--mt2026-kb-height, 0px) + 16px) !important;
         }
     }
 }
