@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.2] - 2026-12-24
+
+### Fixed
+- Message edit buttons are hidden until needed: on phones, tap a message bubble to reveal its edit button (tap elsewhere or scroll to hide); on desktop it shows on hover or keyboard focus (UI-0051).
+
 ## [1.2.1] - 2026-12-24
 
 ### Fixed
