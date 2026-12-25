@@ -649,7 +649,9 @@ body.mt2026-mail-page .mail-conversation-entry > .d-flex {
   transition: opacity 0.14s ease;
 }
 .mail-conversation-entry.own .conversation-menu { order: 1; }
-.mail-conversation-entry:hover .conversation-menu,
+@media (hover: hover) {
+  .mail-conversation-entry:hover .conversation-menu { opacity: 1 !important; pointer-events: auto !important; }
+}
 .mail-conversation-entry:focus-within .conversation-menu,
 .mail-conversation-entry.mt2026-entry-actions-open .conversation-menu { opacity: 1 !important; pointer-events: auto !important; }
 .conversation-menu-item { margin: 0 !important; padding: 0 !important; }
