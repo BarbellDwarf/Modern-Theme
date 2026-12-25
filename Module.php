@@ -176,6 +176,17 @@ class Module extends \humhub\components\Module
                 Yii::error('Theme CSS output invalid at ' . $cssFile, 'modern-theme');
                 return false;
             }
+
+            // Rebuild the per-screen sheets (mail, mail-redesign, calendar) with the same
+            // compiler so they stay in step with theme.css.
+            if (is_file(__DIR__ . '/compile-css.php')) {
+                $sheetOut = [];
+                $sheetRc = 0;
+                @exec(PHP_BINARY . ' ' . escapeshellarg(__DIR__ . '/compile-css.php') . ' 2>&1', $sheetOut, $sheetRc);
+                if ($sheetRc !== 0) {
+                    Yii::warning('compile-css.php failed (rc=' . $sheetRc . '): ' . implode(' | ', array_slice($sheetOut, -3)), 'modern-theme');
+                }
+            }
         } catch (Exception $e) {
             Yii::error('Could not build CSS: ' . $e->getMessage(), 'modern-theme');
             return false;
@@ -213,13 +224,20 @@ class Module extends \humhub\components\Module
                 return;
             }
 
-            $cssFile = $publishedResourcesPath . DIRECTORY_SEPARATOR . 'css' . DIRECTORY_SEPARATOR . 'theme.css';
-            $minValidSize = 10240; // 10KB; valid compiled theme is usually 500KB+
-
-            $cssSize = static::publishedFileSize($cssFile);
-            if ($cssSize === null || $cssSize < $minValidSize) {
-                Yii::warning('Detected invalid theme.css, rebuilding: ' . $cssFile, 'modern-theme');
-                static::rebuildThemeCss();
+            $cssDir = $publishedResourcesPath . DIRECTORY_SEPARATOR . 'css';
+            $sheetMinSizes = [
+                'theme.css' => 10240, // 10KB; valid compiled theme is usually 500KB+
+                'mail.css' => 1024,
+                'mail-redesign.css' => 1024,
+                'calendar.css' => 1024,
+            ];
+            foreach ($sheetMinSizes as $sheetFile => $minSize) {
+                $size = static::publishedFileSize($cssDir . DIRECTORY_SEPARATOR . $sheetFile);
+                if ($size === null || $size < $minSize) {
+                    Yii::warning('Detected invalid ' . $sheetFile . ' in published theme CSS, rebuilding', 'modern-theme');
+                    static::rebuildThemeCss();
+                    break;
+                }
             }
         } catch (\Throwable $e) {
             Yii::error('ensureThemeCssHealthy failed: ' . $e->getMessage(), 'modern-theme');
