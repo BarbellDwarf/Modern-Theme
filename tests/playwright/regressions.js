@@ -2464,4 +2464,108 @@ module.exports = [
       return { ok, detail: JSON.stringify({ topbar, expected, ...r }) };
     },
   },
+  {
+    id: 'UI-0043',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.waitForTimeout(500);
+      const before = await page.evaluate(() => {
+        const back = document.querySelector('.mt2026-mail-spaces-back');
+        const title = document.querySelector('.mt2026-mail-sidebar-title');
+        const burger = title ? title.querySelector('.d-sm-none') : null;
+        const rect = back ? back.getBoundingClientRect() : null;
+        return {
+          back: back ? { href: back.getAttribute('href'), aria: back.getAttribute('aria-label'), display: getComputedStyle(back).display, w: Math.round(rect.width), h: Math.round(rect.height) } : null,
+          burgerVisible: burger ? getComputedStyle(burger).display !== 'none' : false,
+          titleAction: title ? title.getAttribute('data-action-click') : 'no-title',
+          entries: [...document.querySelectorAll('.messagePreviewEntry')].filter(e => e.offsetParent !== null).length,
+          inboxH: Math.round((document.getElementById('inbox') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height),
+        };
+      });
+      await page.locator('.mt2026-mail-sidebar-title').click();
+      await page.waitForTimeout(400);
+      const afterHeading = await page.evaluate(() => {
+        const inbox = document.getElementById('inbox');
+        return {
+          entries: [...document.querySelectorAll('.messagePreviewEntry')].filter(e => e.offsetParent !== null).length,
+          inboxH: inbox ? Math.round(inbox.getBoundingClientRect().height) : 0,
+        };
+      });
+      await page.locator('.mt2026-mail-spaces-back').click();
+      await page.waitForURL(/\/spaces$/, { timeout: 8000 }).catch(() => {});
+      const landed = new URL(page.url()).pathname;
+      const ok = !!before.back
+        && before.back.href === '/spaces'
+        && before.back.display !== 'none'
+        && before.back.w >= 44 && before.back.h >= 44
+        && /back to spaces/i.test(before.back.aria || '')
+        && !before.burgerVisible
+        && before.titleAction === null
+        && before.entries > 0 && before.inboxH > 100
+        && afterHeading.entries === before.entries && afterHeading.inboxH >= before.inboxH - 2
+        && landed === '/spaces';
+      return { ok, detail: JSON.stringify({ before, afterHeading, landed }) };
+    },
+  },
+  {
+    id: 'UI-0044',
+    route: '/mail/mail/index',
+    widths: [1440],
+    check: async (page) => {
+      await page.waitForSelector('#mail-conversation-root .mail-conversation-entry, .mt2026-mail-composer-dock .ProseMirror', { timeout: 15000 });
+      await page.waitForTimeout(1000);
+      const r = await page.evaluate(() => {
+        const dock = document.querySelector('.mt2026-mail-composer-dock');
+        const cs = dock ? getComputedStyle(dock) : null;
+        const rect = dock ? dock.getBoundingClientRect() : null;
+        return {
+          hasConv: document.body.classList.contains('mt2026-mail-has-conversation'),
+          dock: dock ? { display: cs.display, h: Math.round(rect.height), top: Math.round(rect.top), bottom: Math.round(rect.bottom) } : null,
+          vh: window.innerHeight,
+        };
+      });
+      const ok = r.hasConv && !!r.dock && r.dock.display !== 'none' && r.dock.h >= 20 && r.dock.bottom <= r.vh + 1;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0045',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const e = document.getElementById('conversation-tags-root');
+        if (!e) return { found: false };
+        const cs = getComputedStyle(e);
+        return { found: true, styleAttr: e.getAttribute('style'), display: cs.display, h: Math.round(e.getBoundingClientRect().height), badges: e.querySelectorAll('.badge').length };
+      });
+      const wantsHidden = r.found && /display\s*:\s*none/i.test(r.styleAttr || '');
+      const ok = r.found && (!wantsHidden || (r.display === 'none' || r.h === 0));
+      return { ok, detail: JSON.stringify({ wantsHidden, ...r }) };
+    },
+  },
+  {
+    id: 'UI-0046',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('#mail-conversation-create-button', { timeout: 15000 });
+      await page.click('#mail-conversation-create-button');
+      await page.waitForSelector('.modal.show #createmessage-recipient', { timeout: 10000 });
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const label = document.querySelector('.modal.show label[for="createmessage-recipient"]');
+        const after = label ? getComputedStyle(label, '::after').content : null;
+        const span = label ? label.querySelector('.required') : null;
+        return { after, spanText: span ? span.textContent : null, spanDisplay: span ? getComputedStyle(span).display : null };
+      });
+      const ok = r.after === 'none' && r.spanText === '*' && r.spanDisplay !== 'none';
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
