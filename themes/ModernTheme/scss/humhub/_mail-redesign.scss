@@ -569,31 +569,7 @@ body.mt2026-mail-page #conversation-settings-button {
 #conversation-settings-button:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
 #conversation-settings-button:focus-visible { outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
 
-.mt2026-mail-settings-btn,
-body.mt2026-mail-page .mt2026-mail-settings-btn {
-  flex: 0 0 auto !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  background: transparent !important;
-  color: var(--color-text-secondary, #64748b) !important;
-  font-size: var(--font-size-sm) !important;
-  cursor: pointer !important;
-}
-.mt2026-mail-settings-btn:hover,
-.mt2026-mail-settings-btn:focus-visible { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 8%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
-.mt2026-mail-settings-btn:focus-visible { outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, var(--color-primary, #c3490a))) !important; outline-offset: 2px !important; box-shadow: none !important; }
-
-body.mt2026-mail-page .mt2026-mail-back-btn,
-body.mt2026-mail-page .mt2026-mail-topbar-toggle { display: none !important; }
+body.mt2026-mail-page .mt2026-mail-back-btn { display: none !important; }
 body.mt2026-mail-page .mt2026-mail-back-btn {
   grid-area: back;
   align-self: center;
@@ -1097,7 +1073,6 @@ html[data-bs-theme="dark"] .mt2026-mail-page .modal-footer { background: #111827
     min-height: 44px !important;
   }
   body.mt2026-mail-page #conversation-settings-button { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
-  body.mt2026-mail-page .mt2026-mail-settings-btn { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
   body.mt2026-mail-page .mt2026-mail-index .conversation-entry-list { padding: 14px 12px 6px !important; }
   body.mt2026-mail-page .conversation-entry-content,
   body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content { max-width: 82% !important; font-size: calc(var(--font-size-base) * var(--mt2026-mail-font-scale, 1)) !important; padding: 9px 12px !important; }
