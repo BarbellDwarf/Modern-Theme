@@ -3202,4 +3202,42 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0069',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const width = page.viewportSize().width;
+      if (width <= 991) {
+        await page.click('#mt2026-mobile-search');
+      } else {
+        await page.click('#context-switcher-btn');
+      }
+      await page.waitForSelector('#context-switcher-menu', { state: 'visible', timeout: 5000 });
+      const r = await page.evaluate(() => {
+        const menu = document.querySelector('#context-switcher-menu');
+        if (!menu) return { missing: true };
+        let name = (menu.getAttribute('aria-label') || '').trim();
+        if (!name) {
+          const ids = (menu.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+          name = ids.map((id) => {
+            const el = document.getElementById(id);
+            return el ? (el.textContent || '').trim() : '';
+          }).filter(Boolean).join(' ').trim();
+        }
+        const userImages = Array.from(menu.querySelectorAll('img.context-user-image'));
+        return {
+          role: menu.getAttribute('role'),
+          name,
+          optionCount: menu.querySelectorAll('[role="option"]').length,
+          userImageCount: userImages.length,
+          userAltOk: userImages.every((img) => img.getAttribute('alt') === ''),
+          userAlts: userImages.map((img) => img.getAttribute('alt')),
+        };
+      });
+      const ok = !r.missing && r.role === 'dialog' && r.name.length > 0 && r.optionCount === 0 && r.userAltOk;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

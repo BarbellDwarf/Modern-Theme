@@ -20,7 +20,7 @@ use humhub\modules\space\widgets\Image as SpaceImage;
     <!-- Toggle Button -->
     <button class="context-switcher-button"
             type="button"
-            aria-haspopup="true"
+            aria-haspopup="dialog"
             aria-expanded="false"
             aria-controls="context-switcher-menu"
             id="context-switcher-btn">
@@ -32,13 +32,13 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                     'link' => false,
                     'htmlOptions' => [
                         'class' => 'context-space-image',
-                        'alt' => Html::encode($currentSpace->name),
+                        'alt' => '',
                     ],
                 ]) ?>
             <?php elseif ($currentContext === 'profile'): ?>
                 <?= Html::img($user->getProfileImage()->getUrl(), [
                     'class' => 'context-user-image',
-                    'alt' => Yii::t('base', 'Profile'),
+                    'alt' => '',
                 ]) ?>
             <?php elseif ($currentContext === 'people'): ?>
                 <i class="fa fa-users" aria-hidden="true"></i>
@@ -104,8 +104,8 @@ use humhub\modules\space\widgets\Image as SpaceImage;
     <!-- Dropdown Menu -->
     <div class="context-switcher-menu"
          id="context-switcher-menu"
-         role="listbox"
-         aria-labelledby="context-switcher-btn"
+         role="dialog"
+         aria-label="<?= Html::encode(Yii::t('base', 'Navigate')) ?>"
           style="visibility:hidden;opacity:0;pointer-events:none" aria-hidden="true">
 
         <div class="context-mobile-header">
@@ -134,7 +134,6 @@ use humhub\modules\space\widgets\Image as SpaceImage;
             <div class="section-items" id="context-general-list">
                 <a href="<?= Html::encode($dashboardUrl ?? Url::to(['/dashboard/dashboard'])) ?>"
                    class="context-item<?= $currentContext === 'dashboard' ? ' active' : '' ?>"
-                   role="option"
                    data-search-name="dashboard home">
                     <span class="item-icon"><i class="fa fa-dashboard"></i></span>
                     <span class="item-label">
@@ -143,7 +142,6 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                 </a>
                 <a href="<?= Html::encode($spacesDirectoryUrl ?? Url::to(['/space/spaces'])) ?>"
                    class="context-item<?= $currentContext === 'spaces' ? ' active' : '' ?>"
-                   role="option"
                    data-search-name="spaces discover directory">
                     <span class="item-icon"><i class="fa fa-compass"></i></span>
                     <span class="item-label">
@@ -152,7 +150,6 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                 </a>
                 <a href="<?= Html::encode(Url::to(['/user/people'])) ?>"
                    class="context-item<?= $currentContext === 'people' ? ' active' : '' ?>"
-                   role="option"
                    data-context-key="people"
                    data-search-name="people directory members">
                     <span class="item-icon"><i class="fa fa-users"></i></span>
@@ -162,10 +159,9 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                 </a>
                 <a href="<?= Html::encode($profileUrl ?? Url::to(['/user/profile'])) ?>"
                    class="context-item<?= $currentContext === 'profile' ? ' active' : '' ?>"
-                   role="option"
                    data-search-name="profile account me">
                     <span class="item-icon">
-                        <?= Html::img($user->getProfileImage()->getUrl(), ['class' => 'context-user-image', 'alt' => Yii::t('base', 'Profile')]) ?>
+                        <?= Html::img($user->getProfileImage()->getUrl(), ['class' => 'context-user-image', 'alt' => '']) ?>
                     </span>
                     <span class="item-label">
                         <span class="item-name"><?= Yii::t('base', 'Profile') ?></span>
@@ -182,7 +178,6 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                 <?php foreach ($spaces as $space): ?>
                 <a href="<?= $space->createUrl() ?>"
                    class="context-item<?= ($currentSpace && (int)$currentSpace->id === (int)$space->id) ? ' active' : '' ?>"
-                   role="option"
                     data-search-name="<?= Html::encode($space->name) ?>">
                     <span class="item-icon">
                         <?= SpaceImage::widget([
@@ -191,7 +186,7 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                             'link' => false,
                             'htmlOptions' => [
                                 'class' => 'context-space-image',
-                                'alt' => Html::encode($space->name),
+                                'alt' => '',
                             ],
                         ]) ?>
                     </span>
@@ -225,7 +220,6 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                     ?>
                     <a href="<?= Html::encode($item['url'] ?? '#') ?>"
                        class="context-item"
-                       role="option"
                        data-search-name="<?= Html::encode($item['label'] ?? '') ?>">
                         <span class="item-icon">
                             <?php
@@ -242,11 +236,11 @@ use humhub\modules\space\widgets\Image as SpaceImage;
                                     'link' => false,
                                     'htmlOptions' => [
                                         'class' => 'context-space-image',
-                                        'alt' => Html::encode($item['label'] ?? ''),
+                                        'alt' => '',
                                     ],
                                 ]) ?>
                             <?php elseif ($isProfileRecent): ?>
-                                <?= Html::img($user->getProfileImage()->getUrl(), ['class' => 'context-user-image', 'alt' => Yii::t('base', 'Profile')]) ?>
+                                <?= Html::img($user->getProfileImage()->getUrl(), ['class' => 'context-user-image', 'alt' => '']) ?>
                             <?php else: ?>
                                 <i class="fa fa-<?= Html::encode($item['icon'] ?? 'clock-o') ?>"></i>
                             <?php endif; ?>
