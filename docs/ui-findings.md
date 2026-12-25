@@ -10,7 +10,9 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-None.
+| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
+|---|---|---|---|---|---|---|---|
+| UI-0051 | High | in-progress | Messages — per-message edit button | 390×844 and 1440×900 × light/dark | Every message bubble shows an edit pencil at rest on phones: `@media (hover: none) { .mail-conversation-entry .conversation-menu { opacity: 0.65 !important } }` and the ≤991px rule `opacity: 0.7 !important` force the menu visible (computed 0.85 at 390); one button per message clutters the thread | `UI-0051` in `tests/playwright/regressions.js` | — |
 
 ## Accepted (do not re-open without new evidence)
 
