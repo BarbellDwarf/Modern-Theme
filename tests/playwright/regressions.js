@@ -2568,4 +2568,97 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0047',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      await page.click('.mt2026-mail-settings-btn');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const btn = document.querySelector('.mt2026-mail-settings-btn');
+        const d = document.querySelector('.mt2026-drawer-settings');
+        const h3 = d ? d.querySelector('h3') : null;
+        return {
+          btnAria: btn ? btn.getAttribute('aria-label') : null,
+          btnTitle: btn ? btn.getAttribute('title') : null,
+          drawerAria: d ? d.getAttribute('aria-label') : null,
+          h3: h3 ? h3.textContent.trim() : null,
+        };
+      });
+      const ok = r.btnAria === 'Message settings' && r.btnTitle === 'Message settings'
+        && r.drawerAria === 'Message settings' && r.h3 === 'Message settings';
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0048',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const before = await page.evaluate(() => {
+        const el = document.querySelector('.mail-conversation-entry .conversation-entry-content');
+        return el ? parseFloat(getComputedStyle(el).fontSize) : null;
+      });
+      await page.click('.mt2026-mail-settings-btn');
+      await page.waitForTimeout(400);
+      await page.selectOption('.mt2026-setting-font-scale', '130');
+      await page.waitForTimeout(500);
+      const after = await page.evaluate(() => {
+        const el = document.querySelector('.mail-conversation-entry .conversation-entry-content');
+        const root = document.getElementById('mail-conversation-root');
+        return { font: el ? parseFloat(getComputedStyle(el).fontSize) : null, scale: root ? getComputedStyle(root).getPropertyValue('--mt2026-mail-font-scale').trim() : null };
+      });
+      await page.selectOption('.mt2026-setting-font-scale', '100');
+      const ok = before !== null && after.font !== null && after.scale === '1.3' && after.font >= before * 1.25 && after.font <= before * 1.35;
+      return { ok, detail: JSON.stringify({ before, after }) };
+    },
+  },
+  {
+    id: 'UI-0049',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      await page.click('.mt2026-mail-settings-btn');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const input = document.querySelector('.mt2026-drawer-settings .mt2026-setting-enter-to-send');
+        const row = input ? input.closest('.setting-item') : null;
+        const cs = row ? getComputedStyle(row) : null;
+        return { width: window.innerWidth, found: !!input, rowVisible: !!(row && cs && cs.display !== 'none' && row.getBoundingClientRect().height > 0) };
+      });
+      const ok = r.found && (r.width <= 991 ? !r.rowVisible : r.rowVisible);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0050',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      await page.click('.mt2026-mail-settings-btn');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const box = document.querySelector('.mt2026-drawer-settings .mt2026-setting-formatting-bar');
+        const cs = box ? getComputedStyle(box) : null;
+        const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        return { dark: isDark, border: cs ? cs.borderTopColor : null, checked: box ? box.checked : null };
+      });
+      const expected = r.dark ? 'rgb(148, 163, 184)' : 'rgb(100, 116, 139)';
+      const ok = r.checked === false && r.border === expected;
+      return { ok, detail: JSON.stringify({ expected, ...r }) };
+    },
+  },
 ];
