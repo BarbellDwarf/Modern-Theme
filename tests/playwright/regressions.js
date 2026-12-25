@@ -3240,4 +3240,57 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0087',
+    route: '/s/gracebaptist/home',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/home');
+      await page.waitForFunction(() => {
+        const menu = document.getElementById('space-main-menu');
+        if (!menu) return false;
+        return Array.from(menu.querySelectorAll('a')).some((a) => /^About$/.test((a.textContent || '').trim()));
+      }, null, { timeout: 8000 }).catch(() => {});
+      const home = await page.evaluate(() => {
+        const menu = document.getElementById('space-main-menu');
+        const link = menu ? Array.from(menu.querySelectorAll('a')).find((a) => /^About$/.test((a.textContent || '').trim())) : null;
+        return {
+          found: !!link,
+          active: !!link && link.classList.contains('active'),
+          current: link ? link.getAttribute('aria-current') : null,
+        };
+      });
+      await helpers.gotoRoute(page, '/s/gracebaptist/about');
+      await page.waitForFunction(() => {
+        const names = document.querySelector('.mt2026-role-row .mt2026-role-names');
+        return !!names && (names.textContent || '').trim().length > 0;
+      }, null, { timeout: 8000 }).catch(() => {});
+      const about = await page.evaluate(() => {
+        const menu = document.getElementById('space-main-menu');
+        const link = menu ? Array.from(menu.querySelectorAll('a')).find((a) => /^About$/.test((a.textContent || '').trim())) : null;
+        const rows = Array.from(document.querySelectorAll('h4, h5'))
+          .filter((h) => {
+            const t = (h.textContent || '').replace(/\s+/g, ' ').trim();
+            return t === 'Owner' || t === 'Admin' || t === 'Moderator';
+          })
+          .map((h) => {
+            const row = h.closest('.d-flex');
+            const names = row ? row.querySelector('.mt2026-role-names') : null;
+            return {
+              label: (h.textContent || '').replace(/\s+/g, ' ').trim(),
+              names: names ? (names.textContent || '').trim() : '',
+            };
+          });
+        return {
+          aboutActive: !!link && link.classList.contains('active'),
+          aboutCurrent: link ? link.getAttribute('aria-current') : null,
+          rows,
+        };
+      });
+      const roleRowsOk = about.rows.length > 0 && about.rows.every((r) => r.names.length > 0);
+      const ok = home.found && !home.active && home.current !== 'page'
+        && about.aboutActive && about.aboutCurrent === 'page' && roleRowsOk;
+      return { ok, detail: JSON.stringify({ home, ...about, roleRowsOk }) };
+    },
+  },
 ];

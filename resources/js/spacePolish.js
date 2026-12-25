@@ -51,7 +51,7 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
 
     var syncSpaceNav = function() {
         var path = window.location.pathname.replace(/\/+$/, '');
-        var match = path.match(/^\/s\/([^\/]+)\/about$/);
+        var match = path.match(/^\/s\/([^\/]+)(?:\/|$)/);
         if (!match) return;
         var menu = document.getElementById('space-main-menu');
         if (!menu) return;
@@ -59,7 +59,9 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         var aboutHref = '/s/' + match[1] + '/about';
         var links = Array.prototype.slice.call(list.querySelectorAll('a.list-group-item'));
         var about = links.filter(function(a) {
-            return a.getAttribute('href') === aboutHref;
+            var href = a.getAttribute('href') || '';
+            var text = (a.textContent || '').replace(/\s+/g, ' ').trim();
+            return href === aboutHref || text === 'About';
         })[0];
         if (!about) {
             about = document.createElement('a');
@@ -72,17 +74,55 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
             about.appendChild(document.createTextNode('About'));
             list.appendChild(about);
         }
-        links.forEach(function(a) {
-            if (a === about) return;
-            a.classList.remove('active');
-            a.removeAttribute('aria-current');
+        if (/\/about$/.test(path)) {
+            links.forEach(function(a) {
+                if (a === about) return;
+                a.classList.remove('active');
+                a.removeAttribute('aria-current');
+            });
+            about.classList.add('active');
+            about.setAttribute('aria-current', 'page');
+        } else {
+            about.classList.remove('active');
+            about.removeAttribute('aria-current');
+        }
+    };
+
+    var enhanceSpaceAboutRoles = function() {
+        var path = window.location.pathname.replace(/\/+$/, '');
+        if (!/^\/s\/[^\/]+\/about$/.test(path)) return;
+        var headings = document.querySelectorAll('h4, h5');
+        Array.prototype.forEach.call(headings, function(heading) {
+            var label = (heading.textContent || '').replace(/\s+/g, ' ').trim();
+            if (label !== 'Owner' && label !== 'Admin' && label !== 'Moderator') return;
+            var row = heading.closest('.d-flex');
+            if (!row) return;
+            row.classList.add('mt2026-role-row');
+            var container = row.querySelector('.flex-grow-1') || row;
+            var existing = row.querySelector('.mt2026-role-names');
+            if (existing && (existing.textContent || '').trim()) return;
+            var names = [];
+            Array.prototype.forEach.call(row.querySelectorAll('a.has-online-status img'), function(img) {
+                var name = img.getAttribute('data-bs-title') || img.getAttribute('title') || '';
+                if (!name) {
+                    name = (img.getAttribute('alt') || '').replace(/^Profile picture of\s+/i, '');
+                }
+                name = name.trim();
+                if (name && names.indexOf(name) === -1) names.push(name);
+            });
+            if (!names.length) return;
+            if (!existing) {
+                existing = document.createElement('span');
+                existing.className = 'mt2026-role-names';
+                container.appendChild(existing);
+            }
+            existing.textContent = names.join(', ');
         });
-        about.classList.add('active');
-        about.setAttribute('aria-current', 'page');
     };
 
     var setLabels = function() {
         syncSpaceNav();
+        enhanceSpaceAboutRoles();
 
         $('.space-acronym').each(function() {
             contrastTextColor(this);
