@@ -3082,6 +3082,9 @@ body,
   content: "*" !important;
   margin-left: 3px;
 }
+#layout-content .required > label.form-label:has(> .required)::after {
+  content: none !important;
+}
 /* Keep native/custom checkbox and radio boundaries visible in both themes. */
 html body #layout-content input[type="checkbox"]:not(:checked):not(:indeterminate),
 html body #layout-content input[type="radio"]:not(:checked) {
