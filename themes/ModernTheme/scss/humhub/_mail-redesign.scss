@@ -1250,8 +1250,8 @@ body.mt2026-mail-page #conversation-tags-root .badge {
   body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-edit-button .fa {
     font-size: var(--font-size-sm) !important;
   }
-  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-menu {
-    opacity: 0.85 !important;
+  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry.mt2026-entry-actions-open .conversation-menu {
+    opacity: 1 !important;
   }
   body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar {
     display: none;
@@ -1366,8 +1366,8 @@ html body.mt2026-mail-page #mail-conversation-root #conversation-tags-root .badg
   html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .btn .fa {
     font-size: var(--font-size-sm) !important;
   }
-  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu {
-    opacity: 0.85 !important;
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry.mt2026-entry-actions-open .conversation-menu {
+    opacity: 1 !important;
   }
 }
 
