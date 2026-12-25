@@ -383,14 +383,21 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
                 node = node.parentElement;
             }
             if (!bg) bg = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? [15, 23, 42] : [255, 255, 255];
+            var alpha = 1;
+            var opNode = el;
+            while (opNode && opNode !== document.documentElement) {
+                alpha *= parseFloat(getComputedStyle(opNode).opacity || '1');
+                opNode = opNode.parentElement;
+            }
             var chan = function(c) { c = c / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
             var lum = function(c) { return 0.2126 * chan(c[0]) + 0.7152 * chan(c[1]) + 0.0722 * chan(c[2]); };
             var ratio = function(a, b) { var l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
+            var effective = function(c) { return [c[0] * alpha + bg[0] * (1 - alpha), c[1] * alpha + bg[1] * (1 - alpha), c[2] * alpha + bg[2] * (1 - alpha)]; };
             var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
             var guard = 0;
-            while (ratio(rgb, bg) < 4.5 && guard++ < 24) {
-                if (dark) { rgb = [rgb[0] + (255 - rgb[0]) * 0.12, rgb[1] + (255 - rgb[1]) * 0.12, rgb[2] + (255 - rgb[2]) * 0.12]; }
-                else { rgb = [rgb[0] * 0.88, rgb[1] * 0.88, rgb[2] * 0.88]; }
+            while (ratio(effective(rgb), bg) < 4.5 && guard++ < 24) {
+                if (dark) { rgb = [rgb[0] + (255 - rgb[0]) * 0.15, rgb[1] + (255 - rgb[1]) * 0.15, rgb[2] + (255 - rgb[2]) * 0.15]; }
+                else { rgb = [rgb[0] * 0.85, rgb[1] * 0.85, rgb[2] * 0.85]; }
             }
             el.style.setProperty('color', 'rgb(' + Math.round(rgb[0]) + ', ' + Math.round(rgb[1]) + ', ' + Math.round(rgb[2]) + ')', 'important');
             el.setAttribute('data-mt-contrast', '1');
