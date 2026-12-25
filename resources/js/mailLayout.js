@@ -605,6 +605,7 @@ function restructureNativeFilter() {
         document.removeEventListener('keydown', handleEnterToSend, true);
         document.removeEventListener('click', handleReplyClick, true);
         document.removeEventListener('submit', handleFormSubmit, true);
+        document.removeEventListener('scroll', closeMessageActionsOnScroll, true);
         if (onMailEscapeKey) {
             document.removeEventListener('keydown', onMailEscapeKey);
         }
@@ -641,6 +642,24 @@ function restructureNativeFilter() {
         openSettingsDrawer(this);
     });
 
+    // Phone: reveal one message's edit button on tap instead of showing an edit button on every bubble.
+    $(document).on('click.mt2026Mail', '.mail-conversation-entry', function(e) {
+        if (!isMobileWidth()) return;
+        if ($(e.target).closest('.conversation-menu').length) return;
+        if ($(e.target).closest('a, button, input, textarea, select, [contenteditable="true"]').length) return;
+        var $entry = $(this);
+        var wasOpen = $entry.hasClass('mt2026-entry-actions-open');
+        $('.mail-conversation-entry.mt2026-entry-actions-open').removeClass('mt2026-entry-actions-open');
+        if (!wasOpen) $entry.addClass('mt2026-entry-actions-open');
+    });
+
+    $(document).on('click.mt2026Mail', function(e) {
+        if (!isMobileWidth()) return;
+        if (!$(e.target).closest('.mail-conversation-entry').length) {
+            $('.mail-conversation-entry.mt2026-entry-actions-open').removeClass('mt2026-entry-actions-open');
+        }
+    });
+
     $(document).on('click.mt2026Mail', '#mail-conversation-overview .panel-heading', function(e) {
         if (document.body.classList.contains('mail-list-open') && e.target === this) {
             closeMailList();
@@ -654,6 +673,7 @@ function restructureNativeFilter() {
         document.addEventListener('keydown', handleEnterToSend, true);
         document.addEventListener('click', handleReplyClick, true);
         document.addEventListener('submit', handleFormSubmit, true);
+        document.addEventListener('scroll', closeMessageActionsOnScroll, true);
         $(document).on('input.mt2026Mail keyup.mt2026Mail paste.mt2026Mail drop.mt2026Mail change.mt2026Mail',
             '.mail-message-form .ProseMirror, .mail-message-form textarea',
             function() {
@@ -929,6 +949,13 @@ function restructureNativeFilter() {
     }
 
     // ── INIT ─────────────────────────────────────────────────────────────────
+    function closeMessageActionsOnScroll(e) {
+        if (!isMobileWidth()) return;
+        if (!e || !e.target || !e.target.closest || !e.target.closest('.conversation-entry-list')) return;
+        var open = document.querySelector('.mail-conversation-entry.mt2026-entry-actions-open');
+        if (open) open.classList.remove('mt2026-entry-actions-open');
+    }
+
     function initMailDrawer() {
         bindEventListeners();
         if (!isMailPage()) {
@@ -1011,6 +1038,7 @@ function restructureNativeFilter() {
         document.removeEventListener('keydown', handleEnterToSend, true);
         document.removeEventListener('click', handleReplyClick, true);
         document.removeEventListener('submit', handleFormSubmit, true);
+        document.removeEventListener('scroll', closeMessageActionsOnScroll, true);
         document.removeEventListener('keydown', onMailEscapeKey);
         if (onMailOverlayClick) {
             document.body.removeEventListener('click', onMailOverlayClick);
