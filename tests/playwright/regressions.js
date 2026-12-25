@@ -3436,4 +3436,67 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0095',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry', { state: 'attached', timeout: 15000 });
+      let conversationReady = await page.waitForSelector('.conversation-entry-list .mail-conversation-entry', { state: 'attached', timeout: 2500 }).then(() => true).catch(() => false);
+      if (!conversationReady) {
+        const firstRow = page.locator('.messagePreviewEntry:visible').first();
+        await firstRow.waitFor({ state: 'visible', timeout: 15000 });
+        await firstRow.click();
+        await page.waitForSelector('.conversation-entry-list .mail-conversation-entry', { state: 'attached', timeout: 15000 });
+      }
+      await page.waitForTimeout(1600);
+
+      const measure = () => page.evaluate(() => {
+        const list = document.querySelector('#mail-conversation-root .conversation-entry-list') || document.querySelector('.conversation-entry-list');
+        if (!list) return { found: false };
+        const scrollHeight = list.scrollHeight;
+        const clientHeight = list.clientHeight;
+        const scrollTop = list.scrollTop;
+        const gap = scrollHeight - clientHeight - scrollTop;
+        return {
+          found: true,
+          entries: list.querySelectorAll('.mail-conversation-entry').length,
+          scrollHeight,
+          clientHeight,
+          scrollTop: Math.round(scrollTop * 100) / 100,
+          gap: Math.round(gap * 100) / 100,
+          scrollable: scrollHeight > clientHeight,
+          atBottom: Math.abs(gap) <= 2,
+          hasConv: document.body.classList.contains('mt2026-mail-has-conversation'),
+          url: window.location.pathname + window.location.search,
+        };
+      });
+
+      const initial = await measure();
+
+      const rows = page.locator('.messagePreviewEntry');
+      const count = await rows.count();
+      let targetIndex = count > 1 ? 1 : 0;
+      if (count > 1 && await rows.nth(1).evaluate((el) => el.classList.contains('selected'))) {
+        const unselected = await rows.evaluateAll((els) => els.findIndex((el) => !el.classList.contains('selected')));
+        if (unselected >= 0) targetIndex = unselected;
+      }
+      const targetRow = rows.nth(targetIndex);
+      if (!(await targetRow.isVisible())) {
+        const back = page.locator('.mt2026-mail-back-btn:visible').first();
+        if (await back.count()) {
+          await back.click();
+          await page.waitForTimeout(350);
+        }
+      }
+      await targetRow.click();
+      await page.waitForTimeout(1200);
+      const afterSwitch = await measure();
+
+      const ok = initial.found && initial.entries > 0 && initial.scrollable && initial.atBottom
+        && afterSwitch.found && afterSwitch.entries > 0 && afterSwitch.scrollable && afterSwitch.atBottom;
+      return { ok, detail: JSON.stringify({ targetIndex, initial, afterSwitch }) };
+    },
+  },
 ];
