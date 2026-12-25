@@ -3082,6 +3082,7 @@ body,
   content: "*" !important;
   margin-left: 3px;
 }
+div.required > label:has(> .required)::after,
 #layout-content .required > label.form-label:has(> .required)::after {
   content: none !important;
 }
