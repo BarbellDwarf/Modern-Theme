@@ -328,7 +328,7 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
         $('#mail-conversation-create-button, #mail-conversation-header .mt2026-mail-settings-btn, #mail-conversation-header .mt2026-mail-topbar-toggle').each(function() {
             var $el = $(this);
             if ($el.attr('aria-label')) return;
-            if ($el.is('.mt2026-mail-settings-btn')) $el.attr('aria-label', 'Mail settings').attr('title', 'Mail settings');
+            if ($el.is('.mt2026-mail-settings-btn')) $el.attr('aria-label', 'Message settings').attr('title', 'Message settings');
             if ($el.is('.mt2026-mail-topbar-toggle')) $el.attr('aria-label', 'Show conversations').attr('title', 'Show conversations');
         });
         $('[data-action-click="editSubmit"]').attr('aria-label', 'Save').attr('title', 'Save');
@@ -357,7 +357,7 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
         });
         var $settingsBtn = $('#mail-conversation-header .mt2026-mail-settings-btn');
         if ($settingsBtn.length && !$settingsBtn.attr('aria-label')) {
-            $settingsBtn.attr('aria-label', 'Mail settings').attr('title', 'Mail settings');
+            $settingsBtn.attr('aria-label', 'Message settings').attr('title', 'Message settings');
         }
 
 

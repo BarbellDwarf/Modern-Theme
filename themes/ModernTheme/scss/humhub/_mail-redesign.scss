@@ -1097,7 +1097,7 @@ html[data-bs-theme="dark"] .mt2026-mail-page .modal-footer { background: #111827
   body.mt2026-mail-page .mt2026-mail-settings-btn { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
   body.mt2026-mail-page .mt2026-mail-index .conversation-entry-list { padding: 14px 12px 6px !important; }
   body.mt2026-mail-page .conversation-entry-content,
-  body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content { max-width: 82% !important; font-size: var(--font-size-base) !important; padding: 9px 12px !important; }
+  body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content { max-width: 82% !important; font-size: calc(var(--font-size-base) * var(--mt2026-mail-font-scale, 1)) !important; padding: 9px 12px !important; }
   body.mt2026-mail-page .mail-conversation-entry .conversation-menu { opacity: 0.7 !important; }
   body.mt2026-mail-page .mail-conversation-entry .conversation-edit-button,
   body.mt2026-mail-page .mail-conversation-entry .conversation-menu .btn { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }

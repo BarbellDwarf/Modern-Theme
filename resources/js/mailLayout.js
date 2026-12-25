@@ -755,14 +755,14 @@ function restructureNativeFilter() {
         drawer.className = 'mt2026-drawer mt2026-drawer-settings';
         drawer.setAttribute('role', 'dialog');
         drawer.setAttribute('aria-modal', 'true');
-        drawer.setAttribute('aria-label', 'Mail settings');
+        drawer.setAttribute('aria-label', 'Message settings');
 
         // Header
         var headerEl = document.createElement('div');
         headerEl.className = 'mt2026-drawer-header';
 
         var titleEl = document.createElement('h3');
-        titleEl.textContent = 'Mail Settings';
+        titleEl.textContent = 'Message settings';
         headerEl.appendChild(titleEl);
 
         var closeBtn = document.createElement('button');

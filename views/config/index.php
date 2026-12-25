@@ -211,12 +211,12 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
     </div>
 </div>
 
-<!-- Mail Settings -->
+<!-- Message settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-envelope"></i> <?= Yii::t('ModernTheme.config', 'Mail Settings') ?></strong>
+        <strong><i class="fa fa-envelope"></i> <?= Yii::t('ModernTheme.config', 'Message settings') ?></strong>
         <div class="text-muted mt2026-config-meta-text">
-            Configure the messaging experience in the mail module.
+            Configure the messaging experience.
         </div>
     </div>
     <div class="panel-body">
@@ -258,7 +258,7 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
             </div>
 
             <button type="submit" class="btn btn-primary btn-sm" style="margin-top:8px;">
-                <i class="fa fa-save"></i> <?= Yii::t('ModernTheme.config', 'Save Mail Settings') ?>
+                <i class="fa fa-save"></i> <?= Yii::t('ModernTheme.config', 'Save message settings') ?>
             </button>
         </form>
     </div>

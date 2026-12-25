@@ -1723,6 +1723,10 @@ button[class*="fc-"],
   max-width: 100%;
 }
 
+@media (max-width: 991px) {
+  .mt2026-drawer-settings-list .setting-item:has(.mt2026-setting-enter-to-send) { display: none !important; }
+}
+
 /* Mail drawer below the topbar on phones and tablets */
 @media (max-width: 991px) {
   body.mt2026-mail-page.mt2026-mail-has-conversation #mail-conversation-overview {
@@ -3088,11 +3092,13 @@ div.required > label:has(> .required)::after,
 }
 /* Keep native/custom checkbox and radio boundaries visible in both themes. */
 html body #layout-content input[type="checkbox"]:not(:checked):not(:indeterminate),
-html body #layout-content input[type="radio"]:not(:checked) {
+html body #layout-content input[type="radio"]:not(:checked),
+html body .mt2026-drawer-settings input[type="checkbox"]:not(:checked):not(:indeterminate) {
   border-color: #64748b !important;
 }
 html[data-bs-theme="dark"] body #layout-content input[type="checkbox"]:not(:checked):not(:indeterminate),
-html[data-bs-theme="dark"] body #layout-content input[type="radio"]:not(:checked) {
+html[data-bs-theme="dark"] body #layout-content input[type="radio"]:not(:checked),
+html[data-bs-theme="dark"] body .mt2026-drawer-settings input[type="checkbox"]:not(:checked):not(:indeterminate) {
   border-color: #94a3b8 !important;
 }
 /* Accent links must keep white button text rather than the generic link colour. */
