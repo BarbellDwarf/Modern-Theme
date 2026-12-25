@@ -284,8 +284,7 @@ class Events
             $isCalendar = !$isMail && preg_match('#(^|/)calendar(/|$)#', $pathInfo) === 1;
 
             if ($isMail) {
-                self::prependCssFile($view, $theme, 'mail.css');
-                self::appendCssFile($view, $theme, 'mail-redesign.css');
+                self::registerSheetsAfterTheme($view, $theme, ['mail.css', 'mail-redesign.css']);
             } elseif ($isCalendar) {
                 self::prependCssFile($view, $theme, 'calendar.css');
             }
@@ -343,13 +342,48 @@ class Events
         $view->assetBundles = $ordered;
     }
 
-    private static function appendCssFile($view, $theme, string $file): void
+    /**
+     * Registers the given sheets so they load right after theme.css: after the theme's own
+     * rules but before module stylesheets (e.g. humhub.mail.min.css).
+     */
+    private static function registerSheetsAfterTheme($view, $theme, array $files): void
     {
-        $url = self::screenSheetUrl($theme, $file);
-        if ($url === null) {
+        $urls = [];
+        foreach ($files as $file) {
+            $url = self::screenSheetUrl($theme, $file);
+            if ($url === null) {
+                continue;
+            }
+            $view->registerCssFile($url, ['depends' => CoreBundleAsset::class]);
+            $urls[] = $url;
+        }
+        if (!$urls) {
             return;
         }
-        // Registered after the theme's bundle, so it renders after theme.css.
-        $view->registerCssFile($url, ['depends' => CoreBundleAsset::class]);
+        $themeKey = null;
+        foreach (array_keys($view->assetBundles) as $key) {
+            if (strpos((string)$key, 'resources/css/theme.css') !== false) {
+                $themeKey = $key;
+                break;
+            }
+        }
+        if ($themeKey === null) {
+            return;
+        }
+        $ordered = [];
+        foreach ($view->assetBundles as $key => $bundle) {
+            if (in_array($key, $urls, true)) {
+                continue;
+            }
+            $ordered[$key] = $bundle;
+            if ($key === $themeKey) {
+                foreach ($urls as $url) {
+                    if (isset($view->assetBundles[$url])) {
+                        $ordered[$url] = $view->assetBundles[$url];
+                    }
+                }
+            }
+        }
+        $view->assetBundles = $ordered;
     }
 }
