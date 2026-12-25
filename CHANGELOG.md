@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.3] - 2026-12-24
+
+### Changed
+- Messages header: conversation actions and message settings now live in one menu; the separate sliders button is gone (UI-0052).
+- The global topbar search is hidden on Messages screens, where the page has its own conversation search (UI-0053).
+- The mobile More sheet now calls the messenger Messages, matching the rest of the UI (UI-0054).
+- Conversation list: the duplicate Search conversations label is visually hidden (kept for assistive tech) and an open conversation is no longer highlighted on the inbox after leaving it (UI-0055).
+- The composer attachment dropdown is announced as Attachment options instead of Toggle Dropdown (UI-0056).
+
 ## [1.2.2] - 2026-12-24
 
 ### Fixed
