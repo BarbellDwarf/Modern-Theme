@@ -2661,4 +2661,54 @@ module.exports = [
       return { ok, detail: JSON.stringify({ expected, ...r }) };
     },
   },
+  {
+    id: 'UI-0051',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1600);
+      const measure = () => page.evaluate(() => {
+        const e = document.querySelector('.mail-conversation-entry');
+        if (!e) return null;
+        const menu = e.querySelector('.conversation-menu');
+        const btn = e.querySelector('.conversation-edit-button');
+        const cs = menu ? getComputedStyle(menu) : null;
+        return {
+          w: window.innerWidth,
+          hasBtn: !!btn,
+          opacity: cs ? cs.opacity : null,
+          pointer: cs ? cs.pointerEvents : null,
+          open: e.classList.contains('mt2026-entry-actions-open'),
+        };
+      });
+      const before = await measure();
+      let after;
+      let afterOutside;
+      if (before && before.w <= 991) {
+        await page.locator('.mail-conversation-entry .conversation-entry-content').first().click();
+        await page.waitForTimeout(300);
+        after = await measure();
+        await page.evaluate(() => {
+          const list = document.querySelector('.conversation-entry-list');
+          if (list) list.click();
+        });
+        await page.waitForTimeout(300);
+        afterOutside = await measure();
+      } else {
+        await page.locator('.mail-conversation-entry').first().hover();
+        await page.waitForTimeout(350);
+        after = await measure();
+        await page.mouse.move(5, 300);
+        await page.waitForTimeout(350);
+        afterOutside = await measure();
+      }
+      const ok = !!before && before.hasBtn && before.opacity === '0'
+        && !!after && after.opacity === '1'
+        && (after.w > 991 || after.open === true)
+        && !!afterOutside && afterOutside.opacity === '0';
+      return { ok, detail: JSON.stringify({ before, after, afterOutside }) };
+    },
+  },
 ];
