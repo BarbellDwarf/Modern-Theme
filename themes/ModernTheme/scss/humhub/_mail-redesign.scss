@@ -643,14 +643,17 @@ body.mt2026-mail-page .mail-conversation-entry > .d-flex {
   position: static !important;
   opacity: 0 !important;
   visibility: visible !important;
+  pointer-events: none !important;
   padding: 0 !important;
   margin: 0 0 4px !important;
   transition: opacity 0.14s ease;
 }
 .mail-conversation-entry.own .conversation-menu { order: 1; }
-.mail-conversation-entry:hover .conversation-menu,
-.mail-conversation-entry:focus-within .conversation-menu { opacity: 1 !important; }
-@media (hover: none) { .mail-conversation-entry .conversation-menu { opacity: 0.65 !important; } }
+@media (hover: hover) {
+  .mail-conversation-entry:hover .conversation-menu { opacity: 1 !important; pointer-events: auto !important; }
+}
+.mail-conversation-entry:focus-within .conversation-menu,
+.mail-conversation-entry.mt2026-entry-actions-open .conversation-menu { opacity: 1 !important; pointer-events: auto !important; }
 .conversation-menu-item { margin: 0 !important; padding: 0 !important; }
 .mail-conversation-entry .conversation-edit-button,
 .mail-conversation-entry .conversation-menu .btn {
@@ -1098,7 +1101,7 @@ html[data-bs-theme="dark"] .mt2026-mail-page .modal-footer { background: #111827
   body.mt2026-mail-page .mt2026-mail-index .conversation-entry-list { padding: 14px 12px 6px !important; }
   body.mt2026-mail-page .conversation-entry-content,
   body.mt2026-mail-page .mail-conversation-entry .conversation-entry-content { max-width: 82% !important; font-size: calc(var(--font-size-base) * var(--mt2026-mail-font-scale, 1)) !important; padding: 9px 12px !important; }
-  body.mt2026-mail-page .mail-conversation-entry .conversation-menu { opacity: 0.7 !important; }
+  body.mt2026-mail-page .mail-conversation-entry.mt2026-entry-actions-open .conversation-menu { opacity: 1 !important; pointer-events: auto !important; }
   body.mt2026-mail-page .mail-conversation-entry .conversation-edit-button,
   body.mt2026-mail-page .mail-conversation-entry .conversation-menu .btn { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }
   body.mt2026-mail-page .mt2026-mail-composer-dock { padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -1249,8 +1252,8 @@ body.mt2026-mail-page #conversation-tags-root .badge {
   body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-edit-button .fa {
     font-size: var(--font-size-sm) !important;
   }
-  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry .conversation-menu {
-    opacity: 0.85 !important;
+  body.mt2026-mail-page .mt2026-mail-shell .mail-conversation-entry.mt2026-entry-actions-open .conversation-menu {
+    opacity: 1 !important;
   }
   body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror-menubar {
     display: none;
@@ -1365,8 +1368,8 @@ html body.mt2026-mail-page #mail-conversation-root #conversation-tags-root .badg
   html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu .btn .fa {
     font-size: var(--font-size-sm) !important;
   }
-  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry .conversation-menu {
-    opacity: 0.85 !important;
+  html body.mt2026-mail-page #mail-conversation-root .mt2026-mail-shell .mail-conversation-entry.mt2026-entry-actions-open .conversation-menu {
+    opacity: 1 !important;
   }
 }
 
