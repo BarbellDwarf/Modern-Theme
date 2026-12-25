@@ -364,6 +364,37 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
                 $(this).text('Attachment options');
             }
         });
+        $('.author-label').each(function() {
+            var el = this;
+            if (el.getAttribute('data-mt-contrast') === '1') return;
+            var cs = getComputedStyle(el);
+            var m = cs.color.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
+            if (!m) return;
+            var rgb = [+m[1], +m[2], +m[3]];
+            var bg = null;
+            var node = el;
+            while (node && node !== document.documentElement) {
+                var bc = getComputedStyle(node).backgroundColor;
+                var bm = bc.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+                if (bm && (bm[4] === undefined || parseFloat(bm[4]) > 0.99)) {
+                    bg = [+bm[1], +bm[2], +bm[3]];
+                    break;
+                }
+                node = node.parentElement;
+            }
+            if (!bg) bg = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? [15, 23, 42] : [255, 255, 255];
+            var chan = function(c) { c = c / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+            var lum = function(c) { return 0.2126 * chan(c[0]) + 0.7152 * chan(c[1]) + 0.0722 * chan(c[2]); };
+            var ratio = function(a, b) { var l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
+            var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+            var guard = 0;
+            while (ratio(rgb, bg) < 4.5 && guard++ < 24) {
+                if (dark) { rgb = [rgb[0] + (255 - rgb[0]) * 0.12, rgb[1] + (255 - rgb[1]) * 0.12, rgb[2] + (255 - rgb[2]) * 0.12]; }
+                else { rgb = [rgb[0] * 0.88, rgb[1] * 0.88, rgb[2] * 0.88]; }
+            }
+            el.style.setProperty('color', 'rgb(' + Math.round(rgb[0]) + ', ' + Math.round(rgb[1]) + ', ' + Math.round(rgb[2]) + ')', 'important');
+            el.setAttribute('data-mt-contrast', '1');
+        });
 
 
     };
