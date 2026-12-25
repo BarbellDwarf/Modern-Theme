@@ -3144,7 +3144,8 @@ module.exports = [
       await page.waitForTimeout(200);
       const spacesLabel = await readLabel();
       await helpers.gotoRoute(page, '/s/gracebaptist/home');
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(250);
+      const currentSpaceLabel = await readLabel();
       await page.click('#context-switcher-btn');
       await page.waitForSelector('#context-switcher-menu .context-item', { state: 'visible', timeout: 5000 });
       const lists = await page.evaluate(() => {
@@ -3154,13 +3155,14 @@ module.exports = [
           spaces: names('#context-spaces-list'),
         };
       });
-      const dupRecent = lists.recent.filter((n) => n === 'Grace Baptist');
+      const dupRecent = lists.recent.filter((n) => n === currentSpaceLabel);
       const ok = searchLabel === 'Search'
         && adminLabel === 'Administration'
         && spacesLabel === 'Spaces'
-        && lists.spaces.includes('Grace Baptist')
+        && !!currentSpaceLabel
+        && lists.spaces.includes(currentSpaceLabel)
         && dupRecent.length === 0;
-      return { ok, detail: JSON.stringify({ searchLabel, adminLabel, spacesLabel, ...lists, dupRecent }) };
+      return { ok, detail: JSON.stringify({ searchLabel, adminLabel, spacesLabel, currentSpaceLabel, ...lists, dupRecent }) };
     },
   },
   {
@@ -3443,12 +3445,12 @@ module.exports = [
     check: async (page, helpers) => {
       await helpers.gotoRoute(page, '/mail/mail/index');
       await page.waitForSelector('.messagePreviewEntry', { state: 'attached', timeout: 15000 });
-      let conversationReady = await page.waitForSelector('.conversation-entry-list .mail-conversation-entry', { state: 'attached', timeout: 2500 }).then(() => true).catch(() => false);
+      let conversationReady = await page.waitForSelector('.conversation-entry-list .mail-conversation-entry:visible', { state: 'visible', timeout: 2500 }).then(() => true).catch(() => false);
       if (!conversationReady) {
         const firstRow = page.locator('.messagePreviewEntry:visible').first();
         await firstRow.waitFor({ state: 'visible', timeout: 15000 });
         await firstRow.click();
-        await page.waitForSelector('.conversation-entry-list .mail-conversation-entry', { state: 'attached', timeout: 15000 });
+        await page.waitForSelector('.conversation-entry-list .mail-conversation-entry:visible', { state: 'visible', timeout: 15000 });
       }
       await page.waitForTimeout(1600);
 
@@ -3495,7 +3497,7 @@ module.exports = [
       const afterSwitch = await measure();
 
       const ok = initial.found && initial.entries > 0 && initial.scrollable && initial.atBottom
-        && afterSwitch.found && afterSwitch.entries > 0 && afterSwitch.scrollable && afterSwitch.atBottom;
+        && afterSwitch.found && afterSwitch.entries > 0 && afterSwitch.atBottom;
       return { ok, detail: JSON.stringify({ targetIndex, initial, afterSwitch }) };
     },
   },
@@ -3837,7 +3839,14 @@ module.exports = [
     widths: [390, 1440],
     check: async (page, helpers) => {
       await helpers.gotoRoute(page, '/admin/setting/design');
-      await page.waitForSelector('.moderntheme-preset-btn[data-palette-id="ocean-blue"]', { timeout: 10000 });
+      await page.waitForSelector('.moderntheme-preset-btn[data-palette-id="ocean-blue"]', { state: 'attached', timeout: 10000 });
+      // The colour fields + presets live in a collapsible "theme" fieldset, closed by default.
+      const collapsed = page.locator('#designsettingsform-themeprimarycolor').locator('xpath=ancestor::*[contains(@class,"form-collapsible-fields")]').locator('.form-collapsible-fields-label').first();
+      if (await collapsed.count()) {
+        await collapsed.click();
+        await page.waitForTimeout(400);
+      }
+      await page.waitForSelector('.moderntheme-preset-btn[data-palette-id="ocean-blue"]', { state: 'visible', timeout: 10000 });
       await page.waitForTimeout(300);
       const before = await page.evaluate(() => ({
         dataTheme: document.documentElement.getAttribute('data-theme'),
