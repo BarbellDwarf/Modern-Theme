@@ -215,16 +215,26 @@ if ($dbDsn && is_string($dbUser) && is_string($dbPassword)) {
     echo "Warning: Database connection settings not provided - using defaults\n";
 }
 
-$scssContent .= '@import "functions";' . "\n";
-$scssContent .= '@import "' . $themeBasePath . '/scss/variables";' . "\n";
-$scssContent .= '@import "' . $parentThemeImportPath . '/scss/variables";' . "\n";
-$scssContent .= '@import "' . $coreScssPath . '/variables";' . "\n";
-$scssContent .= '@import "variables";' . "\n";
-$scssContent .= '@import "maps";' . "\n";
-$scssContent .= '@import "' . $coreScssPath . '/maps";' . "\n";
+$colorPrelude = $scssContent;
+$sheetPrelude = '';
+$sheetPrelude .= '@import "functions";' . "\n";
+$sheetPrelude .= '@import "' . $themeBasePath . '/scss/variables";' . "\n";
+$sheetPrelude .= '@import "' . $parentThemeImportPath . '/scss/variables";' . "\n";
+$sheetPrelude .= '@import "' . $coreScssPath . '/variables";' . "\n";
+$sheetPrelude .= '@import "variables";' . "\n";
+$sheetPrelude .= '@import "maps";' . "\n";
+$sheetPrelude .= '@import "' . $coreScssPath . '/maps";' . "\n";
+
+$scssContent .= $sheetPrelude;
 $scssContent .= '@import "bootstrap";' . "\n";
 $scssContent .= '@import "' . $coreScssPath . '/build";' . "\n";
 $scssContent .= '@import "' . $themeBasePath . '/scss/build";' . "\n";
+
+$extraSheets = [
+    'mail.css' => '@import "' . $themeBasePath . '/scss/build-mail";',
+    'mail-redesign.css' => '@import "' . $themeBasePath . '/scss/build-mail-redesign";',
+    'calendar.css' => '@import "' . $themeBasePath . '/scss/build-calendar";',
+];
 
 if ($hasScssPhp) {
     try {
@@ -240,6 +250,24 @@ if ($hasScssPhp) {
             $written[] = $path;
         }
         echo "SUCCESS: CSS compiled (" . number_format(strlen($css)) . " bytes → " . implode(', ', $written) . ")\n";
+
+        foreach ($extraSheets as $sheetName => $sheetImport) {
+            $sheetCompiler = new \ScssPhp\ScssPhp\Compiler();
+            $sheetCompiler->setOutputStyle(\ScssPhp\ScssPhp\OutputStyle::COMPRESSED);
+            $sheetCompiler->setImportPaths($webroot . '/protected/vendor/twbs/bootstrap/scss');
+            $sheetCompiler->addImportPath($coreScssPath);
+            $sheetCompiler->addImportPath($parentThemeImportPath . '/scss');
+            $sheetCompiler->addImportPath($themeBasePath . '/scss');
+            $sheetResult = $sheetCompiler->compileString($colorPrelude . $sheetPrelude . $sheetImport . "\n");
+            $sheetCss = $sheetResult->getCss();
+            foreach ($outputDirs as $dir) {
+                if (file_put_contents($dir . '/' . $sheetName, $sheetCss) === false) {
+                    echo "ERROR: Could not write to {$dir}/{$sheetName}\n";
+                    exit(1);
+                }
+            }
+            echo "SUCCESS: {$sheetName} compiled (" . number_format(strlen($sheetCss)) . " bytes → " . implode(', ', $outputDirs) . ")\n";
+        }
     } catch (Exception $e) {
         echo "ERROR: " . $e->getMessage() . "\n";
         exit(1);

@@ -37,9 +37,8 @@
 @import "humhub/dashboard-composer"; // Dashboard post composer card
 @import "humhub/palette-switcher"; // Color palette switcher UI
 @import "humhub/reactions";     // Emoji reaction picker
-@import "humhub/calendar";      // Calendar module styles
 @import "humhub/polish";        // Join cards, empty states, initials, calendar notice
-@import "humhub/mail";          // Messenger/mail module UI revamp
+// Calendar and Messages styles are compiled into per-screen sheets: build-calendar.scss, build-mail.scss, build-mail-redesign.scss.
 
 // ── Admin ──────────────────────────────────────────────────────────────────────
 @import "humhub/admin-layout";      // Admin layout, columns, sidebar
@@ -57,7 +56,6 @@
 @import "humhub/dark-mode/dark-mode-mail";          // Mail-specific overrides
 @import "humhub/dark-mode/dark-mode-mobile";        // Mobile nav overrides
 @import "humhub/mobile";
-@import "humhub/mail-redesign";        // Mobile-specific overrides
 
 // ── Polish ────────────────────────────────────────────────────────────────────
 @import "performance";          // CSS containment and GPU acceleration
