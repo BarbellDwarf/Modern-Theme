@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
-## [1.2.1] - 2026-12-22
+## [1.2.1] - 2026-12-24
 
 ### Fixed
 - Phone mail screens now have a Back to Spaces arrow in the Conversations header, and the Conversations heading no longer collapses the inbox (UI-0043).
