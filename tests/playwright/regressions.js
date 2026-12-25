@@ -3338,4 +3338,58 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0074',
+    route: '/dashboard',
+    widths: [390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const toggle = page.locator('.stream-entry-addons a[data-action-click="comment.toggleComment"]:visible').first();
+      await toggle.waitFor({ state: 'visible', timeout: 15000 });
+      await toggle.click();
+      await page.waitForSelector('.comment-container > .comment_create.show-on-mobile', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(1000);
+      const r = await page.evaluate(() => {
+        const forms = [...document.querySelectorAll('.comment-container > .comment_create.show-on-mobile')];
+        const form = forms.find((f) => {
+          const cs = getComputedStyle(f);
+          const b = f.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.height > 20;
+        });
+        const submit = form ? form.querySelector('.btn-comment-submit') : null;
+        let navRect = null;
+        for (const nav of document.querySelectorAll('#mt2026-mobile-nav, .mobile-bottom-nav')) {
+          const cs = getComputedStyle(nav);
+          const b = nav.getBoundingClientRect();
+          if (cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0) {
+            navRect = b;
+            break;
+          }
+        }
+        const sr = submit ? submit.getBoundingClientRect() : null;
+        const x = sr ? sr.left + sr.width / 2 : null;
+        const y = sr ? sr.top + sr.height / 2 : null;
+        const hit = x !== null && y >= 0 && y <= window.innerHeight && x >= 0 && x <= window.innerWidth
+          ? document.elementFromPoint(x, y)
+          : null;
+        return {
+          found: !!form,
+          hasSubmit: !!submit,
+          submitTop: sr ? sr.top : null,
+          submitBottom: sr ? sr.bottom : null,
+          submitWidth: sr ? sr.width : null,
+          submitHeight: sr ? sr.height : null,
+          navVisible: !!navRect,
+          navTop: navRect ? navRect.top : null,
+          innerHeight: window.innerHeight,
+          hitInsideSubmit: !!(hit && submit && (hit === submit || submit.contains(hit))),
+          hit: hit ? `${hit.tagName}.${hit.className}` : null,
+          clear: !!(sr && (navRect ? sr.bottom <= navRect.top + 1 : sr.bottom <= window.innerHeight)),
+        };
+      });
+      const ok = r.found && r.hasSubmit && r.submitTop >= 0 && r.submitWidth > 0 && r.submitHeight > 0
+        && r.clear && r.hitInsideSubmit;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
