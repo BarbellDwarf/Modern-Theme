@@ -3014,4 +3014,29 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0063',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      const links = () => page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href') || '').filter((h) => /(theme|mail|mail-redesign|calendar)\.css/.test(h)));
+      await page.waitForTimeout(400);
+      const mail = await links();
+      const iMail = mail.findIndex((h) => /\/mail\.css/.test(h));
+      const iTheme = mail.findIndex((h) => /\/theme\.css/.test(h));
+      const iRedesign = mail.findIndex((h) => /\/mail-redesign\.css/.test(h));
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await page.waitForTimeout(600);
+      const cal = await links();
+      const iCal = cal.findIndex((h) => /\/calendar\.css/.test(h));
+      const iCalTheme = cal.findIndex((h) => /\/theme\.css/.test(h));
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForTimeout(600);
+      const dash = await links();
+      const ok = iMail >= 0 && iTheme >= 0 && iRedesign >= 0 && iMail < iTheme && iTheme < iRedesign
+        && iCal >= 0 && iCalTheme >= 0 && iCal < iCalTheme
+        && dash.some((h) => /\/theme\.css/.test(h)) && !dash.some((h) => /(mail|mail-redesign|calendar)\.css/.test(h));
+      return { ok, detail: JSON.stringify({ mail, cal, dash }) };
+    },
+  },
 ];
