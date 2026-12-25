@@ -10,7 +10,10 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-None.
+| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
+|---|---|---|---|---|---|---|---|
+| UI-0061 | Medium | in-progress | Messages — author name contrast with dimmed labels | 390×844 and 1440×900 × light/dark, all 12 palettes | List `.author-label` carries `opacity: 0.8`, so the clamped colour still failed axe (3.25:1 light, 3.38:1 dark) across all palettes on `/mail/mail/index` | `UI-0059` in `tests/playwright/regressions.js` | — |
+| UI-0062 | Medium | in-progress | Calendar — date picker on 320px phones | 320×640 × light | `#ui-datepicker-div` at 320 measured 337 px wide with `left: 8px` → right edge 345 > 320 (clipped off-screen) | `UI-0062` in `tests/playwright/regressions.js` | — |
 
 ## Accepted (do not re-open without new evidence)
 
