@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.4] - 2026-12-25
+
+### Fixed
+- Author names with profile colours stay readable when theme opacity dims them: the contrast clamp now accounts for element opacity (UI-0061).
+- The calendar date picker no longer overflows the viewport on 320px-wide phones (UI-0062).
+
 ## [1.2.3] - 2026-12-24
 
 ### Changed
