@@ -2046,6 +2046,9 @@ module.exports = [
             activeColors: Array.from(new Set(activeIcons.map((i) => getComputedStyle(i).color))),
             textPrimary: probeColor('--color-text-primary'),
             primaryStrong: probeColor('--color-primary-strong'),
+            primaryStrongHover: probeColor('--color-primary-strong-hover'),
+            textAccent: probeColor('--color-text-accent'),
+            isDark: document.documentElement.getAttribute('data-bs-theme') === 'dark',
             overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           };
         }, expectedPill);
@@ -2059,7 +2062,8 @@ module.exports = [
           if (r.activeClassTokens !== 1) failures.push(`${route}:duplicateActiveClass`);
           if (!r.visibleMailNav) failures.push(`${route}:mailNavHidden`);
           if (r.inactiveColors.length !== 1 || r.inactiveColors[0] !== r.textPrimary) failures.push(`${route}:inactiveIconColor`);
-          if (!r.activeColors.length || r.activeColors.some((c) => c !== r.primaryStrong)) failures.push(`${route}:activeIconColor`);
+          const expectedActive = r.isDark ? r.textAccent : r.primaryStrongHover;
+          if (!r.activeColors.length || r.activeColors.some((c) => c !== expectedActive)) failures.push(`${route}:activeIconColor`);
         } else if (r.inactiveColors.length && r.inactiveColors.length !== 1) {
           failures.push(`${route}:mobileIconColor`);
         }
