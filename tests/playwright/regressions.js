@@ -465,7 +465,7 @@ module.exports = [
     check: async (page) => {
       const r = await page.evaluate(() => {
         const trigger = document.querySelector('.palette-trigger');
-        if (!trigger) return { missing: true };
+        if (!trigger) return { missing: true, presetCount: document.querySelectorAll('.moderntheme-preset-btn').length, switcher: !!document.querySelector('#moderntheme-palette-switcher') };
         const tr = trigger.getBoundingClientRect();
         const candidates = [...document.querySelectorAll('input:not([type="hidden"]), select, textarea, .select2-container, .page-link, button')]
           .filter((el) => {
@@ -500,7 +500,12 @@ module.exports = [
           hits,
         };
       });
-      const ok = !r.missing && r.visible && r.trigger.w >= 44 && r.trigger.h >= 44 && r.overlaps.length === 0 && r.hits.length === 0;
+      if (r.missing) {
+        // UI-0132: the floating switcher is no longer injected on the Appearance page; the page's own inline presets replace it.
+        const ok = r.presetCount > 0 && r.switcher === false;
+        return { ok, detail: JSON.stringify(r) };
+      }
+      const ok = r.visible && r.trigger.w >= 44 && r.trigger.h >= 44 && r.overlaps.length === 0 && r.hits.length === 0;
       return { ok, detail: JSON.stringify(r) };
     },
   },
