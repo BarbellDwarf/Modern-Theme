@@ -10,8 +10,14 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - Messages header: conversation actions and message settings now live in one menu; the separate sliders button is gone (UI-0052).
 - The global topbar search is hidden on Messages screens, where the page has its own conversation search (UI-0053).
 - The mobile More sheet now calls the messenger Messages, matching the rest of the UI (UI-0054).
-- Conversation list: the duplicate Search conversations label is visually hidden (kept for assistive tech) and an open conversation is no longer highlighted on the inbox after leaving it (UI-0055).
+- Conversation list: the duplicate "Search conversations" label is visually hidden (kept for assistive tech) and returning from a conversation no longer leaves its row highlighted on the phone inbox (UI-0055).
 - The composer attachment dropdown is announced as Attachment options instead of Toggle Dropdown (UI-0056).
+
+### Fixed
+- Calendar view buttons: the selected view's label meets contrast in the light palette (UI-0057).
+- Top navigation: the active menu item meets contrast in light and dark themes (UI-0058).
+- Author names keep their profile colour but are adjusted when needed to stay readable against their background (UI-0059).
+- The calendar Filters button is named by its own text, so its accessible name matches what it shows (UI-0060).
 
 ## [1.2.2] - 2026-12-24
 
