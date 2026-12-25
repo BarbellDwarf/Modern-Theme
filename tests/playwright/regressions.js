@@ -3039,4 +3039,29 @@ module.exports = [
       return { ok, detail: JSON.stringify({ mail, cal, dash }) };
     },
   },
+  {
+    id: 'UI-0064',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        window.__mtPjaxSentinel = 1;
+        setTimeout(() => {
+          const link = document.querySelector('a[href="/mail/mail/index"]');
+          if (link) link.click();
+        }, 60);
+      });
+      await page.waitForTimeout(2200);
+      const after = await page.evaluate(() => ({
+        sameDocument: window.__mtPjaxSentinel === 1,
+        path: location.pathname,
+        hasMailCss: [...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => /\/mail\.css/.test(l.getAttribute('href') || '')),
+        hasRedesignCss: [...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => /\/mail-redesign\.css/.test(l.getAttribute('href') || '')),
+        bodyMail: document.body.classList.contains('mt2026-mail-page'),
+      }));
+      const ok = after.path === '/mail/mail/index' && !after.sameDocument && after.hasMailCss && after.hasRedesignCss && after.bodyMail;
+      return { ok, detail: JSON.stringify(after) };
+    },
+  },
 ];

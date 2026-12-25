@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.7] - 2026-12-25
+
+### Fixed
+- Opening Messages or Calendar through HumHub's PJAX navigation (mobile More sheet, topbar links, in-app redirects) no longer leaves those screens without their per-screen stylesheets: navigation into or out of those screens now performs a full page load so mail.css, mail-redesign.css and calendar.css are always present.
+
 ## [1.2.6] - 2026-12-25
 
 ### Changed
