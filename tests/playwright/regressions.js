@@ -3499,4 +3499,59 @@ module.exports = [
       return { ok, detail: JSON.stringify({ targetIndex, initial, afterSwitch }) };
     },
   },
+  {
+    id: 'UI-0104',
+    route: '/s/gracebaptist/calendar',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/calendar');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1200);
+      const r = await page.evaluate(() => {
+        const calendar = document.getElementById('calendar');
+        const canCreate = calendar ? calendar.getAttribute('data-can-create') : null;
+        const button = calendar ? calendar.querySelector('.fc-create-button') : null;
+        const style = button ? getComputedStyle(button) : null;
+        const rect = button ? button.getBoundingClientRect() : null;
+        const buttonVisible = !!(button && style && style.display !== 'none'
+          && style.visibility !== 'hidden' && parseFloat(style.opacity || '1') > 0.02
+          && rect.width > 0 && rect.height > 0);
+        const empty = !!document.querySelector('.mt2026-calendar-empty');
+        let loadingVisible = false;
+        const modal = document.getElementById('globalModal');
+        if (modal) {
+          const walker = document.createTreeWalker(modal, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            if (!/Loading\.\.\./.test(node.nodeValue || '')) continue;
+            const el = node.parentElement;
+            if (!el) continue;
+            const cs = getComputedStyle(el);
+            const er = el.getBoundingClientRect();
+            if (cs.display !== 'none' && cs.visibility !== 'hidden'
+              && parseFloat(cs.opacity || '1') > 0.02 && er.width > 0 && er.height > 0) {
+              loadingVisible = true;
+              break;
+            }
+          }
+        }
+        return {
+          canCreate,
+          hasButton: !!button,
+          buttonVisible,
+          buttonClass: button ? button.className : null,
+          buttonAriaHidden: button ? button.getAttribute('aria-hidden') : null,
+          empty,
+          loadingVisible,
+          modalOpen: !!(modal && modal.classList.contains('show')),
+        };
+      });
+      const ok = r.hasButton
+        && !r.loadingVisible
+        && (r.canCreate === '1'
+          ? r.buttonVisible
+          : (r.canCreate === '0' && !r.buttonVisible && !r.empty));
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
