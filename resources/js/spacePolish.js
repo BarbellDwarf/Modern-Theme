@@ -88,6 +88,31 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         }
     };
 
+    var syncMemberTable = function() {
+        var path = window.location.pathname.replace(/\/+$/, '');
+        if (!/^\/s\/[^\/]+\/space\/manage\/member/.test(path)) return;
+        var grids = document.querySelectorAll('.grid-view, .gridview');
+        Array.prototype.forEach.call(grids, function(grid) {
+            var table = grid.querySelector('table');
+            if (!table) return;
+            grid.classList.add('mt2026-member-grid');
+            table.classList.add('mt2026-member-table');
+            var headers = Array.prototype.map.call(table.querySelectorAll('thead th'), function(th) {
+                return (th.textContent || '').replace(/\s+/g, ' ').trim();
+            });
+            Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+                Array.prototype.forEach.call(row.querySelectorAll('td'), function(cell, index) {
+                    var label = headers[index] || '';
+                    if (label) {
+                        cell.setAttribute('data-label', label);
+                    } else {
+                        cell.removeAttribute('data-label');
+                    }
+                });
+            });
+        });
+    };
+
     var enhanceSpaceAboutRoles = function() {
         var path = window.location.pathname.replace(/\/+$/, '');
         if (!/^\/s\/[^\/]+\/about$/.test(path)) return;
@@ -123,6 +148,7 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
     var setLabels = function() {
         syncSpaceNav();
         enhanceSpaceAboutRoles();
+        syncMemberTable();
 
         $('.space-acronym').each(function() {
             contrastTextColor(this);

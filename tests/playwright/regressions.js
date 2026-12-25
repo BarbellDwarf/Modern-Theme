@@ -3293,4 +3293,49 @@ module.exports = [
       return { ok, detail: JSON.stringify({ home, ...about, roleRowsOk }) };
     },
   },
+  {
+    id: 'UI-0088',
+    route: '/s/gracebaptist/space/manage/member',
+    widths: [390, 320, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/space/manage/member');
+      await page.waitForFunction(() => !!document.querySelector('.grid-view.mt2026-member-grid table.mt2026-member-table'), null, { timeout: 8000 }).catch(() => {});
+      const width = page.viewportSize().width;
+      if (width <= 767) {
+        const r = await page.evaluate(() => {
+          const grid = document.querySelector('.grid-view.mt2026-member-grid');
+          const table = document.querySelector('table.mt2026-member-table');
+          const row = table ? table.querySelector('tbody tr') : null;
+          const cell = row ? Array.from(row.querySelectorAll('td')).find((td) => /role/i.test(td.getAttribute('data-label') || '')) : null;
+          const control = cell ? (cell.querySelector('.select2-container') || cell.querySelector('select')) : null;
+          const cb = control ? control.getBoundingClientRect() : null;
+          const cs = control ? getComputedStyle(control) : null;
+          return {
+            grid: !!grid,
+            table: !!table,
+            cellFound: !!cell,
+            dataLabel: cell ? cell.getAttribute('data-label') : null,
+            controlVisible: !!cb && cb.width > 0 && cb.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden',
+            left: cb ? cb.left : null,
+            right: cb ? cb.right : null,
+            vw: window.innerWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+          };
+        });
+        const inside = r.controlVisible && r.left >= -1 && r.right <= r.vw + 1;
+        const ok = r.grid && r.table && r.cellFound && inside && r.scrollWidth <= r.vw + 1;
+        return { ok, detail: JSON.stringify(r) };
+      }
+      const r = await page.evaluate(() => {
+        const table = document.querySelector('table.mt2026-member-table');
+        return {
+          table: !!table,
+          display: table ? getComputedStyle(table).display : null,
+          width: window.innerWidth,
+        };
+      });
+      const ok = r.table && r.display !== 'block';
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
