@@ -7,3 +7,6 @@
 *.zip
 *.tgz
 /certificates/
+
+# Graphify code graph
+graphify-out/
