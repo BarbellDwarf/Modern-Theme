@@ -7,6 +7,10 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 ## [1.2.1] - 2026-12-22
 
 ### Fixed
+- Phone mail screens now have a Back to Spaces arrow in the Conversations header, and the Conversations heading no longer collapses the inbox (UI-0043).
+- The desktop mail conversation shows its reply composer on first load instead of only after clicking a conversation row (UI-0044).
+- An empty My Tags strip is hidden again in the conversation header because the widget's inline hidden state now wins over the theme display rule (UI-0045).
+- Required labels that already carry HumHub's own asterisk no longer get a second asterisk from theme CSS (UI-0046).
 - Mobile app top inset no longer double-counts the Flutter safe area below the native status bar, removing the large gap above the header.
 - Calendar event creation modal fits the viewport on phones, pins its header and footer, scrolls the form body internally, aligns all checkbox fields, and keeps neutral/active toolbar buttons readable in light and dark themes.
 - Select2 dropdowns open above modals and select values reliably; multiple-select chips keep compact, reachable controls on mobile.

@@ -10,7 +10,12 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-None.
+| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| UI-0043 | High | in-progress | Mail — phone Conversations header navigation | 390×844 × light/dark | No exit from Mail to Spaces: bottom nav is display:none in mail fullscreen and the Conversations heading is HumHub's inbox toggle (`data-action-click="mail.inbox.toggleInbox"`), which collapses `#inbox` from 634px to 0 and leaves a blank page; no Back to Spaces link | `UI-0043` in `tests/playwright/regressions.js` | — |
+| UI-0044 | High | in-progress | Mail — desktop conversation reply composer | 1440×900 × light/dark | On first load `body` lacks `mt2026-mail-has-conversation` until a conversation row is clicked, so `:not(.mt2026-mail-has-conversation) .mt2026-mail-composer-dock { display:none }` hides the reply composer; it appears only after clicking a row | `UI-0044` in `tests/playwright/regressions.js` | — |
+| UI-0045 | Medium | in-progress | Mail — conversation My Tags strip when empty | 390×844 × light/dark | `#conversation-tags-root` gets inline `style="display: none;"` from the ConversationTags widget when there are no tags, but theme CSS `display:flex !important` overrides it; 45px strip at 136–181 shows only "My Tags" and the plus badge | `UI-0045` in `tests/playwright/regressions.js` | — |
+| UI-0046 | Medium | in-progress | Mail — New message modal required labels | 390×844 × light/dark | Recipients and Message show two asterisks: HumHub's `<span class="required">*</span>` inside the label plus `#layout-content .required > label.form-label::after { content: "*" }` | `UI-0046` in `tests/playwright/regressions.js` | — |
 
 ## Accepted (do not re-open without new evidence)
 
