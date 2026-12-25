@@ -2921,9 +2921,8 @@ module.exports = [
     widths: [390, 1440],
     check: async (page) => {
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
-      await page.locator('.messagePreviewEntry').first().click();
-      await page.waitForTimeout(1500);
-      const r = await page.evaluate(() => {
+      await page.waitForTimeout(300);
+      const measure = () => page.evaluate(() => {
         const parse = (str) => {
           str = (str || '').trim();
           let m = str.match(/^rgba?\(([^)]+)\)$/);
@@ -2950,12 +2949,19 @@ module.exports = [
           const c = layers[i];
           bg = [c[0] * c[3] + bg[0] * (1 - c[3]), c[1] * c[3] + bg[1] * (1 - c[3]), c[2] * c[3] + bg[2] * (1 - c[3])];
         }
+        let alpha = 1, opNode = el;
+        while (opNode && opNode !== document.documentElement) { alpha *= parseFloat(getComputedStyle(opNode).opacity || '1'); opNode = opNode.parentElement; }
         if (!fg) return { found: true, unparsed: cs.color };
-        const l1 = lum(fg), l2 = lum(bg);
-        return { found: true, ratio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2), fg: cs.color, bg: 'rgb(' + bg.map((v) => Math.round(v)).join(', ') + ')' };
+        const eff = [fg[0] * alpha + bg[0] * (1 - alpha), fg[1] * alpha + bg[1] * (1 - alpha), fg[2] * alpha + bg[2] * (1 - alpha)];
+        const l1 = lum(eff), l2 = lum(bg);
+        return { found: true, alpha: +alpha.toFixed(2), ratio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2), fg: cs.color, bg: 'rgb(' + bg.map((v) => Math.round(v)).join(', ') + ')' };
       });
-      const ok = r.found && !r.unparsed && r.ratio >= 4.5;
-      return { ok, detail: JSON.stringify(r) };
+      const list = await measure();
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const conv = await measure();
+      const ok = list.found && !list.unparsed && list.ratio >= 4.5 && conv.found && !conv.unparsed && conv.ratio >= 4.5;
+      return { ok, detail: JSON.stringify({ list, conv }) };
     },
   },
   {
@@ -2970,6 +2976,39 @@ module.exports = [
         return { found: true, ariaLabel: btn.getAttribute('aria-label'), text: (btn.textContent || '').replace(/\s+/g, ' ').trim() };
       });
       const ok = r.found && r.ariaLabel === null && /^Filters(\s\d+)?$/.test(r.text || '');
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0062',
+    route: '/calendar/global/index',
+    widths: [320],
+    check: async (page) => {
+      await page.waitForTimeout(800);
+      await page.locator('button.fc-create-button').first().click();
+      await page.waitForTimeout(700);
+      const picked = await page.evaluate(() => {
+        const s = document.querySelector('.modal.show select[name="contentContainerId"]');
+        if (!s) return false;
+        const opt = [...s.options].find((o) => o.value);
+        if (!opt) return false;
+        s.value = opt.value;
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      });
+      if (!picked) return { ok: false, detail: 'no calendar option' };
+      await page.waitForTimeout(300);
+      await page.locator('.modal.show button:has-text("Next")').first().click({ force: true });
+      await page.waitForTimeout(1100);
+      await page.locator('#calendarentryform-start_date').click();
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const dp = document.getElementById('ui-datepicker-div');
+        if (!dp) return { found: false };
+        const b = dp.getBoundingClientRect();
+        return { found: true, display: getComputedStyle(dp).display, l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width), vw: innerWidth, inX: b.left >= 0 && b.right <= innerWidth + 1 };
+      });
+      const ok = r.found && r.display !== 'none' && r.w > 100 && r.inX;
       return { ok, detail: JSON.stringify(r) };
     },
   },
