@@ -210,6 +210,25 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         }
     }
 
+    function ensureConversationSettingsMenuItem() {
+        var chevron = document.getElementById('conversation-settings-button');
+        if (!chevron) return;
+        var dd = chevron.closest('.dropdown');
+        var menu = dd ? dd.querySelector('.dropdown-menu') : null;
+        if (!menu || menu.querySelector('.mt2026-mail-settings-item')) return;
+        var divider = document.createElement('li');
+        divider.innerHTML = '<hr class="dropdown-divider">';
+        var li = document.createElement('li');
+        var link = document.createElement('a');
+        link.className = 'dropdown-item mt2026-mail-settings-item';
+        link.href = '#';
+        link.setAttribute('role', 'button');
+        link.innerHTML = '<i class="fa fa-sliders" aria-hidden="true"></i>Message settings';
+        li.appendChild(link);
+        menu.appendChild(divider);
+        menu.appendChild(li);
+    }
+
     function ensureBackButton() {
         var header = document.getElementById('mail-conversation-header');
         if (!header) return;
@@ -224,6 +243,7 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         backBtn.addEventListener('click', function(e) {
             e.preventDefault();
             setConversationActive(false);
+            document.querySelectorAll('.messagePreviewEntry.selected').forEach(function(el) { el.classList.remove('selected'); });
             closeMailList();
             revealInboxWrappers();
             window.setTimeout(revealInboxWrappers, 0);
@@ -615,6 +635,7 @@ function restructureNativeFilter() {
         closeMailList();
         setConversationActive(true);
         ensureHeaderToggle(8);
+        ensureConversationSettingsMenuItem();
         ensureBackButton();
         if (isMobileWidth()) {
             sizeMobileConversationList();
@@ -637,6 +658,12 @@ function restructureNativeFilter() {
     });
 
     $(document).on('click.mt2026Mail', '.mt2026-mail-settings-btn', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openSettingsDrawer(this);
+    });
+
+    $(document).on('click.mt2026Mail', '.mt2026-mail-settings-item', function(e) {
         e.preventDefault();
         e.stopPropagation();
         openSettingsDrawer(this);
@@ -710,6 +737,7 @@ function restructureNativeFilter() {
     $(document).on('ajaxComplete.mt2026Mail', function() {
         if (isMailPage()) {
             ensureHeaderToggle(4);
+            ensureConversationSettingsMenuItem();
             ensureBackButton();
             labelComposeButton();
             updateReplyButtons();
@@ -980,6 +1008,7 @@ function restructureNativeFilter() {
 
         var sidebar = document.getElementById('mail-conversation-overview');
         ensureHeaderToggle(8);
+        ensureConversationSettingsMenuItem();
         ensureSpacesBackButton();
         restructureNativeFilter();
 

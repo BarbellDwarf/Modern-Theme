@@ -2046,6 +2046,9 @@ module.exports = [
             activeColors: Array.from(new Set(activeIcons.map((i) => getComputedStyle(i).color))),
             textPrimary: probeColor('--color-text-primary'),
             primaryStrong: probeColor('--color-primary-strong'),
+            primaryStrongHover: probeColor('--color-primary-strong-hover'),
+            textAccent: probeColor('--color-text-accent'),
+            isDark: document.documentElement.getAttribute('data-bs-theme') === 'dark',
             overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           };
         }, expectedPill);
@@ -2059,7 +2062,8 @@ module.exports = [
           if (r.activeClassTokens !== 1) failures.push(`${route}:duplicateActiveClass`);
           if (!r.visibleMailNav) failures.push(`${route}:mailNavHidden`);
           if (r.inactiveColors.length !== 1 || r.inactiveColors[0] !== r.textPrimary) failures.push(`${route}:inactiveIconColor`);
-          if (!r.activeColors.length || r.activeColors.some((c) => c !== r.primaryStrong)) failures.push(`${route}:activeIconColor`);
+          const expectedActive = r.isDark ? r.textAccent : r.primaryStrongHover;
+          if (!r.activeColors.length || r.activeColors.some((c) => c !== expectedActive)) failures.push(`${route}:activeIconColor`);
         } else if (r.inactiveColors.length && r.inactiveColors.length !== 1) {
           failures.push(`${route}:mobileIconColor`);
         }
@@ -2578,21 +2582,21 @@ module.exports = [
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
-      await page.click('.mt2026-mail-settings-btn');
+      await page.locator('#conversation-settings-button').click();
       await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
-        const btn = document.querySelector('.mt2026-mail-settings-btn');
+        const item = document.querySelector('.mt2026-mail-settings-item');
         const d = document.querySelector('.mt2026-drawer-settings');
         const h3 = d ? d.querySelector('h3') : null;
         return {
-          btnAria: btn ? btn.getAttribute('aria-label') : null,
-          btnTitle: btn ? btn.getAttribute('title') : null,
+          itemText: item ? item.textContent.trim() : null,
           drawerAria: d ? d.getAttribute('aria-label') : null,
           h3: h3 ? h3.textContent.trim() : null,
         };
       });
-      const ok = r.btnAria === 'Message settings' && r.btnTitle === 'Message settings'
-        && r.drawerAria === 'Message settings' && r.h3 === 'Message settings';
+      const ok = r.itemText === 'Message settings' && r.drawerAria === 'Message settings' && r.h3 === 'Message settings';
       return { ok, detail: JSON.stringify(r) };
     },
   },
@@ -2608,8 +2612,10 @@ module.exports = [
         const el = document.querySelector('.mail-conversation-entry .conversation-entry-content');
         return el ? parseFloat(getComputedStyle(el).fontSize) : null;
       });
-      await page.click('.mt2026-mail-settings-btn');
+      await page.locator('#conversation-settings-button').click();
       await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
       await page.selectOption('.mt2026-setting-font-scale', '130');
       await page.waitForTimeout(500);
       const after = await page.evaluate(() => {
@@ -2630,8 +2636,10 @@ module.exports = [
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
-      await page.click('.mt2026-mail-settings-btn');
+      await page.locator('#conversation-settings-button').click();
       await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
         const input = document.querySelector('.mt2026-drawer-settings .mt2026-setting-enter-to-send');
         const row = input ? input.closest('.setting-item') : null;
@@ -2650,8 +2658,10 @@ module.exports = [
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
-      await page.click('.mt2026-mail-settings-btn');
+      await page.locator('#conversation-settings-button').click();
       await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
         const box = document.querySelector('.mt2026-drawer-settings .mt2026-setting-formatting-bar');
         const cs = box ? getComputedStyle(box) : null;
@@ -2671,6 +2681,8 @@ module.exports = [
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1600);
+      await page.mouse.move(5, 5);
+      await page.waitForTimeout(250);
       const measure = () => page.evaluate(() => {
         const e = document.querySelector('.mail-conversation-entry');
         if (!e) return null;
@@ -2713,6 +2725,252 @@ module.exports = [
         && (after.w > 991 || after.open === true)
         && !!afterOutside && afterOutside.opacity === '0';
       return { ok, detail: JSON.stringify({ before, after, afterOutside }) };
+    },
+  },
+  {
+    id: 'UI-0052',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const before = await page.evaluate(() => {
+        const btn = document.querySelector('.mt2026-mail-settings-btn');
+        const item = document.querySelector('.mt2026-mail-settings-item');
+        return {
+          settingsBtnVisible: !!(btn && btn.offsetParent !== null),
+          hasItem: !!item,
+          itemText: item ? item.textContent.trim() : null,
+        };
+      });
+      await page.locator('#conversation-settings-button').click();
+      await page.waitForTimeout(400);
+      const menuOpen = await page.evaluate(() => !!document.querySelector('.dropdown-menu.show .mt2026-mail-settings-item'));
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
+      const drawer = await page.evaluate(() => {
+        const d = document.querySelector('.mt2026-drawer-settings');
+        const h = d ? d.querySelector('h3') : null;
+        return { open: !!d, h3: h ? h.textContent.trim() : null };
+      });
+      const ok = !before.settingsBtnVisible && before.hasItem && before.itemText === 'Message settings' && menuOpen && drawer.open && drawer.h3 === 'Message settings';
+      return { ok, detail: JSON.stringify({ before, menuOpen, drawer }) };
+    },
+  },
+  {
+    id: 'UI-0053',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await page.waitForTimeout(400);
+      const scan = () => page.evaluate(() => {
+        const els = ['#mt2026-mobile-search', '#search-menu'].map((s) => document.querySelector(s)).filter(Boolean);
+        const vis = els.filter((e) => {
+          const cs = getComputedStyle(e);
+          const r = e.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+        });
+        return { found: els.length, visible: vis.length };
+      });
+      const onMail = await scan();
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForTimeout(500);
+      const onDash = await scan();
+      const ok = onMail.found > 0 && onMail.visible === 0 && onDash.visible > 0;
+      return { ok, detail: JSON.stringify({ onMail, onDash }) };
+    },
+  },
+  {
+    id: 'UI-0054',
+    route: '/dashboard',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('#mobile-more-btn', { timeout: 15000 });
+      await page.click('#mobile-more-btn');
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const a = document.querySelector('#mobile-more-sheet a[href^="/mail/"]');
+        const lbl = a ? a.querySelector('.mobile-more-label') : null;
+        const labels = [...document.querySelectorAll('#mobile-more-sheet .mobile-more-label')].map((e) => e.textContent.trim());
+        return { found: !!a, label: lbl ? lbl.textContent.trim() : null, labels: labels.slice(0, 12), anyMessenger: labels.some((t) => /messenger/i.test(t)) };
+      });
+      const ok = r.found && r.label === 'Messages' && !r.anyMessenger;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0055',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.waitForTimeout(400);
+      const list = await page.evaluate(() => {
+        const label = document.querySelector('.mt2026-mail-filter-form label.mt2026-field-label');
+        const input = document.getElementById('mt2026-mail-search');
+        const cs = label ? getComputedStyle(label) : null;
+        return {
+          labelHidden: !!label && cs.position === 'absolute' && label.getBoundingClientRect().width <= 1,
+          inputAria: input ? input.getAttribute('aria-label') : null,
+          hasSelected: !!document.querySelector('.messagePreviewEntry.selected'),
+        };
+      });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1400);
+      await page.locator('.mt2026-mail-back-btn').click().catch(() => {});
+      await page.waitForTimeout(700);
+      const after = await page.evaluate(() => ({
+        hasConv: document.body.classList.contains('mt2026-mail-has-conversation'),
+        hasSelected: !!document.querySelector('.messagePreviewEntry.selected'),
+      }));
+      const ok = list.labelHidden && list.inputAria === 'Search conversations' && list.hasSelected
+        && !after.hasConv && after.hasSelected === false;
+      return { ok, detail: JSON.stringify({ list, after }) };
+    },
+  },
+  {
+    id: 'UI-0056',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const spans = [...document.querySelectorAll('.mail-message-form .dropdown-toggle > .visually-hidden')];
+        return { count: spans.length, texts: spans.map((s) => s.textContent.trim()) };
+      });
+      const ok = r.count > 0 && r.texts.every((t) => t === 'Attachment options');
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0057',
+    route: '/calendar/global/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const parse = (str) => {
+          str = (str || '').trim();
+          let m = str.match(/^rgba?\(([^)]+)\)$/);
+          if (m) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+          m = str.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          return null;
+        };
+        const lum = (c) => { const f = (v) => { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const btn = [...document.querySelectorAll('button.btn-primary.active')].find((b) => b.offsetParent !== null);
+        if (!btn) return { found: false };
+        const cs = getComputedStyle(btn);
+        const fg = parse(cs.color);
+        const bg = parse(cs.backgroundColor);
+        if (!fg || !bg) return { found: true, unparsed: cs.color + ' / ' + cs.backgroundColor };
+        const l1 = lum(fg), l2 = lum(bg);
+        return { found: true, text: (btn.textContent || '').trim(), ratio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2), fg: cs.color, bg: cs.backgroundColor };
+      });
+      const ok = r.found && !r.unparsed && r.ratio >= 4.5;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0058',
+    route: '/mail/tag/manage',
+    widths: [1440],
+    check: async (page) => {
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const parse = (str) => {
+          str = (str || '').trim();
+          let m = str.match(/^rgba?\(([^)]+)\)$/);
+          if (m) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+          m = str.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          return null;
+        };
+        const lum = (c) => { const f = (v) => { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const el = [...document.querySelectorAll('#top-menu-nav .nav-link.active')].find((a) => a.offsetParent !== null);
+        if (!el) return { found: false };
+        const cs = getComputedStyle(el);
+        const fg = parse(cs.color);
+        const layers = [];
+        let node = el, solid = null;
+        while (node) {
+          const c = parse(getComputedStyle(node).backgroundColor);
+          if (c && c[3] > 0) { if (c[3] >= 0.999) { solid = c; break; } layers.push(c); }
+          node = node.parentElement;
+        }
+        if (!solid) solid = [255, 255, 255, 1];
+        let bg = [solid[0], solid[1], solid[2]];
+        for (let i = layers.length - 1; i >= 0; i--) {
+          const c = layers[i];
+          bg = [c[0] * c[3] + bg[0] * (1 - c[3]), c[1] * c[3] + bg[1] * (1 - c[3]), c[2] * c[3] + bg[2] * (1 - c[3])];
+        }
+        if (!fg) return { found: true, unparsed: cs.color };
+        const l1 = lum(fg), l2 = lum(bg);
+        return { found: true, text: (el.textContent || '').trim(), ratio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2), fg: cs.color, bg: 'rgb(' + bg.map((v) => Math.round(v)).join(', ') + ')' };
+      });
+      const ok = r.found && !r.unparsed && r.ratio >= 4.5;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0059',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const parse = (str) => {
+          str = (str || '').trim();
+          let m = str.match(/^rgba?\(([^)]+)\)$/);
+          if (m) { const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+          m = str.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          return null;
+        };
+        const lum = (c) => { const f = (v) => { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const el = [...document.querySelectorAll('.author-label')].find((e) => e.offsetParent !== null);
+        if (!el) return { found: false };
+        const cs = getComputedStyle(el);
+        const fg = parse(cs.color);
+        const layers = [];
+        let node = el, solid = null;
+        while (node) {
+          const c = parse(getComputedStyle(node).backgroundColor);
+          if (c && c[3] > 0) { if (c[3] >= 0.999) { solid = c; break; } layers.push(c); }
+          node = node.parentElement;
+        }
+        if (!solid) solid = [255, 255, 255, 1];
+        let bg = [solid[0], solid[1], solid[2]];
+        for (let i = layers.length - 1; i >= 0; i--) {
+          const c = layers[i];
+          bg = [c[0] * c[3] + bg[0] * (1 - c[3]), c[1] * c[3] + bg[1] * (1 - c[3]), c[2] * c[3] + bg[2] * (1 - c[3])];
+        }
+        if (!fg) return { found: true, unparsed: cs.color };
+        const l1 = lum(fg), l2 = lum(bg);
+        return { found: true, ratio: +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2), fg: cs.color, bg: 'rgb(' + bg.map((v) => Math.round(v)).join(', ') + ')' };
+      });
+      const ok = r.found && !r.unparsed && r.ratio >= 4.5;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0060',
+    route: '/calendar/global/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const btn = document.querySelector('.mt2026-calendar-filters__toggle');
+        if (!btn) return { found: false };
+        return { found: true, ariaLabel: btn.getAttribute('aria-label'), text: (btn.textContent || '').replace(/\s+/g, ' ').trim() };
+      });
+      const ok = r.found && r.ariaLabel === null && /^Filters(\s\d+)?$/.test(r.text || '');
+      return { ok, detail: JSON.stringify(r) };
     },
   },
 ];

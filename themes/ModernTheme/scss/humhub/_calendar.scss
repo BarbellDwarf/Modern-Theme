@@ -5,6 +5,14 @@
 // .fc-dayGridMonth-button etc. with `active` on the selected view. Bootstrap
 // classes on those buttons make the inactive state look like a primary action,
 // so neutralise it and keep only the selected view filled.
+// Selected calendar view button: the light palette needs a darker accent to reach 4.5:1.
+html:not([data-bs-theme="dark"]) body #layout-content .fc .fc-dayGridMonth-button.active,
+html:not([data-bs-theme="dark"]) body #layout-content .fc .fc-timeGridWeek-button.active,
+html:not([data-bs-theme="dark"]) body #layout-content .fc .fc-timeGridDay-button.active,
+html:not([data-bs-theme="dark"]) body #layout-content .fc .fc-listWeek-button.active {
+    color: var(--color-primary-strong-hover) !important;
+}
+
 html body #layout-content .fc {
   .fc-dayGridMonth-button:not(.active),
   .fc-timeGridWeek-button:not(.active),

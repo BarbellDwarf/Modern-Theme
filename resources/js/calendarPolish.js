@@ -154,8 +154,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         var count = countActiveFilters($bar);
         var $toggle = $bar.find('.mt2026-calendar-filters__toggle');
 
-        $toggle.find('.mt2026-calendar-filters__count').text(count).toggle(count > 0);
-        $toggle.attr('aria-label', count > 0 ? 'Filters, ' + count + ' active' : 'Filters');
+        $toggle.find('.mt2026-calendar-filters__count').text(count > 0 ? ' ' + count : '').toggle(count > 0);
     };
 
     // The filter fields stay exactly where the module rendered them; the toggle
@@ -180,7 +179,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                     })
                     .append($('<span class="mt2026-calendar-filters__icon" aria-hidden="true"></span>'))
                     .append($('<span></span>').text('Filters'))
-                    .append($('<span class="mt2026-calendar-filters__count" aria-hidden="true"></span>').hide());
+                    .append($('<span class="mt2026-calendar-filters__count"></span>').hide());
 
                 $panel.before($toggle);
             }

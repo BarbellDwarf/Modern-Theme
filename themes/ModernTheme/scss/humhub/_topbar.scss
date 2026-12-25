@@ -963,7 +963,12 @@ body[data-bs-theme="light"] {
 
 #topbar #top-menu-nav > li > a.active,
 #topbar #top-menu-nav > li > a.active i {
-  color: var(--color-primary-strong) !important;
+  color: var(--color-primary-strong-hover) !important;
+}
+
+[data-bs-theme="dark"] #topbar #top-menu-nav > li > a.active,
+[data-bs-theme="dark"] #topbar #top-menu-nav > li > a.active i {
+  color: var(--color-text-accent) !important;
 }
 
 #topbar #top-menu-nav > li > a.active {
