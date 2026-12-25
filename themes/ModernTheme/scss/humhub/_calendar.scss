@@ -722,3 +722,15 @@ html body #layout-content .fc {
     gap: var(--space-1);
   }
 }
+
+// Keep the jQuery UI date picker inside narrow phone viewports (UI-0062).
+@media (max-width: 380px) {
+  #ui-datepicker-div {
+    left: 8px !important;
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+  #ui-datepicker-div table.ui-datepicker-calendar {
+    width: 100% !important;
+  }
+}
