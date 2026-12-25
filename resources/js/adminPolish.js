@@ -167,12 +167,31 @@ humhub.module('modernTheme.adminPolish', function(module, require, $) {
 
     var lastWidth = 0;
 
+    var rowActionLabel = function() {
+        var path = window.location.pathname;
+        if (path.indexOf('/admin/user') !== -1) {
+            return 'User actions';
+        }
+        if (path.indexOf('/admin/group') !== -1) {
+            return 'Group actions';
+        }
+        if (path.indexOf('/admin/space') !== -1) {
+            return 'Space actions';
+        }
+        return 'Row actions';
+    };
+
     var run = function() {
         var $admin = $('.mt2026-admin-layout');
 
         if ($admin.length) {
             // Split export button: chevron only, no visible text.
-            label($admin.find('.btn-group .btn-icon-only'), 'Export options');
+            label($admin.find('.btn-group .btn-icon-only').filter(function() {
+                return !$(this).closest('.grid-view, table').length;
+            }), 'Export options');
+
+            // Each admin grid row opens a menu, not the page-level export menu.
+            label($admin.find('.grid-view tbody .dropdown-toggle, .grid-view tbody .btn-group .btn-icon-only'), rowActionLabel());
 
             // Module gear: core says only "Actions", which is ambiguous in a list.
             label($admin.find('.module-actions .dropdown-toggle'), 'Module actions');

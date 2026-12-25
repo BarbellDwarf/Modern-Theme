@@ -3776,4 +3776,32 @@ module.exports = [
       return { ok: bad.length === 0, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0125',
+    route: '/admin/user/list',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await page.waitForTimeout(500);
+      const users = await page.evaluate(() => {
+        const row = document.querySelector('.grid-view tbody tr .dropdown-toggle');
+        const exportToggles = [...document.querySelectorAll('.mt2026-admin-layout .btn-group .btn-icon-only')]
+          .filter((el) => !el.closest('.grid-view, table'));
+        return {
+          rowLabel: row ? (row.getAttribute('aria-label') || '') : null,
+          exportLabels: exportToggles.map((el) => el.getAttribute('aria-label') || ''),
+        };
+      });
+      await helpers.gotoRoute(page, '/admin/group');
+      await page.waitForTimeout(500);
+      const groups = await page.evaluate(() => {
+        const row = document.querySelector('.grid-view tbody tr .dropdown-toggle');
+        return { rowLabel: row ? (row.getAttribute('aria-label') || '') : null };
+      });
+      const ok = users.rowLabel === 'User actions'
+        && (users.exportLabels.length === 0 || users.exportLabels.every((l) => l === 'Export options'))
+        && groups.rowLabel === 'Group actions';
+      return { ok, detail: JSON.stringify({ users, groups }) };
+    },
+  },
 ];
