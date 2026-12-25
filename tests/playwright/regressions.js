@@ -3680,4 +3680,58 @@ module.exports = [
       return { ok, detail: JSON.stringify({ ...r, contrast: Math.round(contrast * 100) / 100 }) };
     },
   },
+  {
+    id: 'UI-0106',
+    route: '/calendar/global/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await openCalendarEventModal(page);
+      const field = page.locator('#globalModal.show .field-calendarentryform-start_time').first();
+      const addon = field.locator('.bootstrap-timepicker .input-group-text.picker, .bootstrap-timepicker .input-group-addon, .bootstrap-timepicker .addon, .bootstrap-timepicker .input-group-text').first();
+      let clicked = 'addon';
+      if (await addon.count()) {
+        await addon.click({ timeout: 5000 }).catch(() => {});
+      } else {
+        clicked = 'input';
+        await page.locator('#calendarentryform-start_time').first().click({ timeout: 5000 }).catch(() => {});
+      }
+      const pickerOpened = await page.waitForSelector('.bootstrap-timepicker-widget.open', { state: 'visible', timeout: 5000 }).then(() => true).catch(() => false);
+      if (!pickerOpened) {
+        return { ok: false, detail: JSON.stringify({ pickerOpened: false, clicked }) };
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+      const afterFirst = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden'
+            && parseFloat(cs.opacity || '1') > 0.02 && rect.width > 1 && rect.height > 1;
+        };
+        const pickers = [...document.querySelectorAll('.bootstrap-timepicker-widget')];
+        return {
+          pickerVisible: pickers.some(visible),
+          openPickerVisible: [...document.querySelectorAll('.bootstrap-timepicker-widget.open')].some(visible),
+          modalStillShow: !!document.querySelector('#globalModal.show'),
+        };
+      });
+      let secondEscapeClosed = false;
+      if (afterFirst.modalStillShow) {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+        secondEscapeClosed = await page.evaluate(() => !document.querySelector('#globalModal.show'));
+        if (!secondEscapeClosed) {
+          const close = page.locator('#globalModal.show .btn-close, #globalModal.show [data-bs-dismiss="modal"]').first();
+          if (await close.count()) await close.click().catch(() => {});
+          await page.waitForTimeout(200);
+        }
+      }
+      const ok = pickerOpened
+        && !afterFirst.pickerVisible
+        && !afterFirst.openPickerVisible
+        && afterFirst.modalStillShow;
+      return { ok, detail: JSON.stringify({ clicked, pickerOpened, afterFirst, secondEscapeClosed }) };
+    },
+  },
 ];
