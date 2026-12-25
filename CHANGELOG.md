@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.8] - 2026-12-25
+
+### Fixed
+- Deep-dive UI fixes (batch 1): context switcher labels/recent list, phone global search, space About nav and officer names, space member table on phones, mobile comment composer above nav, dashboard composer expand, Messages conversation opens at latest message, calendar create button gating, RSVP state/contrast, time picker Escape, profile photo/cover uploads on touch/keyboard, admin row action labels, Appearance palette preview persists, plus quick clutter removals.
+
 ## [1.2.7] - 2026-12-25
 
 ### Fixed
