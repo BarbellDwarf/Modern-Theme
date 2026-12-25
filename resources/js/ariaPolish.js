@@ -325,12 +325,6 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
 
         // Icon-only controls that otherwise have no accessible name.
         $('#mail-conversation-create-button').attr('aria-label', 'New message').attr('title', 'New message');
-        $('#mail-conversation-create-button, #mail-conversation-header .mt2026-mail-settings-btn, #mail-conversation-header .mt2026-mail-topbar-toggle').each(function() {
-            var $el = $(this);
-            if ($el.attr('aria-label')) return;
-            if ($el.is('.mt2026-mail-settings-btn')) $el.attr('aria-label', 'Message settings').attr('title', 'Message settings');
-            if ($el.is('.mt2026-mail-topbar-toggle')) $el.attr('aria-label', 'Show conversations').attr('title', 'Show conversations');
-        });
         $('[data-action-click="editSubmit"]').attr('aria-label', 'Save').attr('title', 'Save');
         $('#layout-content button.btn').each(function() {
             var $el = $(this);
@@ -355,10 +349,6 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
             else if (/moon|sun|adjust/.test(cls)) label = 'Dark mode';
             if (label) $el.attr('aria-label', label).attr('title', label);
         });
-        var $settingsBtn = $('#mail-conversation-header .mt2026-mail-settings-btn');
-        if ($settingsBtn.length && !$settingsBtn.attr('aria-label')) {
-            $settingsBtn.attr('aria-label', 'Message settings').attr('title', 'Message settings');
-        }
         $('.mail-message-form .dropdown-toggle > .visually-hidden').each(function() {
             if ($.trim($(this).text()) === 'Toggle Dropdown') {
                 $(this).text('Attachment options');

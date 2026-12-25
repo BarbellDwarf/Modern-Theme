@@ -162,48 +162,6 @@ body.mt2026-mail-page .mobile-bottom-nav {
   }
 }
 
-// Mobile toggle button (hamburger)
-.mt2026-mail-topbar-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: transparent;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-xl);
-  cursor: pointer;
-  border-radius: 6px;
-  flex-shrink: 0;
-  text-decoration: none;
-
-  &:hover {
-    background: var(--color-bg-tertiary);
-  }
-}
-
-// Settings button
-.mt2026-mail-settings-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-  cursor: pointer;
-  border-radius: 6px;
-  flex-shrink: 0;
-
-  &:hover {
-    background: var(--color-bg-tertiary);
-    color: var(--color-text-primary);
-  }
-}
-
 // ── SIDEBAR SEARCH ───────────────────────────────────────────────────────────
 .mt2026-mail-sidebar-search {
   padding: 10px 12px;
@@ -456,11 +414,6 @@ body.mt2026-mail-page .mobile-bottom-nav {
     display: inline-flex;
   }
 
-  // Show settings button on mobile
-  .mt2026-mail-settings-btn {
-    display: inline-flex;
-  }
-
   // Compact header on mobile
   #mail-conversation-header {
     padding: 4px 8px;
@@ -566,9 +519,7 @@ body.mt2026-mail-page .mobile-bottom-nav {
     overflow: visible;
   }
 
-  .mt2026-mail-back-btn,
-  .mt2026-mail-topbar-toggle,
-  .mt2026-mail-settings-btn {
+  .mt2026-mail-back-btn {
     min-width: 44px;
     min-height: 44px;
   }
@@ -832,11 +783,6 @@ body.mt2026-mail-page .mobile-bottom-nav {
 
 
 /* mt2026 mail deep audit fixes */
-@media (min-width: 992px) {
-  #mail-conversation-header .mt2026-mail-topbar-toggle {
-    display: none !important;
-  }
-}
 #mail-conversation-overview .panel-heading {
   flex-wrap: wrap;
 }

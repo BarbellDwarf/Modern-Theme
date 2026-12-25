@@ -2737,9 +2737,11 @@ module.exports = [
       await page.waitForTimeout(1500);
       const before = await page.evaluate(() => {
         const btn = document.querySelector('.mt2026-mail-settings-btn');
+        const toggle = document.querySelector('.mt2026-mail-topbar-toggle');
         const item = document.querySelector('.mt2026-mail-settings-item');
         return {
           settingsBtnVisible: !!(btn && btn.offsetParent !== null),
+          togglePresent: !!toggle,
           hasItem: !!item,
           itemText: item ? item.textContent.trim() : null,
         };
@@ -2754,7 +2756,7 @@ module.exports = [
         const h = d ? d.querySelector('h3') : null;
         return { open: !!d, h3: h ? h.textContent.trim() : null };
       });
-      const ok = !before.settingsBtnVisible && before.hasItem && before.itemText === 'Message settings' && menuOpen && drawer.open && drawer.h3 === 'Message settings';
+      const ok = !before.settingsBtnVisible && before.togglePresent === false && before.hasItem && before.itemText === 'Message settings' && menuOpen && drawer.open && drawer.h3 === 'Message settings';
       return { ok, detail: JSON.stringify({ before, menuOpen, drawer }) };
     },
   },

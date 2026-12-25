@@ -1397,10 +1397,8 @@ body.mt2026-keyboard-open {
 .mt2026-mobile-brand,
 .mobile-bottom-nav .mobile-nav-item > a,
 .mobile-bottom-nav .mobile-nav-item .nav-link,
-.mt2026-calendar-toolbar .btn,
 .fc-button,
 .fc-button-group > .btn,
-.mt2026-profile-edit-btn,
 .profile-user-photo-container + .btn,
 #peoplefilters-keyword,
 .mt2026-people-panel input[type="text"],
@@ -1409,8 +1407,6 @@ body.mt2026-keyboard-open {
 .mt2026-drawer-settings input,
 .mt2026-drawer-settings button,
 .mt2026-drawer-close,
-.mt2026-mail-topbar-toggle,
-.mt2026-mail-settings-btn,
 #mail-conversation-create-button,
 .mail-message-form .btn,
 .mail-message-form button,
@@ -1669,9 +1665,7 @@ button[class*="fc-"],
 .fc-dayGridMonth-button,
 .fc-timeGridWeek-button,
 .fc-timeGridDay-button,
-.fc-listWeek-button,
-.mt2026-calendar-toolbar .btn,
-.mt2026-calendar-toolbar button {
+.fc-listWeek-button {
   min-width: 44px !important;
   min-height: 44px !important;
   display: inline-flex !important;
@@ -1775,9 +1769,7 @@ button[class*="fc-"],
   #conversation-filter-link,
   #mail-filter-menu input[type="text"],
   #mail-filter-menu input[type="search"],
-  .mt2026-summary-link,
-  .mt2026-calendar-toolbar .btn,
-  .mt2026-calendar-toolbar button {
+  .mt2026-summary-link {
     min-height: 44px !important;
     min-width: 44px !important;
     display: inline-flex !important;
@@ -2276,11 +2268,6 @@ html[data-bs-theme="dark"] kbd {
   .form-check-label {
     padding-left: 0 !important;
     margin-left: 0 !important;
-  }
-  .mt2026-calendar-toolbar .btn,
-  .mt2026-calendar-toolbar button {
-    min-width: 44px !important;
-    min-height: 44px !important;
   }
   .ui-datepicker td a,
   .ui-datepicker td span {

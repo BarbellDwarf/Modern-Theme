@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.5] - 2026-12-25
+
+### Changed
+- Code cleanup with no visual change: removed the leftover styles, selector entries and handlers for the retired Messages settings button and conversation hamburger, plus two orphaned theme selectors (`mt2026-calendar-toolbar`, `mt2026-profile-edit-btn`).
+
 ## [1.2.4] - 2026-12-25
 
 ### Fixed
