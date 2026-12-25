@@ -2715,4 +2715,127 @@ module.exports = [
       return { ok, detail: JSON.stringify({ before, after, afterOutside }) };
     },
   },
+  {
+    id: 'UI-0052',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const before = await page.evaluate(() => {
+        const btn = document.querySelector('.mt2026-mail-settings-btn');
+        const item = document.querySelector('.mt2026-mail-settings-item');
+        return {
+          settingsBtnVisible: !!(btn && btn.offsetParent !== null),
+          hasItem: !!item,
+          itemText: item ? item.textContent.trim() : null,
+        };
+      });
+      await page.locator('#conversation-settings-button').click();
+      await page.waitForTimeout(400);
+      const menuOpen = await page.evaluate(() => !!document.querySelector('.dropdown-menu.show .mt2026-mail-settings-item'));
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item').click();
+      await page.waitForTimeout(500);
+      const drawer = await page.evaluate(() => {
+        const d = document.querySelector('.mt2026-drawer-settings');
+        const h = d ? d.querySelector('h3') : null;
+        return { open: !!d, h3: h ? h.textContent.trim() : null };
+      });
+      const ok = !before.settingsBtnVisible && before.hasItem && before.itemText === 'Message settings' && menuOpen && drawer.open && drawer.h3 === 'Message settings';
+      return { ok, detail: JSON.stringify({ before, menuOpen, drawer }) };
+    },
+  },
+  {
+    id: 'UI-0053',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await page.waitForTimeout(400);
+      const scan = () => page.evaluate(() => {
+        const els = ['#mt2026-mobile-search', '#search-menu'].map((s) => document.querySelector(s)).filter(Boolean);
+        const vis = els.filter((e) => {
+          const cs = getComputedStyle(e);
+          const r = e.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+        });
+        return { found: els.length, visible: vis.length };
+      });
+      const onMail = await scan();
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForTimeout(500);
+      const onDash = await scan();
+      const ok = onMail.found > 0 && onMail.visible === 0 && onDash.visible > 0;
+      return { ok, detail: JSON.stringify({ onMail, onDash }) };
+    },
+  },
+  {
+    id: 'UI-0054',
+    route: '/dashboard',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('#mobile-more-btn', { timeout: 15000 });
+      await page.click('#mobile-more-btn');
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const a = document.querySelector('#mobile-more-sheet a[href^="/mail/"]');
+        const lbl = a ? a.querySelector('.mobile-more-label') : null;
+        const labels = [...document.querySelectorAll('#mobile-more-sheet .mobile-more-label')].map((e) => e.textContent.trim());
+        return { found: !!a, label: lbl ? lbl.textContent.trim() : null, labels: labels.slice(0, 12), anyMessenger: labels.some((t) => /messenger/i.test(t)) };
+      });
+      const ok = r.found && r.label === 'Messages' && !r.anyMessenger;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0055',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.waitForTimeout(400);
+      const list = await page.evaluate(() => {
+        const label = document.querySelector('.mt2026-mail-filter-form label.mt2026-field-label');
+        const input = document.getElementById('mt2026-mail-search');
+        const sel = document.querySelector('.messagePreviewEntry.selected');
+        const cs = label ? getComputedStyle(label) : null;
+        const scs = sel ? getComputedStyle(sel) : null;
+        return {
+          labelHidden: !!label && cs.position === 'absolute' && label.getBoundingClientRect().width <= 1,
+          inputAria: input ? input.getAttribute('aria-label') : null,
+          hasSelected: !!sel,
+          selectedBg: scs ? scs.backgroundColor : null,
+        };
+      });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1400);
+      await page.locator('.mt2026-mail-back-btn').click().catch(() => {});
+      await page.waitForTimeout(700);
+      const after = await page.evaluate(() => {
+        const sel = document.querySelector('.messagePreviewEntry.selected');
+        const scs = sel ? getComputedStyle(sel) : null;
+        return { hasConv: document.body.classList.contains('mt2026-mail-has-conversation'), hasSelected: !!sel, selectedBg: scs ? scs.backgroundColor : null };
+      });
+      const transparent = (v) => v === 'rgba(0, 0, 0, 0)' || v === 'transparent';
+      const ok = list.labelHidden && list.inputAria === 'Search conversations' && list.hasSelected && transparent(list.selectedBg)
+        && !after.hasConv && after.hasSelected && transparent(after.selectedBg);
+      return { ok, detail: JSON.stringify({ list, after }) };
+    },
+  },
+  {
+    id: 'UI-0056',
+    route: '/mail/mail/index',
+    widths: [390],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const spans = [...document.querySelectorAll('.mail-message-form .dropdown-toggle > .visually-hidden')];
+        return { count: spans.length, texts: spans.map((s) => s.textContent.trim()) };
+      });
+      const ok = r.count > 0 && r.texts.every((t) => t === 'Attachment options');
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
