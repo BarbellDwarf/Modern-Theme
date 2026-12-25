@@ -1698,3 +1698,26 @@ body.mt2026-mail-page #conversation-tags-root[style*="display: none"],
 body.mt2026-mail-page #conversation-tags-root[style*="display:none"] {
   display: none !important;
 }
+
+/* mt2026 Tier 1 mail declutter (UI-0053, UI-0055) */
+body.mt2026-mail-page #search-menu,
+body.mt2026-mail-page #mt2026-mobile-search,
+body.mt2026-mail-page li:has(> #search-menu) {
+  display: none !important;
+}
+body.mt2026-mail-page .mt2026-mail-filter-form label.mt2026-field-label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+body.mt2026-mail-page:not(.mt2026-mail-has-conversation) .messagePreviewEntry.selected {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}

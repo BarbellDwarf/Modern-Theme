@@ -33,9 +33,6 @@ use humhub\widgets\form\ActiveForm;
             <?= ConversationHeader::widget(['message' => $message]) ?>
                 </div>
 
-    <button type="button" class="mt2026-mail-settings-btn" aria-label="<?= Yii::t('ModernTheme.base', 'Message settings') ?>" title="<?= Yii::t('ModernTheme.base', 'Message settings') ?>">
-                <i class="fa fa-sliders" aria-hidden="true"></i>
-            </button>
         </div>
 
         <?= ConversationTags::widget(['message' => $message]) ?>
