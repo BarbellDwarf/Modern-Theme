@@ -3392,4 +3392,48 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0075',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const trigger = page.locator('.mt2026-dashboard-composer__trigger:visible').first();
+      await trigger.waitFor({ state: 'visible', timeout: 15000 });
+      await trigger.click();
+      await page.waitForFunction(() => /^\/s\/[^/]+/.test(window.location.pathname), null, { timeout: 15000 });
+      await page.waitForSelector('[data-stream-create-content] .ProseMirror', { timeout: 15000 });
+      await page.waitForFunction(() => {
+        const body = document.getElementById('contentFormBody');
+        return !!(body && body.classList.contains('contentForm-expanded'));
+      }, null, { timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const body = document.getElementById('contentFormBody');
+        const root = document.querySelector('[data-stream-create-content]');
+        const menubar = root ? [...root.querySelectorAll('.ProseMirror-menubar')].find(visible) : null;
+        const submits = root
+          ? [...root.querySelectorAll('button, [type="submit"], .btn-primary')]
+            .filter(visible)
+            .filter((el) => el.type === 'submit' || /submit|post|save/i.test((el.textContent || '').trim()))
+          : [];
+        return {
+          url: window.location.pathname + window.location.search,
+          hasBody: !!body,
+          expanded: !!body && body.classList.contains('contentForm-expanded'),
+          hasRoot: !!root,
+          menubarVisible: !!menubar,
+          submitCount: submits.length,
+          labels: submits.slice(0, 3).map((el) => (el.textContent || '').replace(/\s+/g, ' ').trim()),
+        };
+      });
+      const ok = r.hasBody && r.expanded && r.hasRoot && (r.menubarVisible || r.submitCount > 0);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

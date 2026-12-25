@@ -21,6 +21,16 @@ humhub.module('modernTheme.composerFocus', function(module, require, $) {
         }
     };
 
+    var afterTick = function(fn) {
+        if (typeof window.requestAnimationFrame === 'function') {
+            window.requestAnimationFrame(function() {
+                window.setTimeout(fn, 0);
+            });
+        } else {
+            window.setTimeout(fn, 16);
+        }
+    };
+
     var focus = function(attempt) {
         var editor = document.querySelector(
             '[data-stream-create-content] .ProseMirror[contenteditable="true"]'
@@ -35,22 +45,56 @@ humhub.module('modernTheme.composerFocus', function(module, require, $) {
             return;
         }
 
-        var wrapper = editor.closest('[data-stream-create-content]') || editor;
-        if (wrapper.scrollIntoView) {
-            try {
-                wrapper.scrollIntoView({ block: 'center' });
-            } catch (e) {
-                wrapper.scrollIntoView();
+        var finish = function() {
+            var target = editor.isConnected ? editor : document.querySelector(
+                '[data-stream-create-content] .ProseMirror[contenteditable="true"]'
+            );
+            if (!target) return;
+            var wrapper = target.closest('[data-stream-create-content]') || target;
+            if (wrapper.scrollIntoView) {
+                try {
+                    wrapper.scrollIntoView({ block: 'center' });
+                } catch (e) {
+                    wrapper.scrollIntoView();
+                }
             }
-        }
 
-        try {
-            editor.focus({ preventScroll: true });
-        } catch (e) {
-            editor.focus();
-        }
+            try {
+                target.focus({ preventScroll: true });
+            } catch (e) {
+                target.focus();
+            }
 
-        dropFlag();
+            dropFlag();
+        };
+
+        var isExpanded = function() {
+            var body = document.getElementById('contentFormBody');
+            return !!(body && body.classList.contains('contentForm-expanded'));
+        };
+
+        var openForm = function(retried) {
+            if (!editor.isConnected) {
+                finish();
+                return;
+            }
+            try {
+                editor.click();
+            } catch (e) {
+                try {
+                    editor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+                } catch (err) {}
+            }
+            afterTick(function() {
+                if (isExpanded() || retried) {
+                    finish();
+                } else {
+                    openForm(true);
+                }
+            });
+        };
+
+        openForm(false);
     };
 
     var init = function() {
