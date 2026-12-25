@@ -10,7 +10,12 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-None.
+| ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
+|---|---|---|---|---|---|---|---|
+| UI-0047 | Medium | in-progress | Messages settings — drawer + button + theme config wording | 390×844 × light/dark | Settings button aria/title and drawer title/aria say "Mail settings"/"Mail Settings" while tab title, topbar and context switcher say "Messages"; theme config page says "Mail Settings"/"Save Mail Settings" | `UI-0047` in `tests/playwright/regressions.js` | — |
+| UI-0048 | High | in-progress | Messages — settings drawer Font size on phones | 390×844 × light/dark | Selecting 130% sets `--mt2026-mail-font-scale: 1.15/1.3` but message bubble font stays 16px: the phone rule sets `font-size: var(--font-size-base) !important` over the scale calc | `UI-0048` in `tests/playwright/regressions.js` | — |
+| UI-0049 | Medium | in-progress | Messages — settings drawer Enter to send on phones | 390×844 × light/dark | Row is offered on phones but `handleEnterToSend()` returns early when `isMobileWidth()` (≤991px), so the toggle has no effect there | `UI-0049` in `tests/playwright/regressions.js` | — |
+| UI-0050 | Low | in-progress | Messages — settings drawer unchecked checkbox in dark mode | 390×844 × dark | Unchecked checkbox border measures `rgb(57,57,57)` on the `#0f172a` drawer (≈1.4:1); the visible border rules only match inside `#layout-content` | `UI-0050` in `tests/playwright/regressions.js` | — |
 
 ## Accepted (do not re-open without new evidence)
 

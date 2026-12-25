@@ -11,6 +11,10 @@ The format follows Keep a Changelog and this project uses Semantic Versioning.
 - The desktop mail conversation shows its reply composer on first load instead of only after clicking a conversation row (UI-0044).
 - An empty My Tags strip is hidden again in the conversation header because the widget's inline hidden state now wins over the theme display rule (UI-0045).
 - Required labels that already carry HumHub's own asterisk no longer get a second asterisk from theme CSS (UI-0046).
+- Messages settings drawer and theme config now say "Message settings" instead of "Mail settings", matching the rest of the Messages UI (UI-0047).
+- The Font size setting in the Messages drawer now scales message bubbles on phones (UI-0048).
+- The Enter to send row is hidden in the phone drawer, where it had no effect (UI-0049).
+- Unchecked checkboxes in the Messages settings drawer keep a visible border in dark mode (UI-0050).
 - Mobile app top inset no longer double-counts the Flutter safe area below the native status bar, removing the large gap above the header.
 - Calendar event creation modal fits the viewport on phones, pins its header and footer, scrolls the form body internally, aligns all checkbox fields, and keeps neutral/active toolbar buttons readable in light and dark themes.
 - Select2 dropdowns open above modals and select values reliably; multiple-select chips keep compact, reachable controls on mobile.
