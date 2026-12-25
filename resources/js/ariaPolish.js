@@ -359,6 +359,11 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
         if ($settingsBtn.length && !$settingsBtn.attr('aria-label')) {
             $settingsBtn.attr('aria-label', 'Message settings').attr('title', 'Message settings');
         }
+        $('.mail-message-form .dropdown-toggle > .visually-hidden').each(function() {
+            if ($.trim($(this).text()) === 'Toggle Dropdown') {
+                $(this).text('Attachment options');
+            }
+        });
 
 
     };

@@ -281,6 +281,13 @@ class MobileBottomNav extends Widget
             $seen['module:' . $id] = true;
         }
 
+        foreach ($items as &$item) {
+            if ($item['id'] === 'mail' || strpos(strtolower((string)$item['url']), '/mail/') === 0) {
+                $item['label'] = 'Messages';
+            }
+        }
+        unset($item);
+
         usort($items, static function ($a, $b) {
             return strcmp($a['label'], $b['label']);
         });
