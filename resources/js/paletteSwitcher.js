@@ -92,7 +92,16 @@ humhub.module('modernTheme.paletteSwitcher', function(module, require, $) {
         } catch(e) {}
     }
 
+    function isDesignSettingsPage() {
+        return $('#designsettingsform-themeprimarycolor').length > 0;
+    }
+
     function loadSavedPalette() {
+        // The design form shows the real saved theme; a local preview palette
+        // would disagree with the colour fields.
+        if (isDesignSettingsPage()) {
+            return '';
+        }
         try {
             var saved = localStorage.getItem(STORAGE_KEY);
             if (saved !== null) {
@@ -161,9 +170,6 @@ humhub.module('modernTheme.paletteSwitcher', function(module, require, $) {
             // Reset via CSS class — let the stylesheet handle border color in both themes
             $('.moderntheme-preset-btn').removeClass('moderntheme-preset-active').css({'border-color': '', 'box-shadow': ''});
             $btn.addClass('moderntheme-preset-active').css({'border-color': primary, 'box-shadow': '0 0 0 2px ' + primary + '33'});
-
-            applyPalette($btn.data('palette-id'));
-            savePalette($btn.data('palette-id'));
         });
     }
 

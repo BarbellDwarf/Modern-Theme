@@ -3831,4 +3831,32 @@ module.exports = [
       return { ok, detail: JSON.stringify({ design, index, diff }) };
     },
   },
+  {
+    id: 'UI-0126',
+    route: '/admin/setting/design',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/admin/setting/design');
+      await page.waitForSelector('.moderntheme-preset-btn[data-palette-id="ocean-blue"]', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const before = await page.evaluate(() => ({
+        dataTheme: document.documentElement.getAttribute('data-theme'),
+        storage: localStorage.getItem('modernTheme_palette'),
+        primary: document.querySelector('#designsettingsform-themeprimarycolor').value,
+      }));
+      await page.click('.moderntheme-preset-btn[data-palette-id="ocean-blue"]');
+      await page.waitForTimeout(250);
+      const after = await page.evaluate(() => ({
+        dataTheme: document.documentElement.getAttribute('data-theme'),
+        storage: localStorage.getItem('modernTheme_palette'),
+        primary: document.querySelector('#designsettingsform-themeprimarycolor').value,
+        switcher: !!document.querySelector('#moderntheme-palette-switcher'),
+      }));
+      const ok = after.primary === '#1e6ad6'
+        && after.dataTheme === before.dataTheme
+        && after.storage === before.storage
+        && !after.switcher;
+      return { ok, detail: JSON.stringify({ before, after }) };
+    },
+  },
 ];
