@@ -7,6 +7,7 @@
 
 namespace humhub\modules\modernTheme;
 
+use humhub\assets\CoreBundleAsset;
 use humhub\components\View;
 use humhub\modules\modernTheme\assets\ModernThemeAsset;
 use humhub\modules\modernTheme\controllers\ConfigController;
@@ -313,7 +314,33 @@ class Events
         if ($url === null) {
             return;
         }
-        $view->cssFiles = [$url => []] + $view->cssFiles;
+        $view->registerCssFile($url, ['depends' => CoreBundleAsset::class]);
+
+        // Move this sheet's asset bundle directly before the theme.css bundle so it
+        // loads after the core bundles but before the shared theme.
+        $ourKey = null;
+        $themeKey = null;
+        foreach (array_keys($view->assetBundles) as $key) {
+            if ($key === $url) {
+                $ourKey = $key;
+            } elseif ($themeKey === null && strpos((string)$key, 'resources/css/theme.css') !== false) {
+                $themeKey = $key;
+            }
+        }
+        if ($ourKey === null || $themeKey === null) {
+            return;
+        }
+        $ordered = [];
+        foreach ($view->assetBundles as $key => $bundle) {
+            if ($key === $ourKey) {
+                continue;
+            }
+            if ($key === $themeKey) {
+                $ordered[$ourKey] = $view->assetBundles[$ourKey];
+            }
+            $ordered[$key] = $bundle;
+        }
+        $view->assetBundles = $ordered;
     }
 
     private static function appendCssFile($view, $theme, string $file): void
@@ -322,6 +349,7 @@ class Events
         if ($url === null) {
             return;
         }
-        $view->registerCssFile($url);
+        // Registered after the theme's bundle, so it renders after theme.css.
+        $view->registerCssFile($url, ['depends' => CoreBundleAsset::class]);
     }
 }
