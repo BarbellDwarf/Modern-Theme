@@ -13,6 +13,7 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         bindKeyboard();
         bindArrowNavigation();
         bindSearch();
+        initSearchAll();
         bindExpandSections();
         updateActiveState();
         initPeopleFilters();
@@ -156,7 +157,38 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
                         }
                     }
                 }
+
+                if (e.key === 'Enter' && $(this).is('#context-search-input')) {
+                    var $all = $('#context-search-all');
+                    if ($all.length) {
+                        e.preventDefault();
+                        window.location.href = $all.attr('href');
+                    }
+                }
             });
+    };
+
+    var initSearchAll = function() {
+        var $all = $('#context-search-all');
+        if (!$all.length) return;
+        if (typeof $all.data('base-href') === 'undefined') {
+            $all.data('base-href', $all.attr('href') || '/content/search');
+        }
+    };
+
+    var updateSearchAll = function(rawQuery) {
+        var $all = $('#context-search-all');
+        if (!$all.length) return;
+        var $label = $all.find('.context-search-all-label');
+        var base = $all.data('base-href') || $all.attr('href') || '/content/search';
+        base = String(base).split('?')[0];
+        if (rawQuery) {
+            $label.text('Search all content for \u201c' + rawQuery + '\u201d');
+            $all.attr('href', base + '?keyword=' + encodeURIComponent(rawQuery));
+        } else {
+            $label.text('Search all content');
+            $all.attr('href', base);
+        }
     };
 
     var bindSearch = function() {
@@ -164,6 +196,7 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
             .on('input.contextSearch', '#context-search-input', function() {
                 var rawQuery = $(this).val().trim();
                 var query = rawQuery.toLowerCase();
+                updateSearchAll(rawQuery);
                 var $menu = $('#context-switcher-menu');
                 var sectionCounts = [];
                 var totalMatches = 0;
@@ -247,6 +280,21 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         }
         if (/^\/calendar(?:\/|$)/.test(path)) {
             return { label: 'Calendar', icon: '<i class="fa fa-calendar" aria-hidden="true"></i>' };
+        }
+        if (/^\/admin(?:\/|$)/.test(path)) {
+            return { label: 'Administration', icon: '<i class="fa fa-cog" aria-hidden="true"></i>' };
+        }
+        if (/^\/content\/search(?:\/|$)/.test(path)) {
+            return { label: 'Search', icon: '<i class="fa fa-search" aria-hidden="true"></i>' };
+        }
+        if (/^\/notification(?:\/|$)/.test(path)) {
+            return { label: 'Notifications', icon: '<i class="fa fa-bell" aria-hidden="true"></i>' };
+        }
+        if (/^\/spaces(?:\/|$)/.test(path)) {
+            return { label: 'Spaces', icon: '<i class="fa fa-compass" aria-hidden="true"></i>' };
+        }
+        if (/^\/marketplace(?:\/|$)/.test(path)) {
+            return { label: 'Marketplace', icon: '<i class="fa fa-shopping-bag" aria-hidden="true"></i>' };
         }
         if (/^\/(?:user\/)?people(?:\/|$)/.test(path) || path === '/people') {
             return { label: 'Directory', icon: '<i class="fa fa-users" aria-hidden="true"></i>' };

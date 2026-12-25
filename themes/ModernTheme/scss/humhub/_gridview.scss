@@ -242,4 +242,71 @@
             }
         }
     }
+
+    // Space member table: stacked cards so role/actions stay on-screen.
+    .grid-view.mt2026-member-grid,
+    .grid-view:has(.mt2026-member-table) {
+        overflow-x: visible;
+    }
+
+    table.mt2026-member-table {
+        min-width: 0 !important;
+        width: 100%;
+        display: block;
+        border-radius: 0;
+        box-shadow: none;
+        background-color: transparent;
+
+        thead {
+            display: none;
+        }
+
+        tbody,
+        tr,
+        td {
+            display: block;
+        }
+
+        tbody tr {
+            border: 1px solid var(--color-border, #e5e7eb);
+            border-radius: $border-radius-lg;
+            padding: space(3);
+            margin-bottom: space(3);
+            background-color: var(--color-bg-secondary, #f8fafc);
+        }
+
+        tbody td {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: space(2);
+            padding: space(2) 0;
+            border: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+
+            &::before {
+                content: none;
+            }
+
+            &[data-label]:not([data-label=""])::before {
+                content: attr(data-label);
+                flex: 0 0 40%;
+                font-weight: 600;
+                font-size: var(--font-size-sm);
+                color: var(--color-text-secondary, #4b5563);
+            }
+
+            .select2-container,
+            select {
+                width: 100% !important;
+                max-width: 100%;
+                min-width: 0;
+            }
+
+            .select2-container {
+                flex: 1 1 0;
+            }
+        }
+    }
 }

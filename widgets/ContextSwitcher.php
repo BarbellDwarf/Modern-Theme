@@ -72,10 +72,15 @@ class ContextSwitcher extends Widget
         if (str_contains($route, 'mail')) return 'mail';
         if (str_contains($route, 'calendar')) return 'calendar';
         if (str_contains($route, 'dashboard')) return 'dashboard';
-        if (str_contains($route, 'user/people') || str_contains($route, 'people')) return 'people';
+        if (str_starts_with($route, 'admin') || str_contains($route, '/admin')) return 'admin';
+        if (str_contains($route, 'content/search') || str_starts_with($route, 'search')) return 'search';
+        if (str_contains($route, 'notification')) return 'notifications';
+        if (str_contains($route, 'marketplace')) return 'marketplace';
+        if (str_contains($route, 'people')) return 'people';
+        if (str_contains($route, 'space/spaces')) return 'spaces';
         if (str_contains($route, 'space/')) return 'space';
         if (str_contains($route, 'user/')) return 'profile';
-        return 'dashboard';
+        return '';
     }
 
     private function getCurrentSpace(): ?Space
@@ -227,6 +232,24 @@ class ContextSwitcher extends Widget
         if ($context === 'space' && $currentSpace) {
             return $currentSpace->name;
         }
+        if ($context === 'space') {
+            return Yii::t('base', 'Space');
+        }
+        if ($context === 'spaces') {
+            return Yii::t('SpaceModule.base', 'Spaces');
+        }
+        if ($context === 'admin') {
+            return Yii::t('base', 'Administration');
+        }
+        if ($context === 'search') {
+            return Yii::t('base', 'Search');
+        }
+        if ($context === 'notifications') {
+            return Yii::t('base', 'Notifications');
+        }
+        if ($context === 'marketplace') {
+            return Yii::t('base', 'Marketplace');
+        }
         if ($context === 'mail') {
             return Yii::t('base', 'Messages');
         }
@@ -255,6 +278,21 @@ class ContextSwitcher extends Widget
         }
         if ($context === 'space') {
             return 'users';
+        }
+        if ($context === 'spaces') {
+            return 'compass';
+        }
+        if ($context === 'admin') {
+            return 'cog';
+        }
+        if ($context === 'search') {
+            return 'search';
+        }
+        if ($context === 'notifications') {
+            return 'bell';
+        }
+        if ($context === 'marketplace') {
+            return 'shopping-bag';
         }
         if ($context === 'profile') {
             return 'user';

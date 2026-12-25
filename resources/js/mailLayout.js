@@ -5,6 +5,7 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
     var searchTimer = null;
     var scrollObserver = null;
     var headerObserver = null;
+    var conversationStick = null;
     var onMailEscapeKey = null;
     var onMailOverlayClick = null;
     var lastMobileWidth = window.innerWidth <= 991;
@@ -148,18 +149,76 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         return window.innerWidth <= 991;
     }
 
+    function stopConversationStick() {
+        if (conversationStick) {
+            conversationStick();
+            conversationStick = null;
+        }
+    }
+
     function scrollConversationToLatest() {
         var list = document.querySelector('#mail-conversation-root .conversation-entry-list') || document.querySelector('.conversation-entry-list');
         if (!list) return;
+
+        stopConversationStick();
+
+        var stopped = false;
+        var timers = [];
+        var observer = null;
+        var cleanup = null;
+
         var stick = function() {
-            list.scrollTop = list.scrollHeight;
+            if (!stopped && list.isConnected) list.scrollTop = list.scrollHeight;
         };
+
+        var stop = function() {
+            if (stopped) return;
+            stopped = true;
+            timers.forEach(function(timer) { clearTimeout(timer); });
+            timers = [];
+            if (observer) {
+                observer.disconnect();
+                observer = null;
+            }
+            if (cleanup) {
+                cleanup();
+                cleanup = null;
+            }
+            if (conversationStick === stop) conversationStick = null;
+        };
+
+        var onUserScroll = function() {
+            stop();
+        };
+        var onKeyDown = function(e) {
+            if (e.key === 'PageUp' || e.key === 'ArrowUp' || e.key === 'Home') stop();
+        };
+
+        conversationStick = stop;
+
         requestAnimationFrame(stick);
         [80, 240, 500, 900].forEach(function(delay) {
-            window.setTimeout(function() {
-                if (list.isConnected) list.scrollTop = list.scrollHeight;
-            }, delay);
+            timers.push(window.setTimeout(stick, delay));
         });
+
+        if (typeof window.ResizeObserver === 'function') {
+            observer = new ResizeObserver(function() { stick(); });
+            observer.observe(list);
+            Array.prototype.forEach.call(list.children || [], function(child) {
+                try { observer.observe(child); } catch (e) {}
+            });
+        }
+
+        document.addEventListener('wheel', onUserScroll, { passive: true, capture: true });
+        document.addEventListener('touchmove', onUserScroll, { passive: true, capture: true });
+        document.addEventListener('keydown', onKeyDown, true);
+        cleanup = function() {
+            document.removeEventListener('wheel', onUserScroll, true);
+            document.removeEventListener('touchmove', onUserScroll, true);
+            document.removeEventListener('keydown', onKeyDown, true);
+        };
+
+        timers.push(window.setTimeout(stop, 2500));
     }
 
     function sizeMobileConversationList() {
@@ -599,8 +658,8 @@ function restructureNativeFilter() {
         ensureBackButton();
         if (isMobileWidth()) {
             sizeMobileConversationList();
-            scrollConversationToLatest();
         }
+        scrollConversationToLatest();
     });
 
     $(document).on('click.mt2026Mail', '.mt2026-mail-settings-item', function(e) {
@@ -680,9 +739,7 @@ function restructureNativeFilter() {
                 if (isMobileWidth() && !document.body.classList.contains('mt2026-mail-fullscreen')) {
                     sizeMobileConversationList();
                 }
-                if (!document.body.classList.contains('mt2026-mail-fullscreen')) {
-                    scrollConversationToLatest();
-                }
+                scrollConversationToLatest();
             }
         }
     });
@@ -708,6 +765,10 @@ function restructureNativeFilter() {
             }
         }, 100);
     });
+
+        $(window).on('load.mt2026Mail', function() {
+            if (isMailPage() && hasActiveConversation()) scrollConversationToLatest();
+        });
 
         $(document).on('humhub:ready.mt2026Mail pjax:end.mt2026Mail humhub:navigate.mt2026Mail', initMailDrawer);
     }
@@ -991,6 +1052,7 @@ function restructureNativeFilter() {
 
     // ── UNLOAD / TEARDOWN ────────────────────────────────────────────────────
     function unload() {
+        stopConversationStick();
         setFullscreenMode(false);
         $(document).off('.mt2026Mail');
         $(window).off('.mt2026Mail');

@@ -1,6 +1,7 @@
 humhub.module('modernTheme.calendarPolish', function(module, require, $) {
 
     var observer = null;
+    var modalObserver = null;
     var timer = null;
     var dismissed = false;
     var requestPending = false;
@@ -58,6 +59,59 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         $('.mt2026-calendar-load-error').remove();
     };
 
+    var isCalendarEntryRequest = function(url) {
+        if (!url) {
+            return false;
+        }
+        try {
+            var parsed = new URL(url, window.location.origin);
+            return /\/calendar\//.test(parsed.pathname) && /entry\//.test(parsed.pathname);
+        } catch (e) {
+            return /\/calendar\//.test(url) && /entry\//.test(url);
+        }
+    };
+
+    var showForbiddenNotice = function() {
+        var copy = 'You do not have permission to do that.';
+        var $modal = $('#globalModal');
+        if ($modal.hasClass('show')) {
+            var $body = $modal.find('.modal-body').first();
+            if (!$body.length) {
+                $body = $modal.find('.modal-content').first();
+            }
+            if (!$body.length) {
+                $body = $modal;
+            }
+            var $modalAlert = $('<div class="alert alert-warning mt2026-calendar-forbidden" role="alert"></div>');
+            $modalAlert.append($('<span></span>').text(copy));
+            $modalAlert.append(
+                $('<button type="button" class="btn btn-sm btn-secondary mt2026-calendar-forbidden-close" data-bs-dismiss="modal"></button>')
+                    .text('Close')
+            );
+            $body.empty().append($modalAlert);
+            return;
+        }
+
+        var $calendar = $('#calendar');
+        if (!$calendar.length) {
+            return;
+        }
+        $('.mt2026-calendar-forbidden--inline').remove();
+        var $inline = $('<div class="alert alert-warning mt2026-calendar-forbidden mt2026-calendar-forbidden--inline" role="alert"></div>');
+        $inline.append($('<span></span>').text(copy));
+        $inline.append(
+            $('<button type="button" class="btn btn-sm btn-secondary mt2026-calendar-forbidden-dismiss"></button>')
+                .attr('aria-label', 'Dismiss')
+                .text('Close')
+        );
+        var $toolbar = $calendar.find('.fc-toolbar').first();
+        if ($toolbar.length) {
+            $inline.insertAfter($toolbar);
+        } else {
+            $calendar.prepend($inline);
+        }
+    };
+
     var showLoadError = function() {
         clearLoader();
         var $calendar = $('#calendar');
@@ -91,6 +145,11 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         if (!$button.length) {
             return;
         }
+        if ($calendar.attr('data-can-create') !== '1') {
+            $button.addClass('d-none').attr('aria-hidden', 'true');
+            return;
+        }
+        $button.removeClass('d-none').removeAttr('aria-hidden');
         var isPhone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
         if (isPhone) {
             var $headerRight = $calendar.find('.fc-header-toolbar .fc-right').first();
@@ -231,6 +290,40 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         $newNotice.insertAfter($toolbar);
     };
 
+    var syncParticipationButtons = function() {
+        var $groups = $('.event-participation-buttons');
+        $groups.each(function() {
+            var $group = $(this);
+            var $buttons = $group.find('.btn');
+            var isPast = $group.find('.btn.fc-disabled-cursor').length > 0;
+            var selectedAssigned = false;
+
+            $buttons.each(function() {
+                var $button = $(this);
+                var selected = !selectedAssigned
+                    && $button.hasClass('active')
+                    && !$button.hasClass('btn-outline-accent');
+
+                if (selected) {
+                    selectedAssigned = true;
+                } else if (isPast && $button.hasClass('btn-outline-accent') && $button.hasClass('active')) {
+                    $button.removeClass('active');
+                }
+
+                $button.attr('aria-pressed', selected ? 'true' : 'false');
+
+                if (isPast || $button.hasClass('fc-disabled-cursor')) {
+                    $button.attr({ 'aria-disabled': 'true', 'tabindex': '-1' });
+                } else {
+                    $button.removeAttr('aria-disabled');
+                    if ($button.attr('tabindex') === '-1') {
+                        $button.removeAttr('tabindex');
+                    }
+                }
+            });
+        });
+    };
+
     // "Choose target calendar" opens with Next enabled and an empty picker.
     var setupTargetModal = function() {
         var $modal = $('#globalModal');
@@ -259,6 +352,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         setupFilters();
         relocateCreateButton();
         syncEmptyNotice();
+        syncParticipationButtons();
     };
 
     var schedule = function() {
@@ -281,6 +375,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 schedule();
             })
             .on('ajaxSuccess.mt2026Calendar', function(event, jqXHR, settings) {
+                syncParticipationButtons();
                 if (!isCalendarLoad(settings && settings.url)) {
                     return;
                 }
@@ -291,13 +386,16 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 schedule();
             })
             .on('ajaxError.mt2026Calendar', function(event, jqXHR, settings) {
-                if (!isCalendarLoad(settings && settings.url)) {
+                if (isCalendarLoad(settings && settings.url)) {
+                    requestPending = false;
+                    requestFailed = true;
+                    showLoadError();
+                    schedule();
                     return;
                 }
-                requestPending = false;
-                requestFailed = true;
-                showLoadError();
-                schedule();
+                if (jqXHR && jqXHR.status === 403 && isCalendarEntryRequest(settings && settings.url)) {
+                    showForbiddenNotice();
+                }
             })
             .on('ajaxComplete.mt2026Calendar', function(event, jqXHR, settings) {
                 if (!isCalendarLoad(settings && settings.url) || requestFailed) {
@@ -323,6 +421,9 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
             .on('click.mt2026Calendar', '.mt2026-calendar-retry', function() {
                 window.location.reload();
             })
+            .on('click.mt2026Calendar', '.mt2026-calendar-forbidden-dismiss', function() {
+                $(this).closest('.mt2026-calendar-forbidden').remove();
+            })
             .on('click.mt2026Calendar', '.mt2026-calendar-filters__toggle', function() {
                 var $bar = $(this).closest('.calendar-filter-bar');
                 var open = !$bar.hasClass(FILTERS_OPEN);
@@ -344,7 +445,22 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
             })
             .on('click.mt2026Calendar', '.calendar-filter-reset', schedule)
             .on('click.mt2026Calendar', VIEW_BUTTONS, schedule)
-            .on('shown.bs.modal.mt2026Calendar', '#globalModal', setupTargetModal);
+            .on('shown.bs.modal.mt2026Calendar', '#globalModal', function() {
+                setupTargetModal();
+                syncParticipationButtons();
+            });
+
+        syncParticipationButtons();
+        if (window.MutationObserver) {
+            var modalEl = document.getElementById('globalModal');
+            if (modalEl) {
+                if (modalObserver) {
+                    modalObserver.disconnect();
+                }
+                modalObserver = new MutationObserver(syncParticipationButtons);
+                modalObserver.observe(modalEl, { childList: true, subtree: true });
+            }
+        }
 
         if (!calendar) {
             setupTargetModal();
@@ -369,9 +485,14 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         $('#globalModal').removeClass('mt2026-calendar-target');
         $('#calendar').removeAttr('data-mt2026-loading');
         removeLoadError();
+        $('.mt2026-calendar-forbidden').remove();
         if (observer) {
             observer.disconnect();
             observer = null;
+        }
+        if (modalObserver) {
+            modalObserver.disconnect();
+            modalObserver = null;
         }
         window.clearTimeout(timer);
     };

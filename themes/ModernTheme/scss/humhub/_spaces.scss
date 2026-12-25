@@ -51,6 +51,25 @@
     }
 }
 
+// Upload controls stay visible instead of appearing only on hover, so touch and
+// keyboard users can reach them. Core only renders them when the viewer may edit.
+#layout-content .panel-profile .image-upload-container .image-upload-buttons {
+    display: block !important;
+}
+
+@media (max-width: 991px) {
+    #layout-content .panel-profile .image-upload-container .image-upload-buttons .fileinput-button {
+        min-width: 44px;
+        min-height: 44px;
+        width: 44px;
+        height: 44px;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
 @media (min-width: 768px) {
     .panel-profile-header .profile-banner-image-container .img-profile-header-background {
         height: 180px;
@@ -329,6 +348,24 @@
         display: none !important;
     }
 
+    // Phones hide the banner, but the cover upload still needs a target. Place
+    // both upload buttons on the card's bottom row, clear of the initials.
+    .panel-profile .panel-profile-header .profile-banner-image-container > .image-upload-buttons {
+        display: block !important;
+    }
+
+    #layout-content .panel-profile .profile-banner-image-container .image-upload-buttons {
+        top: auto !important;
+        right: 12px !important;
+        bottom: 10px !important;
+    }
+
+    #layout-content .panel-profile .profile-user-photo-container .image-upload-buttons {
+        top: auto !important;
+        right: 64px !important;
+        bottom: 10px !important;
+    }
+
     // Circular 56px avatar in the first row. Keeping it on row 1 (not spanning
     // row 2) is what pins the header to ~104px: the avatar sets that row's
     // height, and stats hang below it. Core writes width, height and radius
@@ -563,4 +600,31 @@
 
 [data-bs-theme="dark"] .card.card-space .card-panel {
     background-color: var(--color-bg-secondary) !important;
+}
+
+// ── Space About page officer roles ────────────────────────────────────────────
+.mt2026-role-row {
+    h4,
+    h5 {
+        margin: 0;
+        font-size: var(--font-size-base);
+        font-weight: 600;
+        line-height: 1.3;
+
+        p,
+        strong {
+            margin: 0;
+            font: inherit;
+        }
+    }
+
+    .mt2026-role-names {
+        display: block;
+        margin-top: 4px;
+        font-size: var(--font-size-sm);
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--color-text-secondary, #4b5563);
+        overflow-wrap: anywhere;
+    }
 }

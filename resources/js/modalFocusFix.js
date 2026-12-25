@@ -54,7 +54,7 @@
         },
 
         hasFloatingLayer() {
-            var layers = document.querySelectorAll('.select2-container--open .select2-dropdown, .dropdown-menu.show, .ui-datepicker, .ProseMirror-menu-dropdown[aria-expanded="true"]');
+            var layers = document.querySelectorAll('.select2-container--open .select2-dropdown, .dropdown-menu.show, .ui-datepicker, .ProseMirror-menu-dropdown[aria-expanded="true"], .bootstrap-timepicker-widget.open, .bootstrap-datetimepicker-widget.open, .bootstrap-timepicker-widget.dropdown-menu.show');
             for (var i = 0; i < layers.length; i++) {
                 var el = layers[i];
                 var cs = window.getComputedStyle(el);
@@ -201,7 +201,7 @@
 (function () {
     'use strict';
     function hasVisibleFloatingLayer() {
-        var layers = document.querySelectorAll('.select2-container--open .select2-dropdown, .dropdown-menu.show, .ui-datepicker, .ProseMirror-menu-dropdown[aria-expanded="true"]');
+        var layers = document.querySelectorAll('.select2-container--open .select2-dropdown, .dropdown-menu.show, .ui-datepicker, .ProseMirror-menu-dropdown[aria-expanded="true"], .bootstrap-timepicker-widget.open, .bootstrap-datetimepicker-widget.open, .bootstrap-timepicker-widget.dropdown-menu.show');
         for (var i = 0; i < layers.length; i++) {
             var el = layers[i];
             var cs = window.getComputedStyle(el);
@@ -211,10 +211,47 @@
         }
         return false;
     }
+    function openPickerWidget() {
+        var widgets = document.querySelectorAll('.bootstrap-timepicker-widget.open, .bootstrap-datetimepicker-widget.open');
+        for (var i = 0; i < widgets.length; i++) {
+            var cs = window.getComputedStyle(widgets[i]);
+            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+            var r = widgets[i].getBoundingClientRect();
+            if (r.width > 1 && r.height > 1) return widgets[i];
+        }
+        return null;
+    }
+
+    function closePickerWidget(widget) {
+        var host = widget.closest('.bootstrap-timepicker, .bootstrap-datetimepicker');
+        var field = host ? host.querySelector('input') : null;
+        var jq = window.jQuery;
+        if (field && jq) {
+            var instance = jq(field).data('timepicker') || jq(field).data('datetimepicker');
+            if (instance && typeof instance.hideWidget === 'function') {
+                instance.hideWidget();
+                return;
+            }
+            if (instance && typeof instance.hide === 'function') {
+                instance.hide();
+                return;
+            }
+        }
+        widget.classList.remove('open', 'show');
+        widget.style.display = 'none';
+    }
+
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' && e.key !== 'Esc') return;
         var modal = document.querySelector('.modal.show');
         if (!modal) return;
+        var picker = openPickerWidget();
+        if (picker) {
+            closePickerWidget(picker);
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return;
+        }
         if (hasVisibleFloatingLayer()) return;
         e.preventDefault();
         e.stopImmediatePropagation();

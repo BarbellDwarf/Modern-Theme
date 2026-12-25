@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.8] - 2026-12-25
+
+### Fixed
+- Global navigation: the context switcher now labels Administration, Search, Notifications, Marketplace and Spaces correctly, no longer repeats the current space under Recent, lists My Spaces before Recent, fits the menu to the viewport, and uses dialog semantics with decorative images (UI-0067, UI-0068, UI-0069).
+- Phones can search all content from the context menu: typing updates a "Search all content for …" row and Enter opens the search results (UI-0066).
+- Stream and Messages: the mobile comment composer clears the bottom nav so Submit is tappable, the dashboard composer trigger expands the editor before focusing, and conversations open scrolled to the newest message on every width and after switching threads (UI-0074, UI-0075, UI-0095).
+- Spaces: About is reachable from every space page, officer roles list member names, and the mobile Manage Members grid becomes stacked cards with the role selector in view (UI-0087, UI-0088).
+- Calendar: the create button is hidden without permission instead of hitting a 403 and a stuck Loading dialog; past-event RSVP buttons show the real selection state with readable contrast and aria-pressed; Escape in the time picker closes only the picker (UI-0104, UI-0105, UI-0106).
+- Profile and admin: profile photo and cover uploads are always visible and labelled; admin row action menus are labelled User/Group actions instead of Export options; Appearance presets only fill the colour fields until Save and the injected palette switcher no longer shifts the admin layout (UI-0116, UI-0125, UI-0126, UI-0132).
+
 ## [1.2.7] - 2026-12-25
 
 ### Fixed

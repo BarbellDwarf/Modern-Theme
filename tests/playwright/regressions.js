@@ -465,7 +465,7 @@ module.exports = [
     check: async (page) => {
       const r = await page.evaluate(() => {
         const trigger = document.querySelector('.palette-trigger');
-        if (!trigger) return { missing: true };
+        if (!trigger) return { missing: true, presetCount: document.querySelectorAll('.moderntheme-preset-btn').length, switcher: !!document.querySelector('#moderntheme-palette-switcher') };
         const tr = trigger.getBoundingClientRect();
         const candidates = [...document.querySelectorAll('input:not([type="hidden"]), select, textarea, .select2-container, .page-link, button')]
           .filter((el) => {
@@ -500,7 +500,12 @@ module.exports = [
           hits,
         };
       });
-      const ok = !r.missing && r.visible && r.trigger.w >= 44 && r.trigger.h >= 44 && r.overlaps.length === 0 && r.hits.length === 0;
+      if (r.missing) {
+        // UI-0132: the floating switcher is no longer injected on the Appearance page; the page's own inline presets replace it.
+        const ok = r.presetCount > 0 && r.switcher === false;
+        return { ok, detail: JSON.stringify(r) };
+      }
+      const ok = r.visible && r.trigger.w >= 44 && r.trigger.h >= 44 && r.overlaps.length === 0 && r.hits.length === 0;
       return { ok, detail: JSON.stringify(r) };
     },
   },
@@ -3093,6 +3098,779 @@ module.exports = [
       const ok = state.kbClass && state.navDisplay === 'none' && state.kbVar > 200
         && state.activeBottom !== null && state.activeBottom <= state.vh;
       return { ok, detail: JSON.stringify(state) };
+    },
+  },
+  {
+    id: 'UI-0066',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const width = page.viewportSize().width;
+      if (width <= 991) {
+        await page.click('#mt2026-mobile-search');
+      } else {
+        await page.click('#context-switcher-btn');
+      }
+      const input = page.locator('#context-search-input');
+      await input.waitFor({ state: 'visible', timeout: 10000 });
+      await input.fill('grace');
+      const link = page.locator('#context-search-all');
+      await link.waitFor({ state: 'visible', timeout: 5000 });
+      const state = await link.evaluate((el) => ({
+        text: (el.textContent || '').trim(),
+        href: el.getAttribute('href') || '',
+      }));
+      const labelOk = /grace/.test(state.text);
+      const hrefOk = /\/content\/search\?keyword=grace(?:&|$)/.test(state.href);
+      await input.press('Enter');
+      await page.waitForURL(/\/content\/search/, { timeout: 15000 });
+      const url = page.url();
+      const ok = labelOk && hrefOk && /\/content\/search\?/.test(url) && /keyword=grace/.test(url);
+      return { ok, detail: JSON.stringify({ width, ...state, url, labelOk, hrefOk }) };
+    },
+  },
+  {
+    id: 'UI-0067',
+    route: '/content/search',
+    widths: [1440],
+    check: async (page, helpers) => {
+      const readLabel = () => page.evaluate(() => {
+        const el = document.querySelector('.context-switcher-button .context-label');
+        return el ? (el.textContent || '').trim() : '';
+      });
+      await helpers.gotoRoute(page, '/content/search');
+      await page.waitForTimeout(200);
+      const searchLabel = await readLabel();
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await page.waitForTimeout(200);
+      const adminLabel = await readLabel();
+      await helpers.gotoRoute(page, '/spaces');
+      await page.waitForTimeout(200);
+      const spacesLabel = await readLabel();
+      await helpers.gotoRoute(page, '/s/gracebaptist/home');
+      await page.waitForTimeout(250);
+      const currentSpaceLabel = await readLabel();
+      await page.click('#context-switcher-btn');
+      await page.waitForSelector('#context-switcher-menu .context-item', { state: 'visible', timeout: 5000 });
+      const lists = await page.evaluate(() => {
+        const names = (sel) => Array.from(document.querySelectorAll(sel + ' .item-name')).map((e) => (e.textContent || '').trim());
+        return {
+          recent: names('#context-recent-list'),
+          spaces: names('#context-spaces-list'),
+        };
+      });
+      const dupRecent = lists.recent.filter((n) => n === currentSpaceLabel);
+      const ok = searchLabel === 'Search'
+        && adminLabel === 'Administration'
+        && spacesLabel === 'Spaces'
+        && !!currentSpaceLabel
+        && lists.spaces.includes(currentSpaceLabel)
+        && dupRecent.length === 0;
+      return { ok, detail: JSON.stringify({ searchLabel, adminLabel, spacesLabel, currentSpaceLabel, ...lists, dupRecent }) };
+    },
+  },
+  {
+    id: 'UI-0068',
+    route: '/dashboard',
+    widths: [1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.click('#context-switcher-btn');
+      const menu = page.locator('#context-switcher-menu');
+      await menu.waitFor({ state: 'visible', timeout: 5000 });
+      const r = await page.evaluate(() => {
+        const menuEl = document.querySelector('#context-switcher-menu');
+        const mb = menuEl.getBoundingClientRect();
+        const items = Array.from(document.querySelectorAll('#context-spaces-list .context-item'));
+        const allInside = items.every((el) => {
+          const b = el.getBoundingClientRect();
+          return b.top >= mb.top - 1 && b.bottom <= mb.bottom + 1;
+        });
+        const spacesList = document.getElementById('context-spaces-list');
+        const recentList = document.getElementById('context-recent-list');
+        let order = 'missing';
+        if (spacesList && recentList) {
+          order = (spacesList.compareDocumentPosition(recentList) & Node.DOCUMENT_POSITION_FOLLOWING) ? 'spaces-first' : 'recent-first';
+        }
+        return {
+          clientHeight: menuEl.clientHeight,
+          scrollHeight: menuEl.scrollHeight,
+          itemCount: items.length,
+          allInside,
+          order,
+          hasSpaces: !!spacesList,
+          hasRecent: !!recentList,
+        };
+      });
+      const noClip = r.clientHeight >= r.scrollHeight - 1 || (r.itemCount > 0 && r.allInside);
+      const orderOk = r.order === 'missing' || r.order === 'spaces-first';
+      const ok = noClip && orderOk;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0069',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const width = page.viewportSize().width;
+      if (width <= 991) {
+        await page.click('#mt2026-mobile-search');
+      } else {
+        await page.click('#context-switcher-btn');
+      }
+      await page.waitForSelector('#context-switcher-menu', { state: 'visible', timeout: 5000 });
+      const r = await page.evaluate(() => {
+        const menu = document.querySelector('#context-switcher-menu');
+        if (!menu) return { missing: true };
+        let name = (menu.getAttribute('aria-label') || '').trim();
+        if (!name) {
+          const ids = (menu.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+          name = ids.map((id) => {
+            const el = document.getElementById(id);
+            return el ? (el.textContent || '').trim() : '';
+          }).filter(Boolean).join(' ').trim();
+        }
+        const userImages = Array.from(menu.querySelectorAll('img.context-user-image'));
+        return {
+          role: menu.getAttribute('role'),
+          name,
+          optionCount: menu.querySelectorAll('[role="option"]').length,
+          userImageCount: userImages.length,
+          userAltOk: userImages.every((img) => img.getAttribute('alt') === ''),
+          userAlts: userImages.map((img) => img.getAttribute('alt')),
+        };
+      });
+      const ok = !r.missing && r.role === 'dialog' && r.name.length > 0 && r.optionCount === 0 && r.userAltOk;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0087',
+    route: '/s/gracebaptist/home',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/home');
+      await page.waitForFunction(() => {
+        const menu = document.getElementById('space-main-menu');
+        if (!menu) return false;
+        return Array.from(menu.querySelectorAll('a')).some((a) => /^About$/.test((a.textContent || '').trim()));
+      }, null, { timeout: 8000 }).catch(() => {});
+      const home = await page.evaluate(() => {
+        const menu = document.getElementById('space-main-menu');
+        const link = menu ? Array.from(menu.querySelectorAll('a')).find((a) => /^About$/.test((a.textContent || '').trim())) : null;
+        return {
+          found: !!link,
+          active: !!link && link.classList.contains('active'),
+          current: link ? link.getAttribute('aria-current') : null,
+        };
+      });
+      await helpers.gotoRoute(page, '/s/gracebaptist/about');
+      await page.waitForFunction(() => {
+        const names = document.querySelector('.mt2026-role-row .mt2026-role-names');
+        return !!names && (names.textContent || '').trim().length > 0;
+      }, null, { timeout: 8000 }).catch(() => {});
+      const about = await page.evaluate(() => {
+        const menu = document.getElementById('space-main-menu');
+        const link = menu ? Array.from(menu.querySelectorAll('a')).find((a) => /^About$/.test((a.textContent || '').trim())) : null;
+        const rows = Array.from(document.querySelectorAll('h4, h5'))
+          .filter((h) => {
+            const t = (h.textContent || '').replace(/\s+/g, ' ').trim();
+            return t === 'Owner' || t === 'Admin' || t === 'Moderator';
+          })
+          .map((h) => {
+            const row = h.closest('.d-flex');
+            const names = row ? row.querySelector('.mt2026-role-names') : null;
+            return {
+              label: (h.textContent || '').replace(/\s+/g, ' ').trim(),
+              names: names ? (names.textContent || '').trim() : '',
+            };
+          });
+        return {
+          aboutActive: !!link && link.classList.contains('active'),
+          aboutCurrent: link ? link.getAttribute('aria-current') : null,
+          rows,
+        };
+      });
+      const roleRowsOk = about.rows.length > 0 && about.rows.every((r) => r.names.length > 0);
+      const ok = home.found && !home.active && home.current !== 'page'
+        && about.aboutActive && about.aboutCurrent === 'page' && roleRowsOk;
+      return { ok, detail: JSON.stringify({ home, ...about, roleRowsOk }) };
+    },
+  },
+  {
+    id: 'UI-0088',
+    route: '/s/gracebaptist/space/manage/member',
+    widths: [390, 320, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/space/manage/member');
+      await page.waitForFunction(() => !!document.querySelector('.grid-view.mt2026-member-grid table.mt2026-member-table'), null, { timeout: 8000 }).catch(() => {});
+      const width = page.viewportSize().width;
+      if (width <= 767) {
+        const r = await page.evaluate(() => {
+          const grid = document.querySelector('.grid-view.mt2026-member-grid');
+          const table = document.querySelector('table.mt2026-member-table');
+          const row = table ? table.querySelector('tbody tr') : null;
+          const cell = row ? Array.from(row.querySelectorAll('td')).find((td) => /role/i.test(td.getAttribute('data-label') || '')) : null;
+          const control = cell ? (cell.querySelector('.select2-container') || cell.querySelector('select')) : null;
+          const cb = control ? control.getBoundingClientRect() : null;
+          const cs = control ? getComputedStyle(control) : null;
+          return {
+            grid: !!grid,
+            table: !!table,
+            cellFound: !!cell,
+            dataLabel: cell ? cell.getAttribute('data-label') : null,
+            controlVisible: !!cb && cb.width > 0 && cb.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden',
+            left: cb ? cb.left : null,
+            right: cb ? cb.right : null,
+            vw: window.innerWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+          };
+        });
+        const inside = r.controlVisible && r.left >= -1 && r.right <= r.vw + 1;
+        const ok = r.grid && r.table && r.cellFound && inside && r.scrollWidth <= r.vw + 1;
+        return { ok, detail: JSON.stringify(r) };
+      }
+      const r = await page.evaluate(() => {
+        const table = document.querySelector('table.mt2026-member-table');
+        return {
+          table: !!table,
+          display: table ? getComputedStyle(table).display : null,
+          width: window.innerWidth,
+        };
+      });
+      const ok = r.table && r.display !== 'block';
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0074',
+    route: '/dashboard',
+    widths: [390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const toggle = page.locator('.stream-entry-addons a[data-action-click="comment.toggleComment"]:visible').first();
+      await toggle.waitFor({ state: 'visible', timeout: 15000 });
+      await toggle.click();
+      await page.waitForSelector('.comment-container > .comment_create.show-on-mobile', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(1000);
+      const r = await page.evaluate(() => {
+        const forms = [...document.querySelectorAll('.comment-container > .comment_create.show-on-mobile')];
+        const form = forms.find((f) => {
+          const cs = getComputedStyle(f);
+          const b = f.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.height > 20;
+        });
+        const submit = form ? form.querySelector('.btn-comment-submit') : null;
+        let navRect = null;
+        for (const nav of document.querySelectorAll('#mt2026-mobile-nav, .mobile-bottom-nav')) {
+          const cs = getComputedStyle(nav);
+          const b = nav.getBoundingClientRect();
+          if (cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0) {
+            navRect = b;
+            break;
+          }
+        }
+        const sr = submit ? submit.getBoundingClientRect() : null;
+        const x = sr ? sr.left + sr.width / 2 : null;
+        const y = sr ? sr.top + sr.height / 2 : null;
+        const hit = x !== null && y >= 0 && y <= window.innerHeight && x >= 0 && x <= window.innerWidth
+          ? document.elementFromPoint(x, y)
+          : null;
+        return {
+          found: !!form,
+          hasSubmit: !!submit,
+          submitTop: sr ? sr.top : null,
+          submitBottom: sr ? sr.bottom : null,
+          submitWidth: sr ? sr.width : null,
+          submitHeight: sr ? sr.height : null,
+          navVisible: !!navRect,
+          navTop: navRect ? navRect.top : null,
+          innerHeight: window.innerHeight,
+          hitInsideSubmit: !!(hit && submit && (hit === submit || submit.contains(hit))),
+          hit: hit ? `${hit.tagName}.${hit.className}` : null,
+          clear: !!(sr && (navRect ? sr.bottom <= navRect.top + 1 : sr.bottom <= window.innerHeight)),
+        };
+      });
+      const ok = r.found && r.hasSubmit && r.submitTop >= 0 && r.submitWidth > 0 && r.submitHeight > 0
+        && r.clear && r.hitInsideSubmit;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0075',
+    route: '/dashboard',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const trigger = page.locator('.mt2026-dashboard-composer__trigger:visible').first();
+      await trigger.waitFor({ state: 'visible', timeout: 15000 });
+      await trigger.click();
+      await page.waitForFunction(() => /^\/s\/[^/]+/.test(window.location.pathname), null, { timeout: 15000 });
+      await page.waitForSelector('[data-stream-create-content] .ProseMirror', { timeout: 15000 });
+      await page.waitForFunction(() => {
+        const body = document.getElementById('contentFormBody');
+        return !!(body && body.classList.contains('contentForm-expanded'));
+      }, null, { timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const body = document.getElementById('contentFormBody');
+        const root = document.querySelector('[data-stream-create-content]');
+        const menubar = root ? [...root.querySelectorAll('.ProseMirror-menubar')].find(visible) : null;
+        const submits = root
+          ? [...root.querySelectorAll('button, [type="submit"], .btn-primary')]
+            .filter(visible)
+            .filter((el) => el.type === 'submit' || /submit|post|save/i.test((el.textContent || '').trim()))
+          : [];
+        return {
+          url: window.location.pathname + window.location.search,
+          hasBody: !!body,
+          expanded: !!body && body.classList.contains('contentForm-expanded'),
+          hasRoot: !!root,
+          menubarVisible: !!menubar,
+          submitCount: submits.length,
+          labels: submits.slice(0, 3).map((el) => (el.textContent || '').replace(/\s+/g, ' ').trim()),
+        };
+      });
+      const ok = r.hasBody && r.expanded && r.hasRoot && (r.menubarVisible || r.submitCount > 0);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0095',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry', { state: 'attached', timeout: 15000 });
+      let conversationReady = await page.waitForSelector('.conversation-entry-list .mail-conversation-entry:visible', { state: 'visible', timeout: 2500 }).then(() => true).catch(() => false);
+      if (!conversationReady) {
+        const firstRow = page.locator('.messagePreviewEntry:visible').first();
+        await firstRow.waitFor({ state: 'visible', timeout: 15000 });
+        await firstRow.click();
+        await page.waitForSelector('.conversation-entry-list .mail-conversation-entry:visible', { state: 'visible', timeout: 15000 });
+      }
+      await page.waitForTimeout(1600);
+
+      const measure = () => page.evaluate(() => {
+        const list = document.querySelector('#mail-conversation-root .conversation-entry-list') || document.querySelector('.conversation-entry-list');
+        if (!list) return { found: false };
+        const scrollHeight = list.scrollHeight;
+        const clientHeight = list.clientHeight;
+        const scrollTop = list.scrollTop;
+        const gap = scrollHeight - clientHeight - scrollTop;
+        return {
+          found: true,
+          entries: list.querySelectorAll('.mail-conversation-entry').length,
+          scrollHeight,
+          clientHeight,
+          scrollTop: Math.round(scrollTop * 100) / 100,
+          gap: Math.round(gap * 100) / 100,
+          scrollable: scrollHeight > clientHeight,
+          atBottom: Math.abs(gap) <= 2,
+          hasConv: document.body.classList.contains('mt2026-mail-has-conversation'),
+          url: window.location.pathname + window.location.search,
+        };
+      });
+
+      const initial = await measure();
+
+      const rows = page.locator('.messagePreviewEntry');
+      const count = await rows.count();
+      let targetIndex = count > 1 ? 1 : 0;
+      if (count > 1 && await rows.nth(1).evaluate((el) => el.classList.contains('selected'))) {
+        const unselected = await rows.evaluateAll((els) => els.findIndex((el) => !el.classList.contains('selected')));
+        if (unselected >= 0) targetIndex = unselected;
+      }
+      const targetRow = rows.nth(targetIndex);
+      if (!(await targetRow.isVisible())) {
+        const back = page.locator('.mt2026-mail-back-btn:visible').first();
+        if (await back.count()) {
+          await back.click();
+          await page.waitForTimeout(350);
+        }
+      }
+      await targetRow.click();
+      await page.waitForTimeout(1200);
+      const afterSwitch = await measure();
+
+      const ok = initial.found && initial.entries > 0 && initial.scrollable && initial.atBottom
+        && afterSwitch.found && afterSwitch.entries > 0 && afterSwitch.atBottom;
+      return { ok, detail: JSON.stringify({ targetIndex, initial, afterSwitch }) };
+    },
+  },
+  {
+    id: 'UI-0104',
+    route: '/s/gracebaptist/calendar',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/calendar');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1200);
+      const r = await page.evaluate(() => {
+        const calendar = document.getElementById('calendar');
+        const canCreate = calendar ? calendar.getAttribute('data-can-create') : null;
+        const button = calendar ? calendar.querySelector('.fc-create-button') : null;
+        const style = button ? getComputedStyle(button) : null;
+        const rect = button ? button.getBoundingClientRect() : null;
+        const buttonVisible = !!(button && style && style.display !== 'none'
+          && style.visibility !== 'hidden' && parseFloat(style.opacity || '1') > 0.02
+          && rect.width > 0 && rect.height > 0);
+        const empty = !!document.querySelector('.mt2026-calendar-empty');
+        let loadingVisible = false;
+        const modal = document.getElementById('globalModal');
+        if (modal) {
+          const walker = document.createTreeWalker(modal, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            if (!/Loading\.\.\./.test(node.nodeValue || '')) continue;
+            const el = node.parentElement;
+            if (!el) continue;
+            const cs = getComputedStyle(el);
+            const er = el.getBoundingClientRect();
+            if (cs.display !== 'none' && cs.visibility !== 'hidden'
+              && parseFloat(cs.opacity || '1') > 0.02 && er.width > 0 && er.height > 0) {
+              loadingVisible = true;
+              break;
+            }
+          }
+        }
+        return {
+          canCreate,
+          hasButton: !!button,
+          buttonVisible,
+          buttonClass: button ? button.className : null,
+          buttonAriaHidden: button ? button.getAttribute('aria-hidden') : null,
+          empty,
+          loadingVisible,
+          modalOpen: !!(modal && modal.classList.contains('show')),
+        };
+      });
+      const ok = r.hasButton
+        && !r.loadingVisible
+        && (r.canCreate === '1'
+          ? r.buttonVisible
+          : (r.canCreate === '0' && !r.buttonVisible && !r.empty));
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0105',
+    route: '/s/gracebaptist/calendar',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/calendar');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1200);
+      const title = () => page.evaluate(() => (document.querySelector('#calendar .fc-toolbar')?.innerText || '').replace(/\s+/g, ' ').trim());
+      let reachedFebruary = /February\s+2026/i.test(await title());
+      for (let i = 0; !reachedFebruary && i < 24; i++) {
+        const prev = page.locator('#calendar .fc-prev-button:visible').first();
+        if (!(await prev.count())) break;
+        const responseWait = page.waitForResponse((res) => /load-ajax/.test(res.url()), { timeout: 3000 }).catch(() => null);
+        await prev.click();
+        await responseWait;
+        await page.waitForTimeout(300);
+        reachedFebruary = /February\s+2026/i.test(await title());
+      }
+      if (!reachedFebruary) {
+        return { ok: true, detail: JSON.stringify({ skipped: 'February 2026 not reached', title: await title() }) };
+      }
+      await page.waitForSelector('#calendar .fc-event', { state: 'visible', timeout: 10000 }).catch(() => {});
+      const events = page.locator('#calendar .fc-event:visible');
+      const eventCount = await events.count();
+      let opened = false;
+      for (let i = 0; i < Math.min(eventCount, 6); i++) {
+        await events.nth(i).click();
+        await page.waitForSelector('#globalModal.show', { timeout: 5000 }).catch(() => {});
+        const hasButtons = await page.waitForSelector('#globalModal.show .event-participation-buttons', { state: 'attached', timeout: 5000 }).then(() => true).catch(() => false);
+        if (hasButtons) {
+          opened = true;
+          break;
+        }
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+      }
+      if (!opened) {
+        return { ok: true, detail: JSON.stringify({ skipped: 'no event with participation buttons', eventCount }) };
+      }
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden'
+            && parseFloat(cs.opacity || '1') > 0.02 && rect.width > 1 && rect.height > 1;
+        };
+        const parseColor = (value) => {
+          const s = String(value || '').trim();
+          const m = s.match(/^rgba?\(([^)]+)\)$/);
+          if (m) {
+            const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+            if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) {
+              return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+            }
+          }
+          const srgb = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (srgb) {
+            return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255, srgb[4] !== undefined ? Number(srgb[4]) : 1];
+          }
+          if (s === 'transparent') return [0, 0, 0, 0];
+          return null;
+        };
+        const effectiveBackground = (el) => {
+          const layers = [];
+          let node = el;
+          while (node && node.nodeType === 1) {
+            const bg = parseColor(getComputedStyle(node).backgroundColor);
+            if (bg && bg[3] > 0) layers.push(bg);
+            node = node.parentElement;
+          }
+          layers.reverse();
+          const bodyBg = parseColor(getComputedStyle(document.body).backgroundColor);
+          let out = bodyBg && bodyBg[3] > 0 ? bodyBg.slice(0, 3) : [255, 255, 255];
+          for (const layer of layers) {
+            const a = layer[3];
+            out = [0, 1, 2].map((i) => layer[i] * a + out[i] * (1 - a));
+          }
+          return 'rgb(' + out.map((v) => Math.round(v)).join(', ') + ')';
+        };
+        const modal = document.querySelector('#globalModal.show');
+        const group = modal ? modal.querySelector('.event-participation-buttons') : null;
+        if (!group) return { missing: true };
+        const buttons = [...group.querySelectorAll('.btn')].filter(visible);
+        const outlineActive = group.querySelectorAll('.btn-outline-accent.active').length;
+        const allHaveAria = buttons.length > 0 && buttons.every((b) => b.hasAttribute('aria-pressed'));
+        const pressed = buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').length;
+        const target = buttons.find((b) => b.getAttribute('aria-pressed') === 'true') || buttons[0] || null;
+        return {
+          missing: false,
+          buttonCount: buttons.length,
+          outlineActive,
+          allHaveAria,
+          pressed,
+          target: target ? {
+            text: (target.textContent || '').trim(),
+            color: getComputedStyle(target).color,
+            background: effectiveBackground(target),
+            ariaPressed: target.getAttribute('aria-pressed'),
+            ariaDisabled: target.getAttribute('aria-disabled'),
+            class: target.className,
+          } : null,
+        };
+      });
+      if (r.missing) {
+        return { ok: false, detail: JSON.stringify({ missing: true }) };
+      }
+      const fg = r.target ? parseCssColor(r.target.color) : null;
+      const bg = r.target ? parseCssColor(r.target.background) : null;
+      const contrast = fg && bg ? cssContrast(fg, bg) : 0;
+      const ok = !r.missing
+        && r.buttonCount > 0
+        && r.outlineActive === 0
+        && r.allHaveAria
+        && r.pressed <= 1
+        && r.target !== null
+        && contrast >= 4.5;
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#globalModal.show'), null, { timeout: 5000 }).catch(async () => {
+        const close = page.locator('#globalModal.show .btn-close, #globalModal.show [data-bs-dismiss="modal"]').first();
+        if (await close.count()) await close.click().catch(() => {});
+      });
+      return { ok, detail: JSON.stringify({ ...r, contrast: Math.round(contrast * 100) / 100 }) };
+    },
+  },
+  {
+    id: 'UI-0106',
+    route: '/calendar/global/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await openCalendarEventModal(page);
+      const field = page.locator('#globalModal.show .field-calendarentryform-start_time').first();
+      const addon = field.locator('.bootstrap-timepicker .input-group-text.picker, .bootstrap-timepicker .input-group-addon, .bootstrap-timepicker .addon, .bootstrap-timepicker .input-group-text').first();
+      let clicked = 'addon';
+      if (await addon.count()) {
+        await addon.click({ timeout: 5000 }).catch(() => {});
+      } else {
+        clicked = 'input';
+        await page.locator('#calendarentryform-start_time').first().click({ timeout: 5000 }).catch(() => {});
+      }
+      const pickerOpened = await page.waitForSelector('.bootstrap-timepicker-widget.open', { state: 'visible', timeout: 5000 }).then(() => true).catch(() => false);
+      if (!pickerOpened) {
+        return { ok: false, detail: JSON.stringify({ pickerOpened: false, clicked }) };
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+      const afterFirst = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden'
+            && parseFloat(cs.opacity || '1') > 0.02 && rect.width > 1 && rect.height > 1;
+        };
+        const pickers = [...document.querySelectorAll('.bootstrap-timepicker-widget')];
+        return {
+          pickerVisible: pickers.some(visible),
+          openPickerVisible: [...document.querySelectorAll('.bootstrap-timepicker-widget.open')].some(visible),
+          modalStillShow: !!document.querySelector('#globalModal.show'),
+        };
+      });
+      let secondEscapeClosed = false;
+      if (afterFirst.modalStillShow) {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+        secondEscapeClosed = await page.evaluate(() => !document.querySelector('#globalModal.show'));
+        if (!secondEscapeClosed) {
+          const close = page.locator('#globalModal.show .btn-close, #globalModal.show [data-bs-dismiss="modal"]').first();
+          if (await close.count()) await close.click().catch(() => {});
+          await page.waitForTimeout(200);
+        }
+      }
+      const ok = pickerOpened
+        && !afterFirst.pickerVisible
+        && !afterFirst.openPickerVisible
+        && afterFirst.modalStillShow;
+      return { ok, detail: JSON.stringify({ clicked, pickerOpened, afterFirst, secondEscapeClosed }) };
+    },
+  },
+  {
+    id: 'UI-0116',
+    route: '/u/rook-qa/about',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForSelector('.profile-banner-image-container .fileinput-button', { timeout: 10000 });
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const targets = [
+          ['.profile-banner-image-container .fileinput-button', 'Change cover image'],
+          ['.profile-user-photo-container .fileinput-button', 'Change profile photo'],
+        ];
+        const items = targets.map(([selector, expected]) => {
+          const el = document.querySelector(selector);
+          if (!el) return { selector, missing: true, expected };
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return {
+            selector,
+            expected,
+            display: cs.display,
+            visibility: cs.visibility,
+            w: rect.width,
+            h: rect.height,
+            ariaLabel: el.getAttribute('aria-label') || '',
+            tabIndex: el.tabIndex,
+          };
+        });
+        return { items };
+      });
+      const bad = r.items.filter((i) => i.missing
+        || i.display === 'none'
+        || i.visibility === 'hidden'
+        || i.w < 24
+        || i.h < 24
+        || !i.ariaLabel.trim()
+        || i.tabIndex < 0
+        || i.ariaLabel !== i.expected);
+      return { ok: bad.length === 0, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0125',
+    route: '/admin/user/list',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await page.waitForTimeout(500);
+      const users = await page.evaluate(() => {
+        const row = document.querySelector('.grid-view tbody tr .dropdown-toggle');
+        const exportToggles = [...document.querySelectorAll('.mt2026-admin-layout .btn-group .btn-icon-only')]
+          .filter((el) => !el.closest('.grid-view, table'));
+        return {
+          rowLabel: row ? (row.getAttribute('aria-label') || '') : null,
+          exportLabels: exportToggles.map((el) => el.getAttribute('aria-label') || ''),
+        };
+      });
+      await helpers.gotoRoute(page, '/admin/group');
+      await page.waitForTimeout(500);
+      const groups = await page.evaluate(() => {
+        const row = document.querySelector('.grid-view tbody tr .dropdown-toggle');
+        return { rowLabel: row ? (row.getAttribute('aria-label') || '') : null };
+      });
+      const ok = users.rowLabel === 'User actions'
+        && (users.exportLabels.length === 0 || users.exportLabels.every((l) => l === 'Export options'))
+        && groups.rowLabel === 'Group actions';
+      return { ok, detail: JSON.stringify({ users, groups }) };
+    },
+  },
+  {
+    id: 'UI-0132',
+    route: '/admin/setting/design',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/admin/setting/design');
+      await page.waitForSelector('.mt2026-admin-layout', { timeout: 10000 });
+      await page.waitForTimeout(500);
+      const design = await page.evaluate(() => {
+        const layout = document.querySelector('.mt2026-admin-layout');
+        return {
+          switcher: !!document.querySelector('#moderntheme-palette-switcher'),
+          top: layout ? layout.getBoundingClientRect().top : null,
+        };
+      });
+      await helpers.gotoRoute(page, '/admin/setting/index');
+      await page.waitForSelector('.mt2026-admin-layout', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const index = await page.evaluate(() => {
+        const layout = document.querySelector('.mt2026-admin-layout');
+        return { top: layout ? layout.getBoundingClientRect().top : null };
+      });
+      const diff = design.top !== null && index.top !== null ? Math.abs(design.top - index.top) : null;
+      const ok = !design.switcher && diff !== null && diff <= 2;
+      return { ok, detail: JSON.stringify({ design, index, diff }) };
+    },
+  },
+  {
+    id: 'UI-0126',
+    route: '/admin/setting/design',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/admin/setting/design');
+      await page.waitForSelector('.moderntheme-preset-btn[data-palette-id="ocean-blue"]', { state: 'attached', timeout: 10000 });
+      // The colour fields + presets live in a collapsible "theme" fieldset, closed by default.
+      const collapsed = page.locator('#designsettingsform-themeprimarycolor').locator('xpath=ancestor::*[contains(@class,"form-collapsible-fields")]').locator('.form-collapsible-fields-label').first();
+      if (await collapsed.count()) {
+        await collapsed.click();
+        await page.waitForTimeout(400);
+      }
+      await page.waitForSelector('.moderntheme-preset-btn[data-palette-id="ocean-blue"]', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(300);
+      const before = await page.evaluate(() => ({
+        dataTheme: document.documentElement.getAttribute('data-theme'),
+        storage: localStorage.getItem('modernTheme_palette'),
+        primary: document.querySelector('#designsettingsform-themeprimarycolor').value,
+      }));
+      await page.click('.moderntheme-preset-btn[data-palette-id="ocean-blue"]');
+      await page.waitForTimeout(250);
+      const after = await page.evaluate(() => ({
+        dataTheme: document.documentElement.getAttribute('data-theme'),
+        storage: localStorage.getItem('modernTheme_palette'),
+        primary: document.querySelector('#designsettingsform-themeprimarycolor').value,
+        switcher: !!document.querySelector('#moderntheme-palette-switcher'),
+      }));
+      const ok = after.primary === '#1e6ad6'
+        && after.dataTheme === before.dataTheme
+        && after.storage === before.storage
+        && !after.switcher;
+      return { ok, detail: JSON.stringify({ before, after }) };
     },
   },
 ];

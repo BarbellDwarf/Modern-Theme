@@ -52,6 +52,22 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
         try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
     };
 
+    var bringComposerAboveNav = function(form) {
+        if (!form || !form.isConnected) return;
+        var obstruction = 0;
+        document.querySelectorAll('#mt2026-mobile-nav, .mobile-bottom-nav').forEach(function(nav) {
+            var cs = window.getComputedStyle(nav);
+            if (cs.display === 'none' || cs.visibility === 'hidden') return;
+            var navRect = nav.getBoundingClientRect();
+            if (navRect.height <= 0 || navRect.width <= 0) return;
+            obstruction = Math.max(obstruction, window.innerHeight - navRect.top);
+        });
+        var rect = form.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        var delta = rect.bottom - (window.innerHeight - obstruction - 8);
+        if (delta > 0) window.scrollBy(0, delta);
+    };
+
     var showCompose = function(form) {
         if (!form) return;
         if (transitionTimers.has(form)) {
@@ -63,6 +79,7 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
             && form.style.maxHeight !== '0';
         if (isAlreadyVisible) {
             focusCompose(form);
+            bringComposerAboveNav(form);
             return;
         }
         form.classList.remove('d-none');
@@ -75,9 +92,11 @@ humhub.module('modernTheme.mobileCommentCompose', function(module, require, $) {
         void form.offsetHeight;
         form.style.opacity = '1';
         form.style.maxHeight = '300px';
+        bringComposerAboveNav(form);
         setTimeout(function() {
             form.style.transition = '';
             focusCompose(form);
+            bringComposerAboveNav(form);
         }, SHOW_TRANSITION_MS);
     };
 
