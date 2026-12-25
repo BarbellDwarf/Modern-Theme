@@ -239,6 +239,46 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         header.insertBefore(backBtn, header.firstChild);
     }
 
+    function ensureSpacesBackButton() {
+        if (!isMobileWidth()) return;
+        var top = document.querySelector('.mt2026-mail-sidebar-top');
+        var title = top ? top.querySelector('.mt2026-mail-sidebar-title') : null;
+        if (!top || !title) return;
+        if (!top.querySelector('.mt2026-mail-spaces-back')) {
+            var back = document.createElement('a');
+            back.className = 'mt2026-mail-spaces-back';
+            back.href = '/spaces';
+            back.setAttribute('aria-label', 'Back to Spaces');
+            back.setAttribute('title', 'Back to Spaces');
+            back.innerHTML = '<span aria-hidden="true">&#8592;</span>';
+            top.insertBefore(back, top.firstChild);
+        }
+        var hamburger = title.querySelector('.d-sm-none');
+        if (hamburger) hamburger.style.display = 'none';
+        if (title.hasAttribute('data-action-click')) title.removeAttribute('data-action-click');
+        if (title.getAttribute('href') === '#') title.removeAttribute('href');
+    }
+
+    function watchDesktopConversationActivation() {
+        if (isMobileWidth()) return;
+        var root = document.getElementById('mail-conversation-root');
+        if (!root) return;
+        var apply = function() {
+            if (!document.body.classList.contains('mt2026-mail-has-conversation') && hasActiveConversation()) {
+                setConversationActive(true);
+            }
+        };
+        apply();
+        if (root.getAttribute('data-mt2026-conv-watch') === '1') return;
+        root.setAttribute('data-mt2026-conv-watch', '1');
+        if (window.MutationObserver) {
+            var observer = new MutationObserver(apply);
+            observer.observe(root, { childList: true, subtree: true });
+        }
+        window.setTimeout(apply, 400);
+        window.setTimeout(apply, 1200);
+    }
+
     // HumHub 1.19 renders its own inbox filter (search) inside the sidebar
     // heading; adding ours would duplicate it and hide the native controls.
     function hasNativeInboxFilter() {
@@ -909,9 +949,11 @@ function restructureNativeFilter() {
         } else {
             setConversationActive(false);
         }
+        watchDesktopConversationActivation();
 
         var sidebar = document.getElementById('mail-conversation-overview');
         ensureHeaderToggle(8);
+        ensureSpacesBackButton();
         restructureNativeFilter();
 
         initConversationSearch();
