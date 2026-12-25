@@ -3804,4 +3804,31 @@ module.exports = [
       return { ok, detail: JSON.stringify({ users, groups }) };
     },
   },
+  {
+    id: 'UI-0132',
+    route: '/admin/setting/design',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/admin/setting/design');
+      await page.waitForSelector('.mt2026-admin-layout', { timeout: 10000 });
+      await page.waitForTimeout(500);
+      const design = await page.evaluate(() => {
+        const layout = document.querySelector('.mt2026-admin-layout');
+        return {
+          switcher: !!document.querySelector('#moderntheme-palette-switcher'),
+          top: layout ? layout.getBoundingClientRect().top : null,
+        };
+      });
+      await helpers.gotoRoute(page, '/admin/setting/index');
+      await page.waitForSelector('.mt2026-admin-layout', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const index = await page.evaluate(() => {
+        const layout = document.querySelector('.mt2026-admin-layout');
+        return { top: layout ? layout.getBoundingClientRect().top : null };
+      });
+      const diff = design.top !== null && index.top !== null ? Math.abs(design.top - index.top) : null;
+      const ok = !design.switcher && diff !== null && diff <= 2;
+      return { ok, detail: JSON.stringify({ design, index, diff }) };
+    },
+  },
 ];

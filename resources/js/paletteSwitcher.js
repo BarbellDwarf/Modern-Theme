@@ -167,84 +167,17 @@ humhub.module('modernTheme.paletteSwitcher', function(module, require, $) {
         });
     }
 
-    function renderSwitcher() {
-        $('#moderntheme-palette-switcher').remove();
-        $(document).off('.paletteSwitcher').off('.paletteSwitcherOutside');
-
-        var currentPalette = loadSavedPalette();
-
-        var html = '<div id="moderntheme-palette-switcher" class="palette-switcher" role="region" aria-label="Color theme switcher">';
-        html += '<button class="palette-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Change color theme">';
-        html += '<i class="fa fa-paint-brush"></i>';
-        html += '</button>';
-        html += '<div class="palette-popover" role="listbox" aria-label="Select color palette" style="display:none">';
-        html += '<div class="palette-title">Color Theme</div>';
-        html += '<div class="palette-swatches">';
-
-        PALETTES.forEach(function(p) {
-            var isActive = (p.id === currentPalette);
-            html += '<button class="palette-swatch' + (isActive ? ' active' : '') + '"';
-            html += ' type="button" role="option" data-palette="' + p.id + '"';
-            html += ' aria-selected="' + isActive + '" aria-label="' + p.label + ' theme"';
-            html += ' title="' + p.label + '">';
-            html += '<span class="swatch-color" style="background:' + p.primary + '"></span>';
-            html += '<span class="swatch-label">' + p.label + '</span>';
-            html += '</button>';
-        });
-
-        html += '</div></div></div>';
-        var $host = $('#layout-content').first();
-        if (!$host.length) $host = $('body');
-        $host.prepend(html);
-
-        $(document).on('click.paletteSwitcher', '#moderntheme-palette-switcher .palette-trigger', function() {
-            var $popover = $('#moderntheme-palette-switcher .palette-popover');
-            var isOpen = $popover.is(':visible');
-            $popover.toggle(!isOpen);
-            $(this).attr('aria-expanded', !isOpen);
-        });
-
-        $(document).on('click.paletteSwitcher', '.palette-swatch', function() {
-            var paletteId = $(this).data('palette');
-            applyPalette(paletteId);
-            savePalette(paletteId);
-            $('.palette-swatch').removeClass('active').attr('aria-selected', 'false');
-            $(this).addClass('active').attr('aria-selected', 'true');
-            $('.palette-popover').hide();
-            $('.palette-trigger').attr('aria-expanded', 'false');
-        });
-
-        $(document).on('click.paletteSwitcherOutside', function(e) {
-            if (!$(e.target).closest('#moderntheme-palette-switcher').length) {
-                $('.palette-popover').hide();
-                $('.palette-trigger').attr('aria-expanded', 'false');
-            }
-        });
-
-        $(document).on('keydown.paletteSwitcher', function(e) {
-            if (e.key === 'Escape') {
-                $('.palette-popover').hide();
-                $('.palette-trigger').attr('aria-expanded', 'false');
-            }
-        });
-    }
-
     function init(pjax) {
         loadSavedPalette();
-        // Only render the floating FAB on the admin appearance settings page
         renderAdminPresets();
-        if ($('#designsettingsform-themeprimarycolor').length) {
-            renderSwitcher();
-        }
+        // The design settings page already has inline presets; never inject
+        // the floating palette row there.
+        $('#moderntheme-palette-switcher').remove();
 
         if (!pjax) {
             $(document).on('pjax:end', function() {
                 renderAdminPresets();
-                if ($('#designsettingsform-themeprimarycolor').length) {
-                    renderSwitcher();
-                } else {
-                    $('#moderntheme-palette-switcher').remove();
-                }
+                $('#moderntheme-palette-switcher').remove();
             });
         }
     }
