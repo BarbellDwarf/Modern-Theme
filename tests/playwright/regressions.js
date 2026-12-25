@@ -2270,6 +2270,8 @@ module.exports = [
     check: async (page) => {
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
+      await page.locator('.mail-conversation-entry .conversation-entry-content').first().click();
+      await page.waitForTimeout(300);
       await page.locator('.conversation-edit-button:visible').first().click();
       await page.waitForSelector('.modal.show .ProseMirror', { timeout: 10000 });
       await page.waitForTimeout(300);
