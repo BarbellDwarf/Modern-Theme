@@ -4730,4 +4730,42 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0144',
+    route: '/dashboard',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const failures = [];
+      const details = {};
+      const routes = ['/spaces', '/people', '/marketplace/browse'];
+      const filterIds = ['spacedirectoryfilters-keyword', 'peoplefilters-keyword', 'modulefilters-keyword'];
+      for (const route of routes) {
+        await page.goto(helpers.baseUrl + route, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.waitForTimeout(600);
+        const before = await page.evaluate((ids) => {
+          const active = document.activeElement;
+          return {
+            id: active && active.id ? active.id : '',
+            isFilter: !!active && ids.includes(active.id),
+            autofocusLeft: Array.from(document.querySelectorAll('#' + ids.join(', #')))
+              .filter((el) => el.hasAttribute('autofocus')).length,
+          };
+        }, filterIds);
+        if (before.isFilter || before.autofocusLeft > 0) failures.push('beforeTab:' + route);
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(120);
+        const after = await page.evaluate((ids) => {
+          const active = document.activeElement;
+          return {
+            id: active && active.id ? active.id : '',
+            isFilter: !!active && (ids.includes(active.id) || !!(active.closest && active.closest('#' + ids.join(', # ')))),
+          };
+        }, filterIds);
+        if (after.isFilter) failures.push('afterTab:' + route);
+        details[route] = { before, after };
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
 ];

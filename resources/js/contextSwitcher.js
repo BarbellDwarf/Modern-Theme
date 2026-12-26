@@ -515,8 +515,6 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
             $btn.toggleClass('active');
         });
 
-        // Prevent auto-focus on keyword input on mobile
-        $row.find('.form-search-filter-keyword input').blur();
     };
 
     var unload = function() {
