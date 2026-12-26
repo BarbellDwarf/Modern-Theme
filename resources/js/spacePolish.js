@@ -159,6 +159,68 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         }
     };
 
+    var syncSpaceCards = function() {
+        var links = document.querySelectorAll('.card.card-space a[data-action-click="content.container.relationship"]');
+        Array.prototype.forEach.call(links, function(link) {
+            if ((link.textContent || '').replace(/\s+/g, ' ').trim() !== 'Member') return;
+            var card = link.closest('.card.card-space') || link.closest('.card');
+            if (!card) return;
+            var footer = link.parentElement || card.querySelector('.card-footer');
+            if (!footer) return;
+            var titleEl = card.querySelector('.card-title');
+            var name = titleEl ? (titleEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            if (!name) name = 'space';
+
+            var badge = document.createElement('span');
+            badge.className = 'badge mt2026-space-member-badge';
+            badge.setAttribute('aria-label', 'You are a member');
+            badge.textContent = 'Member';
+
+            var actions = document.createElement('div');
+            actions.className = 'mt2026-space-card-actions';
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mt2026-space-actions-btn';
+            btn.setAttribute('aria-haspopup', 'menu');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.setAttribute('aria-label', 'Actions for ' + name);
+            btn.setAttribute('title', 'Actions for ' + name);
+            btn.textContent = '⋮';
+
+            var menu = document.createElement('div');
+            menu.className = 'mt2026-space-card-menu';
+            menu.setAttribute('role', 'menu');
+            menu.setAttribute('hidden', 'hidden');
+
+            var item = document.createElement('a');
+            item.href = '#';
+            item.className = 'mt2026-space-card-menu-item mt2026-danger';
+            item.setAttribute('role', 'menuitem');
+            item.textContent = 'Leave space';
+            Array.prototype.forEach.call(link.attributes, function(attr) {
+                if (attr.name.indexOf('data-') === 0) {
+                    item.setAttribute(attr.name, attr.value);
+                }
+            });
+
+            menu.appendChild(item);
+            actions.appendChild(btn);
+            actions.appendChild(menu);
+            footer.insertBefore(badge, link);
+            footer.insertBefore(actions, link);
+            if (link.parentNode) link.parentNode.removeChild(link);
+        });
+    };
+
+    var closeSpaceMenus = function() {
+        $('.mt2026-space-card-actions').each(function() {
+            var $actions = $(this);
+            $actions.find('.mt2026-space-card-menu').attr('hidden', 'hidden');
+            $actions.find('.mt2026-space-actions-btn').attr('aria-expanded', 'false');
+        });
+    };
+
     var syncMemberTable = function() {
         var path = window.location.pathname.replace(/\/+$/, '');
         if (!/^\/s\/[^\/]+\/space\/manage\/member/.test(path)) return;
@@ -221,6 +283,7 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         syncSpaceSettingsNav();
         enhanceSpaceAboutRoles();
         syncMemberTable();
+        syncSpaceCards();
 
         $('.space-acronym').each(function() {
             contrastTextColor(this);
@@ -386,6 +449,34 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         $(document).off(EVENT_NS).on('humhub:content:newEntry' + EVENT_NS + ' humhub:stream:afterLoad' + EVENT_NS, scheduleSync);
 
         $(document)
+            .off('.mt2026SpaceCards')
+            .on('click.mt2026SpaceCards', '.mt2026-space-actions-btn', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var $actions = $(this).closest('.mt2026-space-card-actions');
+                var $menu = $actions.find('.mt2026-space-card-menu');
+                var wasOpen = !$menu.prop('hidden');
+                closeSpaceMenus();
+                if (!wasOpen) {
+                    $menu.removeAttr('hidden');
+                    $(this).attr('aria-expanded', 'true');
+                }
+            })
+            .on('click.mt2026SpaceCards', '.mt2026-space-card-menu-item', function() {
+                closeSpaceMenus();
+            })
+            .on('click.mt2026SpaceCards', function(e) {
+                if (!$(e.target).closest('.mt2026-space-card-actions').length) {
+                    closeSpaceMenus();
+                }
+            })
+            .on('keydown.mt2026SpaceCards', function(e) {
+                if (e.key === 'Escape' || e.key === 'Esc') {
+                    closeSpaceMenus();
+                }
+            });
+
+        $(document)
             .off('select2:ready.mt2026SpaceFilters select2:updated.mt2026SpaceFilters change.mt2026SpaceFilters', '#spacedirectoryfilters-sort, #spacedirectoryfilters-connection')
             .on('select2:ready.mt2026SpaceFilters select2:updated.mt2026SpaceFilters change.mt2026SpaceFilters', '#spacedirectoryfilters-sort, #spacedirectoryfilters-connection', function() {
                 window.setTimeout(syncDirectoryFilters, 0);
@@ -420,6 +511,7 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         filterTimers = [];
         $(window).off('load.mt2026SpaceFilters');
         $(document).off('.mt2026SpaceFilters');
+        $(document).off('.mt2026SpaceCards');
     };
 
     module.initOnPjaxLoad = true;

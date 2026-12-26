@@ -4843,4 +4843,58 @@ module.exports = [
       return { ok: memberOk && moduleOk, detail: JSON.stringify({ width: (page.viewportSize() || {}).width, member, module }) };
     },
   },
+  {
+    id: 'UI-0093',
+    route: '/spaces',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/spaces');
+      await page.waitForSelector('.card.card-space', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(900);
+      const cardInfo = await page.evaluate(() => {
+        const cards = Array.from(document.querySelectorAll('.card.card-space'));
+        const card = cards.find((c) => c.querySelector('.mt2026-space-member-badge')) || null;
+        if (!card) return { missing: true, cards: cards.length };
+        const badge = card.querySelector('.mt2026-space-member-badge');
+        const btn = card.querySelector('.mt2026-space-actions-btn');
+        const oldMember = Array.from(card.querySelectorAll('a.btn')).some((a) => (a.textContent || '').replace(/\s+/g, ' ').trim() === 'Member');
+        const b = btn ? btn.getBoundingClientRect() : null;
+        const cs = btn ? getComputedStyle(btn) : null;
+        return {
+          badgeText: badge ? (badge.textContent || '').replace(/\s+/g, ' ').trim() : '',
+          oldMember,
+          hasActionsBtn: !!btn,
+          label: btn ? btn.getAttribute('aria-label') || '' : '',
+          haspopup: btn ? btn.getAttribute('aria-haspopup') || '' : '',
+          expanded: btn ? btn.getAttribute('aria-expanded') || '' : '',
+          visible: !!btn && b.width > 0 && b.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden',
+        };
+      });
+      if (cardInfo.missing) return { ok: false, detail: JSON.stringify(cardInfo) };
+      await page.locator('.mt2026-space-actions-btn:visible').first().click();
+      await page.waitForTimeout(250);
+      const menuOpen = await page.evaluate(() => {
+        const item = Array.from(document.querySelectorAll('.mt2026-space-card-menu-item')).find((el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return /Leave space/i.test(el.textContent || '') && r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        });
+        const btn = document.querySelector('.mt2026-space-actions-btn[aria-expanded="true"]');
+        return { hasItem: !!item, expanded: !!btn };
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      const menuClosed = await page.evaluate(() => Array.from(document.querySelectorAll('.mt2026-space-card-menu')).every((el) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return el.hasAttribute('hidden') || r.width === 0 || r.height === 0 || s.display === 'none' || s.visibility === 'hidden';
+      }) && !document.querySelector('.mt2026-space-actions-btn[aria-expanded="true"]'));
+      const ok = cardInfo.badgeText === 'Member' && !cardInfo.oldMember
+        && cardInfo.hasActionsBtn && /Actions for /.test(cardInfo.label)
+        && cardInfo.haspopup === 'menu' && cardInfo.visible && cardInfo.expanded === 'false'
+        && menuOpen.hasItem && menuOpen.expanded && menuClosed;
+      return { ok, detail: JSON.stringify({ cardInfo, menuOpen, menuClosed }) };
+    },
+  },
 ];

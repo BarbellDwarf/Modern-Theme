@@ -684,6 +684,108 @@
     }
 }
 
+// ── Space directory cards: member badge + overflow actions ───────────────────
+.card.card-space {
+    .card-footer {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .mt2026-space-member-badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 999px;
+        background: var(--color-bg-secondary, #f3f4f6);
+        color: var(--color-text-secondary, #4b5563);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        line-height: 1;
+        cursor: default;
+    }
+
+    .mt2026-space-card-actions {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        margin-left: auto;
+    }
+
+    .mt2026-space-actions-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 999px;
+        background: var(--color-bg-primary, #fff);
+        color: var(--color-text-secondary, #4b5563);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--color-bg-secondary, #f3f4f6);
+            color: var(--color-text-primary, #111827);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, #1e6ad6));
+            outline-offset: 2px;
+        }
+    }
+
+    .mt2026-space-card-menu {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 6px);
+        z-index: $z-mt2026-dropdown;
+        min-width: 170px;
+        padding: 6px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-md);
+        background: var(--color-bg-primary, #fff);
+        box-shadow: var(--shadow-lg);
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
+
+    .mt2026-space-card-menu-item {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        color: var(--color-text-secondary, #4b5563);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--color-bg-secondary, #f3f4f6);
+            color: var(--color-text-primary, #111827);
+        }
+
+        &.mt2026-danger {
+            color: var(--color-danger, #dc2626);
+        }
+    }
+}
+
 // ── Space About page officer roles ────────────────────────────────────────────
 .mt2026-role-row {
     h4,
