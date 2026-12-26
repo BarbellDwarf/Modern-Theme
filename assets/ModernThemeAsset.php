@@ -40,6 +40,7 @@ class ModernThemeAsset extends AssetBundle
         'js/profileInitials.js',
         'js/profileActions.js',
         'js/stickySave.js',
+        'js/emailSummary.js',
         'js/calendarPolish.js',
         'js/mobileHeader.js',
         'js/adminPolish.js',

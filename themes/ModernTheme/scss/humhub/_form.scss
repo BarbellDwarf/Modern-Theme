@@ -368,3 +368,11 @@ html:not([data-bs-theme="dark"]) .module-list .text-muted {
     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
   }
 }
+
+.form-check.mt2026-disabled {
+  opacity: 0.55;
+}
+
+.form-check.mt2026-disabled .form-check-label {
+  cursor: not-allowed;
+}

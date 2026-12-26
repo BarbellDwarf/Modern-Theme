@@ -6308,4 +6308,81 @@ module.exports = [
       return { ok, detail: JSON.stringify(results) };
     },
   },
+  {
+    id: 'UI-0122',
+    route: '/activity/user',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/activity/user');
+      await page.waitForSelector('select[name="MailSummaryForm[interval]"]', { state: 'attached', timeout: 10000 });
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const select = document.querySelector('select[name="MailSummaryForm[interval]"]');
+        if (!select) return { missing: true };
+        const checks = [...document.querySelectorAll('input[type="checkbox"][name="MailSummaryForm[activities][]"]')];
+        const radios = [...document.querySelectorAll('input[type="radio"][name="MailSummaryForm[limitSpacesMode]"]')];
+        if (!checks.length || !radios.length) {
+          return { missingControls: true, checks: checks.length, radios: radios.length };
+        }
+        const snapshot = checks.map((c) => c.checked);
+
+        if (select.value !== '0') {
+          select.value = '0';
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const checkWrappers = checks.map((c) => c.closest('.form-check')).filter(Boolean);
+        const atZero = {
+          value: select.value,
+          checksDisabled: checks.every((c) => c.disabled && c.matches(':disabled')),
+          radiosDisabled: radios.every((c) => c.disabled && c.matches(':disabled')),
+          dimmed: checkWrappers.length === checks.length && checkWrappers.every((w) => w.classList.contains('mt2026-disabled') && getComputedStyle(w).opacity !== '1'),
+          ariaDisabled: checks.concat(radios).every((c) => c.getAttribute('aria-disabled') === 'true'),
+        };
+
+        const nonZero = [...select.options].find((o) => o.value !== '0');
+        if (!nonZero) return { missingOption: true };
+        select.value = nonZero.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        const enabled = {
+          value: select.value,
+          checksEnabled: checks.every((c) => !c.disabled && !c.matches(':disabled')),
+          radiosEnabled: radios.every((c) => !c.disabled && !c.matches(':disabled')),
+          radioChecked: radios.some((c) => c.checked),
+          checksPreserved: checks.every((c, i) => c.checked === snapshot[i]),
+          ariaCleared: checks.concat(radios).every((c) => !c.hasAttribute('aria-disabled')),
+          undimmed: checkWrappers.every((w) => !w.classList.contains('mt2026-disabled')),
+        };
+
+        select.value = '0';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        const restored = {
+          value: select.value,
+          checksDisabled: checks.every((c) => c.disabled),
+          radiosDisabled: radios.every((c) => c.disabled),
+          checksPreserved: checks.every((c, i) => c.checked === snapshot[i]),
+        };
+        return { count: { checks: checks.length, radios: radios.length }, atZero, enabled, restored };
+      });
+      const ok = !r.missing
+        && !r.missingControls
+        && !r.missingOption
+        && r.atZero.value === '0'
+        && r.atZero.checksDisabled
+        && r.atZero.radiosDisabled
+        && r.atZero.dimmed
+        && r.atZero.ariaDisabled
+        && r.enabled.checksEnabled
+        && r.enabled.radiosEnabled
+        && r.enabled.radioChecked
+        && r.enabled.checksPreserved
+        && r.enabled.ariaCleared
+        && r.enabled.undimmed
+        && r.restored.value === '0'
+        && r.restored.checksDisabled
+        && r.restored.radiosDisabled
+        && r.restored.checksPreserved;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
