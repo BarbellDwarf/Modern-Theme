@@ -89,7 +89,7 @@ if ($activePaletteKey !== null && isset($orderedPalettes[$activePaletteKey])) {
         <div class="tab-pane fade show active" id="mt2026-tab-palettes" role="tabpanel" aria-labelledby="mt2026-tab-palettes-btn" tabindex="0">
 <div class="panel panel-default">
     <div class="panel-heading">
-        <strong><i class="fa fa-paint-brush"></i> <?= Yii::t('ModernTheme.config', 'Modern Theme — Color Palettes') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-paint-brush" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Modern Theme — Color Palettes') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Select a predefined color palette to apply to the theme. Changes are applied immediately and rebuild the theme CSS.
         </div>
@@ -210,7 +210,7 @@ if ($activePaletteKey !== null && isset($orderedPalettes[$activePaletteKey])) {
 <!-- Mobile Navigation Settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-mobile"></i> <?= Yii::t('ModernTheme.config', 'Mobile Navigation Settings') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-mobile" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Mobile Navigation Settings') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Customize mobile nav labels and control which module links are auto-added under More.
         </div>
@@ -289,7 +289,7 @@ if ($activePaletteKey !== null && isset($orderedPalettes[$activePaletteKey])) {
 <!-- Navigation Labels Settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-tag"></i> <?= Yii::t('ModernTheme.config', 'Navigation Labels') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-tag" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Navigation Labels') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Customize the label for the People/Directory navigation item in the topbar and mobile nav.
         </div>
@@ -325,7 +325,7 @@ if ($activePaletteKey !== null && isset($orderedPalettes[$activePaletteKey])) {
 <!-- Message settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-envelope"></i> <?= Yii::t('ModernTheme.config', 'Message settings') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-envelope" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Message settings') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Configure the messaging experience.
         </div>
@@ -380,7 +380,7 @@ if ($activePaletteKey !== null && isset($orderedPalettes[$activePaletteKey])) {
 <!-- Dashboard Composer Settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-pencil-square-o"></i> <?= Yii::t('ModernTheme.config', 'Dashboard Composer') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-pencil-square-o" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Dashboard Composer') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Choose where posts made from the dashboard composer are published.
         </div>

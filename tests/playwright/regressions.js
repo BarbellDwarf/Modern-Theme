@@ -7391,4 +7391,50 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0137',
+    route: '/modern-theme/config',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('.mt2026-config-section-title', { timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const root = document.querySelector('#layout-content .mt2026-admin-content');
+        if (!root) return { missing: true };
+        const headings = [...root.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')].map((el) => {
+          const tagLevel = /^H[1-6]$/.test(el.tagName) ? parseInt(el.tagName.charAt(1), 10) : null;
+          const ariaLevel = parseInt(el.getAttribute('aria-level') || '', 10);
+          return {
+            tag: el.tagName,
+            level: !Number.isNaN(ariaLevel) ? ariaLevel : tagLevel,
+            text: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+            cls: String(el.className || ''),
+          };
+        });
+        const levels = headings.map((h) => h.level);
+        const sectionH2 = headings.filter((h) => h.level === 2 && h.text.length > 0);
+        const strongTitles = [...root.querySelectorAll('.panel-heading > strong')]
+          .map((el) => (el.textContent || '').replace(/\s+/g, ' ').trim())
+          .filter(Boolean);
+        return {
+          headings,
+          levels,
+          first: headings[0] || null,
+          h1Count: headings.filter((h) => h.level === 1).length,
+          sectionH2: sectionH2.map((h) => h.text),
+          strongTitles,
+          maxJump: levels.reduce((m, l, i) => (i ? Math.max(m, l - levels[i - 1]) : m), 0),
+        };
+      });
+      if (r.missing) return { ok: false, detail: JSON.stringify(r) };
+      const ok = r.h1Count >= 1
+        && r.first && r.first.level === 1
+        && r.maxJump <= 1
+        && r.sectionH2.length >= 4
+        && r.sectionH2.every((t) => t.length > 0)
+        && r.strongTitles.length === 0;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

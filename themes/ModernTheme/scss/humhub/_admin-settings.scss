@@ -163,6 +163,17 @@
   background: var(--color-bg-primary);
 }
 
+.mt2026-config-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 // Color swatch dot
 .mt2026-config-swatch {
   display: inline-block;
