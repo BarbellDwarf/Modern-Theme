@@ -1125,10 +1125,20 @@ body.mt2026-keyboard-open {
         padding: 8px !important;
     }
 
-    // Profile list rows.
+    // Profile list rows: modest row inset, and drop the Bootstrap column
+    // gutter so labels start at the row content edge instead of stacking
+    // item padding plus column padding.
     #user-profile-about .profile-item {
-        padding-left: $content-inset-mobile;
-        padding-right: $content-inset-mobile;
+        padding-left: 8px;
+        padding-right: 8px;
+
+        .field-title,
+        .field-value {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
     }
 }
 

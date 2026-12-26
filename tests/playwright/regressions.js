@@ -6385,4 +6385,61 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0123',
+    route: '/u/rook-qa/about',
+    widths: [390, 320],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForSelector('#user-profile-about .profile-item', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const isVisible = (el) => {
+          if (!el) return false;
+          const rect = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return rect.width > 0 && rect.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const panel = document.querySelector('#user-profile-about');
+        const body = panel ? panel.querySelector('.panel-body') : null;
+        if (!panel || !body) return { missing: true };
+        const bodyRect = body.getBoundingClientRect();
+        const bodyStyle = getComputedStyle(body);
+        const panelContentLeft = bodyRect.left + parseFloat(bodyStyle.paddingLeft || '0');
+        const items = [...panel.querySelectorAll('.profile-item')].filter(isVisible).map((item) => {
+          const ir = item.getBoundingClientRect();
+          const title = item.querySelector('.field-title');
+          const value = item.querySelector('.field-value');
+          const tr = title ? title.getBoundingClientRect() : null;
+          const vr = value ? value.getBoundingClientRect() : null;
+          const width = Math.max(tr ? tr.width : 0, vr ? vr.width : 0);
+          return {
+            item: { left: ir.left, right: ir.right, width: ir.width, paddingLeft: getComputedStyle(item).paddingLeft },
+            panelContentLeft,
+            title: tr ? { left: tr.left, width: tr.width, paddingLeft: getComputedStyle(title).paddingLeft } : null,
+            value: vr ? { left: vr.left, width: vr.width, paddingLeft: getComputedStyle(value).paddingLeft } : null,
+            width,
+          };
+        });
+        return {
+          innerWidth: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          items,
+        };
+      });
+      const minContent = r.innerWidth >= 390 ? 240 : 200;
+      const itemsOk = (r.items || []).length > 0 && r.items.every((it) => {
+        const titleOk = !it.title || it.title.left <= it.item.left + 12;
+        const valueOk = !it.value || it.value.left <= it.item.left + 12;
+        return it.item.left <= it.panelContentLeft + 16
+          && titleOk
+          && valueOk
+          && it.width >= minContent;
+      });
+      const ok = !r.missing
+        && itemsOk
+        && r.scrollWidth <= r.innerWidth + 1;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
