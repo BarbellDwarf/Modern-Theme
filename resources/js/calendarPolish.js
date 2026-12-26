@@ -476,6 +476,28 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         });
     };
 
+    // Event detail modals have no heading; name the dialog from the event title (UI-0112).
+    var syncDetailModalLabel = function() {
+        var $modal = $('#globalModal.show');
+        if (!$modal.length) {
+            return;
+        }
+        var isEventDetail = $modal.find('.wall_humhubmodulescalendarmodelsCalendarEntry, .calendar-entry-view, [data-view-context="fullCalendar"], .event-participation-buttons').length > 0;
+        if (!isEventDetail) {
+            if ($modal.attr('data-mt2026-calendar-event-detail') === '1') {
+                $modal.removeAttr('aria-label').removeAttr('data-mt2026-calendar-event-detail');
+            }
+            return;
+        }
+        var $title = $modal.find('.wall-entry-header-info h4 a, .wall-entry-header-info h4').first();
+        if (!$title.length) {
+            $title = $modal.find('.modal-body h4').first();
+        }
+        var title = $title.length ? $.trim($title.text().replace(/\s+/g, ' ')) : '';
+        $modal.attr('aria-label', title ? 'Event details: ' + title : 'Event details');
+        $modal.attr('data-mt2026-calendar-event-detail', '1');
+    };
+
     var syncParticipationButtons = function() {
         var $groups = $('.event-participation-buttons');
         $groups.each(function() {
@@ -541,6 +563,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         syncEmptyNotice();
         syncParticipationButtons();
         ensureCalendarForm();
+        syncDetailModalLabel();
     };
 
     var schedule = function() {
@@ -649,6 +672,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 setupTargetModal();
                 syncParticipationButtons();
                 ensureCalendarForm();
+                syncDetailModalLabel();
             });
 
         syncParticipationButtons();
@@ -661,6 +685,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 modalObserver = new MutationObserver(function() {
                     syncParticipationButtons();
                     ensureCalendarForm();
+                    syncDetailModalLabel();
                 });
                 modalObserver.observe(modalEl, { childList: true, subtree: true });
             }

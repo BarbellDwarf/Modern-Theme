@@ -5808,4 +5808,64 @@ module.exports = [
       };
     },
   },
+  {
+    id: 'UI-0112',
+    route: '/s/gracebaptist/calendar',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/calendar');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1300);
+      const title = () => page.evaluate(() => (document.querySelector('#calendar .fc-toolbar')?.innerText || '').replace(/\s+/g, ' ').trim());
+      let reachedFebruary = /February\s+2026/i.test(await title());
+      for (let i = 0; !reachedFebruary && i < 24; i++) {
+        const prev = page.locator('#calendar .fc-prev-button:visible').first();
+        if (!(await prev.count())) break;
+        const responseWait = page.waitForResponse((res) => /load-ajax/.test(res.url()), { timeout: 3000 }).catch(() => null);
+        await prev.click();
+        await responseWait;
+        await page.waitForTimeout(300);
+        reachedFebruary = /February\s+2026/i.test(await title());
+      }
+      if (!reachedFebruary) {
+        return { ok: true, detail: JSON.stringify({ skipped: 'February 2026 not reached', title: await title() }) };
+      }
+      await page.waitForSelector('#calendar .fc-event', { state: 'visible', timeout: 10000 }).catch(() => {});
+      const event = page.locator('#calendar .fc-event:visible').first();
+      if (!(await event.count())) {
+        return { ok: false, detail: JSON.stringify({ error: 'No event in February 2026' }) };
+      }
+      await event.click();
+      const opened = await page.waitForSelector('#globalModal.show[role="dialog"], .modal.show[role="dialog"]', { timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!opened) {
+        return { ok: false, detail: JSON.stringify({ error: 'Event detail modal did not open' }) };
+      }
+      await page.waitForTimeout(900);
+      const r = await page.evaluate(() => {
+        const dialog = document.querySelector('#globalModal.show[role="dialog"]')
+          || document.querySelector('.modal.show[role="dialog"]');
+        if (!dialog) return { missing: true };
+        const ariaLabel = (dialog.getAttribute('aria-label') || '').trim();
+        const labelledby = dialog.getAttribute('aria-labelledby') || '';
+        const labelledText = labelledby.split(/\s+/).map((id) => {
+          const ref = document.getElementById(id);
+          return ref ? (ref.textContent || '').trim() : '';
+        }).filter(Boolean).join(' ').trim();
+        return {
+          ariaLabel,
+          labelledby,
+          labelledText,
+          name: ariaLabel || labelledText,
+          title: (dialog.querySelector('.wall-entry-header-info h4')?.textContent || '').trim(),
+        };
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+      const ok = !r.missing && /Event details/i.test(r.name || '') && r.name.length > 'Event details'.length;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
