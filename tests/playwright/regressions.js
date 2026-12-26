@@ -4922,4 +4922,68 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0077',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForTimeout(1400);
+      if (await page.locator('.single-comment:visible').count() === 0) {
+        const toggle = page.locator('.stream-entry-addons a[data-action-click="comment.toggleComment"]:visible').first();
+        if (await toggle.count()) {
+          await toggle.click();
+          await page.waitForTimeout(1200);
+        }
+      }
+      const menuToggle = page.locator('.single-comment .preferences .dropdown-toggle:visible').first();
+      await menuToggle.waitFor({ state: 'visible', timeout: 10000 });
+      await menuToggle.click();
+      await page.waitForTimeout(300);
+      const editLink = page.locator('.single-comment .comment-edit-link:visible').first();
+      await editLink.waitFor({ state: 'visible', timeout: 5000 });
+      await editLink.click();
+      await page.waitForSelector('.single-comment .content_edit form', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(700);
+      const before = await page.evaluate(() => {
+        const form = document.querySelector('.single-comment .content_edit form');
+        if (!form) return { missing: true };
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const save = form.querySelector('[data-action-click="editSubmit"]');
+        const cancel = form.querySelector('.mt2026-edit-cancel');
+        return {
+          hasSave: visible(save),
+          hasCancel: visible(cancel),
+          cancelText: cancel ? (cancel.textContent || '').trim() : '',
+          sameRow: !!save && !!cancel && save.parentElement === cancel.parentElement,
+        };
+      });
+      if (before.missing) return { ok: false, detail: JSON.stringify(before) };
+      await page.locator('.single-comment .content_edit .mt2026-edit-cancel:visible').first().click();
+      await page.waitForTimeout(1200);
+      const after = await page.evaluate(() => {
+        const comment = document.querySelector('.single-comment');
+        if (!comment) return { commentMissing: true };
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        return {
+          editVisible: visible(comment.querySelector('.content_edit form, .content_edit')),
+          bodyVisible: visible(comment.querySelector('.comment-message, .comment_edit_content')),
+        };
+      });
+      const ok = before.hasSave && before.hasCancel && /^Cancel$/i.test(before.cancelText)
+        && before.sameRow && !after.editVisible && after.bodyVisible;
+      return { ok, detail: JSON.stringify({ before, after }) };
+    },
+  },
 ];
