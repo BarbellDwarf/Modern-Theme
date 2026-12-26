@@ -7053,4 +7053,40 @@ module.exports = [
       return { ok, detail: JSON.stringify({ ...r, hasGradient, flat }) };
     },
   },
+  {
+    id: 'UI-0099',
+    route: '/mail/mail/index',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page) => {
+      await openMailComposeModal(page);
+      await page.waitForSelector('.modal.show .modal-dialog', { timeout: 10000 });
+      await page.waitForTimeout(350);
+      const r = await page.evaluate(() => {
+        const dialog = document.querySelector('.modal.show .modal-dialog');
+        const content = document.querySelector('.modal.show .modal-content');
+        if (!dialog || !content) return { missing: true };
+        const d = dialog.getBoundingClientRect();
+        const c = content.getBoundingClientRect();
+        return {
+          top: d.top,
+          bottom: d.bottom,
+          height: d.height,
+          contentHeight: c.height,
+          innerHeight: window.innerHeight,
+          margin: getComputedStyle(dialog).marginTop,
+          maxHeight: getComputedStyle(content).maxHeight,
+        };
+      });
+      await page.locator('.modal.show .btn-close').first().click().catch(() => {});
+      await page.waitForTimeout(350);
+      if (r.missing) return { ok: false, detail: JSON.stringify(r) };
+      const centerDelta = Math.abs((r.top - (r.innerHeight - r.bottom)) / 2);
+      const topDelta = Math.abs(r.top - (r.innerHeight - r.height) / 2);
+      const ok = r.top >= 60
+        && r.bottom <= r.innerHeight - 8
+        && (centerDelta <= 140 || topDelta <= 80);
+      return { ok, detail: JSON.stringify({ ...r, centerDelta, topDelta }) };
+    },
+  },
 ];

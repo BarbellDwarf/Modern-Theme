@@ -919,6 +919,14 @@ body.mt2026-mail-page .modal-dialog {
   max-width: min(560px, calc(100vw - 24px)) !important;
   margin: 12px auto !important;
 }
+@media (min-width: 992px) {
+  body.mt2026-mail-page .modal-dialog {
+    margin: 64px auto !important;
+  }
+  body.mt2026-mail-page .modal-content {
+    max-height: calc(100dvh - 128px) !important;
+  }
+}
 body.mt2026-mail-page .modal-content {
   display: flex !important;
   flex-direction: column !important;
