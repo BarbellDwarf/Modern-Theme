@@ -4040,4 +4040,62 @@ module.exports = [
       return { ok, detail: JSON.stringify({ scrollBefore, ...r }) };
     },
   },
+  {
+    id: 'UI-0133',
+    route: '/admin/user/list',
+    widths: [1440, 390],
+    check: async (page, helpers) => {
+      const inspect = async (route, textRe) => {
+        await helpers.gotoRoute(page, route);
+        await page.waitForSelector('.mt2026-admin-layout', { timeout: 10000 });
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((pattern) => {
+          const re = new RegExp(pattern, 'i');
+          const layout = document.querySelector('.mt2026-admin-layout');
+          if (!layout) return { found: false };
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--color-primary-strong)';
+          probe.style.display = 'none';
+          layout.appendChild(probe);
+          const expected = getComputedStyle(probe).color;
+          probe.remove();
+          const btn = [...document.querySelectorAll('.btn')].find((el) => {
+            const rect = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return re.test((el.textContent || '').trim().replace(/\s+/g, ' '))
+              && rect.width > 0 && rect.height > 0
+              && cs.display !== 'none' && cs.visibility !== 'hidden';
+          });
+          if (!btn) return { found: false, expected };
+          const cs = getComputedStyle(btn);
+          return {
+            found: true,
+            text: (btn.textContent || '').trim().replace(/\s+/g, ' '),
+            bg: cs.backgroundColor,
+            color: cs.color,
+            expected,
+          };
+        }, textRe.source);
+        if (!r.found) return { ...r, route };
+        const bg = parseCssColor(r.bg);
+        const fg = parseCssColor(r.color);
+        const exp = parseCssColor(r.expected);
+        const same = !!bg && !!exp
+          && Math.abs(bg[0] - exp[0]) <= 1
+          && Math.abs(bg[1] - exp[1]) <= 1
+          && Math.abs(bg[2] - exp[2]) <= 1;
+        const green = !!bg
+          && Math.abs(bg[0] - 15) <= 1
+          && Math.abs(bg[1] - 114) <= 1
+          && Math.abs(bg[2] - 52) <= 1;
+        const contrast = bg && fg ? cssContrast(fg, bg) : 0;
+        return { ...r, route, same, green, contrast };
+      };
+      const users = await inspect('/admin/user/list', /Add new user/);
+      const groups = await inspect('/admin/group', /Create new group/);
+      const checkOne = (x) => x.found && x.same && !x.green && x.contrast >= 4.5;
+      const ok = checkOne(users) && checkOne(groups);
+      return { ok, detail: JSON.stringify({ users, groups }) };
+    },
+  },
 ];

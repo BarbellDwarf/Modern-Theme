@@ -12,6 +12,25 @@
   padding-bottom: var(--space-10);
 }
 
+// Admin list primary actions use the theme accent instead of semantic green.
+.mt2026-admin-layout {
+  .btn-success {
+    background-color: var(--color-primary-strong) !important;
+    border-color: var(--color-primary-strong) !important;
+    color: #fff !important;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active,
+    &:focus-visible {
+      background-color: var(--color-primary-strong-hover, var(--color-primary-strong)) !important;
+      border-color: var(--color-primary-strong-hover, var(--color-primary-strong)) !important;
+      color: #fff !important;
+    }
+  }
+}
+
 // Admin sidebar column — remove default Bootstrap column padding on desktop
 @media (min-width: 992px) {
   .mt2026-admin-sidebar {
