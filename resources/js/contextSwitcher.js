@@ -191,61 +191,169 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
         }
     };
 
+    var PEOPLE_SEARCH_URL = '/modern-theme/people-search/index';
+    try {
+        var urlBuilder = humhub && humhub.config && humhub.config.get ? humhub.config.get('url') : null;
+        if (typeof urlBuilder === 'function') {
+            PEOPLE_SEARCH_URL = urlBuilder('modern-theme/people-search/index');
+        }
+    } catch (e) {}
+
+    var peopleTimer = null;
+    var peopleRequestSeq = 0;
+    var peopleMatches = 0;
+    var peoplePending = false;
+    var localMatches = 0;
+    var currentQuery = '';
+
+    var updateNoResults = function(rawQuery) {
+        var $menu = $('#context-switcher-menu');
+        var $noResults = $menu.find('[data-mt2026-context-no-results]');
+        if (!$noResults.length) return;
+        var show = !!(rawQuery && localMatches === 0 && peopleMatches === 0 && !peoplePending);
+        $noResults.prop('hidden', !show);
+        if (show) {
+            $noResults.text('No matches for "' + rawQuery + '".');
+        }
+    };
+
+    var clearPeopleResults = function() {
+        $('#context-people-section').remove();
+        peopleMatches = 0;
+    };
+
+    var applyLocalFilters = function(rawQuery) {
+        var query = rawQuery.toLowerCase();
+        var $menu = $('#context-switcher-menu');
+        var sectionCounts = [];
+        localMatches = 0;
+
+        $menu.find('.context-section').not('#context-people-section').each(function() {
+            sectionCounts.push({ el: this, count: 0 });
+        });
+
+        $menu.find('.context-item').not('#context-people-section .context-item').each(function() {
+            var $item = $(this);
+            var name = $item.find('.item-name').text().toLowerCase();
+            var searchName = ($item.data('search-name') || '').toLowerCase();
+            var startsWith = name.indexOf(query) === 0 || searchName.indexOf(query) === 0;
+            var contains = name.indexOf(query) !== -1 || searchName.indexOf(query) !== -1;
+            var matches = !query || startsWith || contains;
+            $item.toggle(matches);
+            if (matches) {
+                localMatches++;
+                var section = $item.closest('.context-section')[0];
+                for (var i = 0; i < sectionCounts.length; i++) {
+                    if (sectionCounts[i].el === section) {
+                        sectionCounts[i].count++;
+                        break;
+                    }
+                }
+            }
+            if (query && matches && startsWith) {
+                $item.prependTo($item.parent());
+            }
+        });
+
+        $menu.find('.context-section').not('#context-people-section').each(function() {
+            var count = 0;
+            for (var i = 0; i < sectionCounts.length; i++) {
+                if (sectionCounts[i].el === this) {
+                    count = sectionCounts[i].count;
+                    break;
+                }
+            }
+            $(this).toggle(count > 0);
+        });
+    };
+
+    var renderPeopleResults = function(items) {
+        clearPeopleResults();
+        if (!items || !items.length) {
+            updateNoResults(currentQuery);
+            return;
+        }
+
+        var $section = $('<div class="context-section" id="context-people-section" data-mt2026-people-results="1"></div>');
+        $section.append($('<div class="section-header"></div>').text('People'));
+        var $list = $('<div class="section-items"></div>');
+        $section.append($list);
+
+        items.forEach(function(item) {
+            var name = String(item.name || item.username || '');
+            var $link = $('<a class="context-item"></a>')
+                .attr('href', item.url || '#')
+                .attr('data-search-name', (name + ' ' + (item.username || '')).trim());
+            var $icon = $('<span class="item-icon"></span>');
+            if (item.avatar && String(item.avatar).indexOf('default_user') === -1) {
+                $icon.append($('<img class="context-user-image">').attr('src', item.avatar).attr('alt', ''));
+            } else {
+                $icon.append($('<span class="item-initial"></span>').text(item.initials || name.substring(0, 2).toUpperCase()));
+            }
+            var $label = $('<span class="item-label"></span>');
+            $label.append($('<span class="item-name"></span>').text(name));
+            if (item.username) {
+                $label.append($('<span class="item-meta"></span>').text('@' + item.username));
+            }
+            $link.append($icon).append($label);
+            $list.append($link);
+        });
+
+        var $spacesList = $('#context-spaces-list');
+        if ($spacesList.length) {
+            $spacesList.closest('.context-section').after($section);
+        } else {
+            var $general = $('#context-general-list').closest('.context-section');
+            if ($general.length) {
+                $general.after($section);
+            } else {
+                $('#context-switcher-menu').prepend($section);
+            }
+        }
+
+        peopleMatches = items.length;
+        updateNoResults(currentQuery);
+    };
+
+    var fetchPeople = function(rawQuery, seq) {
+        $.ajax({
+            url: PEOPLE_SEARCH_URL,
+            method: 'GET',
+            dataType: 'json',
+            data: { keyword: rawQuery }
+        }).done(function(items) {
+            if (seq !== peopleRequestSeq || currentQuery !== rawQuery) return;
+            peoplePending = false;
+            renderPeopleResults(Array.isArray(items) ? items : []);
+        }).fail(function() {
+            if (seq !== peopleRequestSeq || currentQuery !== rawQuery) return;
+            peoplePending = false;
+            clearPeopleResults();
+            updateNoResults(rawQuery);
+        });
+    };
+
     var bindSearch = function() {
         $(document).off('input.contextSearch', '#context-search-input')
             .on('input.contextSearch', '#context-search-input', function() {
                 var rawQuery = $(this).val().trim();
-                var query = rawQuery.toLowerCase();
+                currentQuery = rawQuery;
                 updateSearchAll(rawQuery);
-                var $menu = $('#context-switcher-menu');
-                var sectionCounts = [];
-                var totalMatches = 0;
+                applyLocalFilters(rawQuery);
 
-                $menu.find('.context-section').each(function() {
-                    sectionCounts.push({ el: this, count: 0 });
-                });
+                window.clearTimeout(peopleTimer);
+                peopleRequestSeq++;
+                clearPeopleResults();
+                peoplePending = false;
 
-                $menu.find('.context-item').each(function() {
-                    var $item = $(this);
-                    var name = $item.find('.item-name').text().toLowerCase();
-                    var searchName = ($item.data('search-name') || '').toLowerCase();
-                    var startsWith = name.indexOf(query) === 0 || searchName.indexOf(query) === 0;
-                    var contains = name.indexOf(query) !== -1 || searchName.indexOf(query) !== -1;
-                    var matches = !query || startsWith || contains;
-                    $item.toggle(matches);
-                    if (matches) {
-                        totalMatches++;
-                        var section = $item.closest('.context-section')[0];
-                        for (var i = 0; i < sectionCounts.length; i++) {
-                            if (sectionCounts[i].el === section) {
-                                sectionCounts[i].count++;
-                                break;
-                            }
-                        }
-                    }
-                    if (query && matches && startsWith) {
-                        $item.prependTo($item.parent());
-                    }
-                });
-
-                $menu.find('.context-section').each(function() {
-                    var count = 0;
-                    for (var i = 0; i < sectionCounts.length; i++) {
-                        if (sectionCounts[i].el === this) {
-                            count = sectionCounts[i].count;
-                            break;
-                        }
-                    }
-                    $(this).toggle(count > 0);
-                });
-
-                var $noResults = $menu.find('[data-mt2026-context-no-results]');
-                if ($noResults.length) {
-                    $noResults.prop('hidden', !(query && totalMatches === 0));
-                    if (query && totalMatches === 0) {
-                        $noResults.text('No matches for "' + rawQuery + '".');
-                    }
+                if (rawQuery.length >= 2) {
+                    peoplePending = true;
+                    var seq = peopleRequestSeq;
+                    peopleTimer = window.setTimeout(function() {
+                        fetchPeople(rawQuery, seq);
+                    }, 200);
                 }
+                updateNoResults(rawQuery);
             });
     };
 
@@ -412,6 +520,8 @@ humhub.module('modernTheme.contextSwitcher', function(module, require, $) {
     };
 
     var unload = function() {
+        window.clearTimeout(peopleTimer);
+        peopleRequestSeq++;
         closeSwitcher();
         $(document).off('.contextSwitcher');
         $(document).off('.contextNav');

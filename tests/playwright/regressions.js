@@ -4645,4 +4645,47 @@ module.exports = [
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, width, links: r.links.map((l) => l.text), heading: r.headingText, afterHeading: r.afterHeading }) };
     },
   },
+  {
+    id: 'UI-0091',
+    route: '/dashboard',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      const width = page.viewportSize().width;
+      const opener = width < 992 ? '#mt2026-mobile-search' : '#context-switcher-btn';
+      await page.waitForSelector(opener, { state: 'visible', timeout: 15000 });
+      await page.click(opener);
+      await page.waitForSelector('#context-search-input', { state: 'visible', timeout: 10000 });
+      await page.fill('#context-search-input', 'Monique');
+      await page.waitForSelector('#context-people-section .context-item', { state: 'visible', timeout: 10000 });
+      const people = await page.evaluate(() => {
+        const visible = (el) => {
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const section = document.querySelector('#context-people-section');
+        if (!section) return { missing: true };
+        const items = Array.from(section.querySelectorAll('a.context-item')).filter(visible).map((a) => ({
+          text: (a.textContent || '').replace(/\s+/g, ' ').trim(),
+          href: a.getAttribute('href') || '',
+        }));
+        return { items, match: items.find((item) => /Monique/i.test(item.text)) || null };
+      });
+      const peopleOk = !!people.match && /\/(u|user)\//.test(people.match.href);
+      await page.fill('#context-search-input', '');
+      await page.fill('#context-search-input', 'Pickle');
+      const spacesOk = await page.waitForFunction(() => {
+        const visible = (el) => {
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        return Array.from(document.querySelectorAll('#context-spaces-list .context-item'))
+          .some((a) => visible(a) && /Pickle/i.test(a.textContent || ''));
+      }, null, { timeout: 6000 }).then(() => true).catch(() => false);
+      return { ok: peopleOk && spacesOk, detail: JSON.stringify({ width, people, peopleOk, spacesOk }) };
+    },
+  },
 ];
