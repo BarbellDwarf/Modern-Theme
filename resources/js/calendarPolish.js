@@ -555,6 +555,148 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         sync();
     };
 
+    var parseLegendColor = function(value) {
+        var s = String(value || '').trim();
+        if (!s) {
+            return null;
+        }
+        if (s.charAt(0) === '#') {
+            var hex = s.slice(1);
+            if (hex.length === 3) {
+                hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
+            }
+            if (hex.length >= 6) {
+                var packed = parseInt(hex.slice(0, 6), 16);
+                if (!isNaN(packed)) {
+                    return [(packed >> 16) & 255, (packed >> 8) & 255, packed & 255];
+                }
+            }
+            return null;
+        }
+        var match = s.match(/^rgba?\(([^)]+)\)$/i);
+        if (!match) {
+            return null;
+        }
+        var parts = match[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+        if (parts.length < 3 || parts.slice(0, 3).some(function(v) { return isNaN(v); })) {
+            return null;
+        }
+        return [parts[0], parts[1], parts[2]];
+    };
+
+    var legendColorDistance = function(a, b) {
+        var dr = a[0] - b[0];
+        var dg = a[1] - b[1];
+        var db = a[2] - b[2];
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+    };
+
+    // Reconcile the Event Types legend with the colors the rendered events use (UI-0114).
+    var syncLegendColors = function() {
+        var $rows = $('.calendar-type-legend .calendar-type-item');
+        if (!$rows.length) {
+            return;
+        }
+        var rows = [];
+        $rows.each(function() {
+            var $row = $(this);
+            var $swatch = $row.find('.calendar-type-color').first();
+            if (!$swatch.length) {
+                return;
+            }
+            var original = $swatch.attr('data-mt2026-original-color');
+            if (!original) {
+                var style = $swatch.attr('style') || '';
+                var match = style.match(/background(?:-color)?\s*:\s*([^;]+)/i);
+                original = match ? match[1].trim() : $swatch.css('background-color');
+                $swatch.attr('data-mt2026-original-color', original);
+            }
+            rows.push({
+                $swatch: $swatch,
+                label: $.trim($row.text()),
+                original: original,
+                rgb: parseLegendColor(original),
+                assigned: false
+            });
+        });
+        if (!rows.length) {
+            return;
+        }
+        rows.forEach(function(row) {
+            row.assigned = false;
+            row.$swatch.css('background-color', row.original);
+        });
+        var events = [];
+        $('#calendar .fc-event').each(function() {
+            var $event = $(this);
+            var style = $event.attr('style') || '';
+            var match = style.match(/background(?:-color)?\s*:\s*([^;]+)/i);
+            var color = match ? match[1].trim() : window.getComputedStyle(this).backgroundColor;
+            var rgb = parseLegendColor(color);
+            if (!rgb) {
+                return;
+            }
+            var title = $event.attr('title') || $event.find('.fc-title').text() || $event.text() || '';
+            events.push({
+                color: color,
+                rgb: rgb,
+                title: $.trim(title).toLowerCase()
+            });
+        });
+        if (!events.length) {
+            return;
+        }
+        var seen = {};
+        events.forEach(function(ev) {
+            var key = ev.rgb.join(',');
+            if (seen[key]) {
+                return;
+            }
+            seen[key] = true;
+            var chosen = null;
+            var i;
+            for (i = 0; i < rows.length; i++) {
+                if (!rows[i].assigned && rows[i].rgb && rows[i].rgb.join(',') === key) {
+                    chosen = rows[i];
+                    break;
+                }
+            }
+            if (!chosen) {
+                for (i = 0; i < rows.length; i++) {
+                    if (rows[i].assigned) {
+                        continue;
+                    }
+                    var label = rows[i].label.toLowerCase();
+                    if (ev.title && label && (ev.title.indexOf(label) !== -1 || label.indexOf(ev.title) !== -1)) {
+                        chosen = rows[i];
+                        break;
+                    }
+                }
+            }
+            if (!chosen) {
+                var best = null;
+                var bestDist = Infinity;
+                for (i = 0; i < rows.length; i++) {
+                    if (rows[i].assigned || !rows[i].rgb) {
+                        continue;
+                    }
+                    var dist = legendColorDistance(rows[i].rgb, ev.rgb);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        best = rows[i];
+                    }
+                }
+                if (best && bestDist <= 200) {
+                    chosen = best;
+                }
+            }
+            if (chosen) {
+                chosen.assigned = true;
+                chosen.$swatch.css('background-color', ev.color);
+            }
+        });
+    };
+
     var run = function() {
         setPressed();
         setupFilters();
@@ -564,6 +706,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         syncParticipationButtons();
         ensureCalendarForm();
         syncDetailModalLabel();
+        syncLegendColors();
     };
 
     var schedule = function() {

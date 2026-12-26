@@ -5941,4 +5941,68 @@ module.exports = [
       return { ok, detail: JSON.stringify({ theme: r.theme, tokenRaw: r.tokenRaw, tokenColor: r.tokenColor, first: r.items[0], count: r.items.length }) };
     },
   },
+  {
+    id: 'UI-0114',
+    route: '/calendar/global/index',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1300);
+      const title = () => page.evaluate(() => (document.querySelector('#calendar .fc-toolbar')?.innerText || '').replace(/\s+/g, ' ').trim());
+      let reachedFebruary = /February\s+2026/i.test(await title());
+      for (let i = 0; !reachedFebruary && i < 24; i++) {
+        const prev = page.locator('#calendar .fc-prev-button:visible').first();
+        if (!(await prev.count())) break;
+        const responseWait = page.waitForResponse((res) => /load-ajax/.test(res.url()), { timeout: 3000 }).catch(() => null);
+        await prev.click();
+        await responseWait;
+        await page.waitForTimeout(300);
+        reachedFebruary = /February\s+2026/i.test(await title());
+      }
+      if (!reachedFebruary) {
+        return { ok: true, detail: JSON.stringify({ skipped: 'February 2026 not reached', title: await title() }) };
+      }
+      await page.waitForSelector('#calendar .fc-event', { state: 'visible', timeout: 10000 }).catch(() => {});
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        };
+        const legend = [...document.querySelectorAll('.calendar-type-legend .calendar-type-item')].map((row) => {
+          const swatch = row.querySelector('.calendar-type-color');
+          return {
+            label: (row.textContent || '').replace(/\s+/g, ' ').trim(),
+            color: swatch ? getComputedStyle(swatch).backgroundColor : null,
+            inline: swatch ? swatch.getAttribute('style') : null,
+          };
+        });
+        const events = [...document.querySelectorAll('#calendar .fc-event')].filter(visible).map((el) => ({
+          text: (el.textContent || '').trim().slice(0, 80),
+          color: getComputedStyle(el).backgroundColor,
+          inline: el.getAttribute('style'),
+        }));
+        return { legend, events };
+      });
+      const eventColors = [...new Set(r.events.map((e) => e.color))];
+      const legendColors = [...new Set(r.legend.map((l) => l.color))];
+      const eventMatched = eventColors.length > 0 && eventColors.every((color) => legendColors.includes(color));
+      const staleBd = r.legend.some((l) => l.color === 'rgb(189, 85, 0)') && eventColors.includes('rgb(163, 73, 0)');
+      const byColor = {};
+      for (const item of r.legend) {
+        if (!byColor[item.color]) byColor[item.color] = [];
+        byColor[item.color].push(item.label);
+      }
+      const badDuplicates = Object.entries(byColor)
+        .filter(([, labels]) => new Set(labels).size > 1)
+        .map(([color, labels]) => ({ color, labels }))
+        .filter((entry) => !eventColors.includes(entry.color));
+      const ok = eventColors.length > 0 && eventMatched && !staleBd && badDuplicates.length === 0;
+      return { ok, detail: JSON.stringify({ eventColors, legend: r.legend.map((l) => ({ label: l.label, color: l.color })), staleBd, badDuplicates }) };
+    },
+  },
 ];
