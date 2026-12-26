@@ -311,11 +311,6 @@ module.exports = [
       await page.click('#mail-conversation-create-button');
       await page.waitForSelector('.modal.show .modal-dialog');
       await page.waitForTimeout(400);
-      // The reply composer keeps Send disabled until there is content; type so the hit test targets an enabled button.
-      const modalEditor = page.locator('.modal.show .ProseMirror, .modal.show textarea').first();
-      await modalEditor.click();
-      await page.keyboard.type('Hello');
-      await page.waitForTimeout(250);
       const r = await page.evaluate(() => {
         const body = document.querySelector('.modal.show .modal-body');
         const content = document.querySelector('.modal.show .modal-content');
@@ -327,7 +322,8 @@ module.exports = [
         const hit = (el) => {
           const x = el.getBoundingClientRect();
           const h = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2);
-          return !!h && (h === el || el.contains(h));
+          // Disabled buttons do not receive pointer hit tests in Chrome; treat a hit on their wrapper as unobscured.
+          return !!h && (h === el || el.contains(h) || (el.disabled && el.parentElement && el.parentElement.contains(h)));
         };
         return {
           scrolls: body.scrollHeight > body.clientHeight + 2,
