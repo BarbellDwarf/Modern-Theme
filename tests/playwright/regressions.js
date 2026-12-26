@@ -4768,4 +4768,28 @@ module.exports = [
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
   },
+  {
+    id: 'UI-0090',
+    route: '/s/gracebaptist/home',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/home');
+      await page.waitForSelector('#space-header-controls-menu > button', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const btn = document.querySelector('#space-header-controls-menu > button');
+        if (!btn) return { missing: true };
+        const b = btn.getBoundingClientRect();
+        const cs = getComputedStyle(btn);
+        return {
+          label: btn.getAttribute('aria-label') || '',
+          haspopup: btn.getAttribute('aria-haspopup') || '',
+          visible: b.width > 0 && b.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden',
+        };
+      });
+      const ok = !r.missing && r.visible && r.label === 'Space actions' && r.label !== 'Actions' && !!r.haspopup;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

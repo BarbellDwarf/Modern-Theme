@@ -190,14 +190,18 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
             $toggle.attr('aria-label', 'Post options');
         });
 
-        $('#space-header-controls-menu').find('a.dropdown-toggle, > a').each(function() {
+        $('#space-header-controls-menu').find('a.dropdown-toggle, button.dropdown-toggle, > a, > button').each(function() {
             var $toggle = $(this);
+            var desired = $toggle.is('button') ? 'Space actions' : 'Space settings';
             var label = $toggle.attr('aria-label');
             if (!$toggle.attr('title')) {
-                $toggle.attr('title', 'Space settings');
+                $toggle.attr('title', desired);
             }
-            if (!label || label === 'Actions' || label === 'Space actions') {
-                $toggle.attr('aria-label', 'Space settings');
+            if (!label || label === 'Actions' || label === 'Space settings' || label === 'Space actions') {
+                $toggle.attr('aria-label', desired);
+            }
+            if (!$toggle.attr('aria-haspopup')) {
+                $toggle.attr('aria-haspopup', 'menu');
             }
         });
 
