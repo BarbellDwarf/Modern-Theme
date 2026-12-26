@@ -5628,4 +5628,74 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0110',
+    route: '/calendar/global/index',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1200);
+      const toggle = page.locator('.mt2026-calendar-filters__toggle:visible').first();
+      if (await toggle.count()) {
+        if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+          await toggle.click();
+          await page.waitForTimeout(250);
+        }
+      }
+      const reset = page.locator('.calendar-filter-reset:visible').first();
+      if (await reset.count()) {
+        await reset.click();
+        await page.waitForTimeout(700);
+      }
+      const viewSelection = page.locator('.calendar-filter-view-mode .select2-selection--single:visible').first();
+      if (await viewSelection.count()) {
+        await viewSelection.click();
+        await page.waitForTimeout(250);
+        const networkOption = page.locator('.select2-container--open .select2-results__option', { hasText: 'Entire Network' }).first();
+        if (await networkOption.count()) {
+          await networkOption.click();
+          await page.waitForTimeout(900);
+        } else {
+          await page.keyboard.press('Escape');
+        }
+      }
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        };
+        const toggleEl = document.querySelector('.mt2026-calendar-filters__toggle');
+        const countEl = document.querySelector('.mt2026-calendar-filters__count');
+        const resetEl = document.querySelector('.calendar-filter-reset');
+        const resetRect = resetEl ? resetEl.getBoundingClientRect() : null;
+        const resetVisible = !!(resetEl && visible(resetEl)
+          && !resetEl.disabled
+          && !resetEl.closest('.d-none, [hidden]')
+          && resetRect.width > 0 && resetRect.height > 0);
+        const resetStyle = resetEl ? getComputedStyle(resetEl) : null;
+        const toggleText = toggleEl ? (toggleEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        const countVisible = visible(countEl) && /[1-9]/.test((countEl.textContent || '').trim());
+        const badgeVisible = countVisible && /Filters?\s*[1-9]/.test(toggleText);
+        return {
+          viewMode: (document.querySelector('.calendar-select-view-mode') || {}).value || '',
+          toggleText,
+          countText: countEl ? (countEl.textContent || '').trim() : '',
+          toggleDisplay: toggleEl ? getComputedStyle(toggleEl).display : null,
+          badgeVisible,
+          resetVisible,
+          resetDisabled: resetEl ? resetEl.disabled : null,
+          resetClass: resetEl ? resetEl.className : null,
+          resetBg: resetStyle ? resetStyle.backgroundColor : null,
+        };
+      });
+      const ok = r.viewMode === 'network'
+        && !r.badgeVisible
+        && !(r.resetVisible && (/btn-danger/.test(r.resetClass || '') || r.resetBg === 'rgb(148, 22, 22)'));
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

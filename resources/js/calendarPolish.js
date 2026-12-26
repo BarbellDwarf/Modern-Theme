@@ -306,14 +306,11 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         }
     };
 
-    // Count only filters that deviate from the module defaults
-    // (My Calendars / All / no "show only" / no event types).
+    // Count only real filters; view mode (My Calendars / Entire Network) is not
+    // a filter and keeps its own default state (UI-0110).
     var countActiveFilters = function($bar) {
         var count = 0;
 
-        if (($bar.find('.calendar-select-view-mode').val() || 'mycalendars') !== 'mycalendars') {
-            count++;
-        }
         if (($bar.find('.calendar-select-calendars').val() || 'all') !== 'all') {
             count++;
         }
@@ -326,14 +323,25 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
             count++;
         }
 
+        var search = $bar.find('input[type="search"]:not(.select2-search__field), input[name="search"]').val();
+        if ($.trim(search || '')) {
+            count++;
+        }
+
         return count;
     };
 
     var updateFilterCount = function($bar) {
         var count = countActiveFilters($bar);
         var $toggle = $bar.find('.mt2026-calendar-filters__toggle');
+        var $resetWrap = $bar.find('.form-search-action-reset');
+        var $reset = $bar.find('.calendar-filter-reset');
 
         $toggle.find('.mt2026-calendar-filters__count').text(count > 0 ? ' ' + count : '').toggle(count > 0);
+        $resetWrap.toggleClass('d-none', count === 0);
+        $reset.prop('disabled', count === 0)
+            .attr('aria-disabled', count === 0 ? 'true' : 'false')
+            .toggleClass('btn-danger', count > 0);
     };
 
     // The filter fields stay exactly where the module rendered them; the toggle
