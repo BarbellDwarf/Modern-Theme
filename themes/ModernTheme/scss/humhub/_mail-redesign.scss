@@ -874,7 +874,7 @@ body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle {
   cursor: pointer !important;
   position: relative;
 }
-body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 30px !important; min-width: 30px !important; font-size: var(--font-size-xs) !important; }
+body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; font-size: var(--font-size-xs) !important; }
 body.mt2026-mail-page .richtext-create-buttons .fileinput-button:hover,
 body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle:hover { background: color-mix(in srgb, var(--color-text-primary, #0f172a) 9%, transparent) !important; color: var(--color-primary, #c3490a) !important; }
 body.mt2026-mail-page .richtext-create-buttons .fileinput-button:focus-visible,
@@ -1094,7 +1094,7 @@ html[data-bs-theme="dark"] .mt2026-mail-page .modal-footer { background: #111827
   body.mt2026-mail-page .richtext-create-input-group { gap: 4px !important; padding: 4px !important; border-radius: 24px !important; }
   body.mt2026-mail-page .mt2026-mail-composer-dock .ProseMirror { min-height: 44px !important; max-height: 120px !important; padding: 10px 6px !important; }
   body.mt2026-mail-page .richtext-create-buttons .fileinput-button { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
-  body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 30px !important; height: 44px !important; min-width: 30px !important; min-height: 44px !important; }
+  body.mt2026-mail-page .richtext-create-buttons .dropdown-toggle { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
   body.mt2026-mail-page .richtext-create-buttons .reply-button,
   body.mt2026-mail-page .reply-button { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
   body.mt2026-mail-page .messagePreviewEntry { min-height: 76px !important; padding: 11px 10px !important; }

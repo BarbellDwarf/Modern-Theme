@@ -7209,4 +7209,48 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0103',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.waitForTimeout(500);
+      if (await page.locator('.mt2026-mail-composer-dock .richtext-create-buttons .dropdown-toggle:visible').count() === 0) {
+        await page.locator('.messagePreviewEntry').first().click();
+        await page.waitForSelector('.mt2026-mail-composer-dock .richtext-create-buttons .dropdown-toggle', { state: 'visible', timeout: 15000 });
+      }
+      await page.waitForTimeout(800);
+      const r = await page.evaluate(() => {
+        const toggle = [...document.querySelectorAll('.richtext-create-buttons .dropdown-toggle')].find((el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 1 && rect.height > 1;
+        });
+        if (!toggle) return { missing: true };
+        const rect = toggle.getBoundingClientRect();
+        const row = toggle.closest('.richtext-create-buttons');
+        const rr = row ? row.getBoundingClientRect() : null;
+        return {
+          width: rect.width,
+          height: rect.height,
+          left: rect.left,
+          right: rect.right,
+          rowRight: rr ? rr.right : null,
+          ariaLabel: toggle.getAttribute('aria-label') || '',
+          title: toggle.getAttribute('title') || '',
+          innerWidth: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      if (r.missing) return { ok: false, detail: JSON.stringify(r) };
+      const name = (r.ariaLabel || r.title).trim();
+      const ok = r.width >= 44 && r.height >= 44
+        && r.right <= r.innerWidth + 1
+        && r.scrollWidth <= r.innerWidth + 1
+        && name.length > 0 && !/Toggle Dropdown/i.test(name) && /option/i.test(name);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
