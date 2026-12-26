@@ -4291,4 +4291,38 @@ module.exports = [
       };
     },
   },
+  {
+    id: 'UI-0141',
+    route: '/marketplace/browse',
+    widths: [390, 1440],
+    themes: ['dark'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/marketplace/browse');
+      await page.waitForSelector('.card-module', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const cards = Array.from(document.querySelectorAll('.card-module')).filter(visible);
+        const shell = cards[0] ? getComputedStyle(cards[0]).backgroundColor : null;
+        const probe = document.createElement('div');
+        probe.style.backgroundColor = 'var(--color-bg-secondary)';
+        probe.style.display = 'none';
+        document.body.appendChild(probe);
+        const expected = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        const surfaces = Array.from(document.querySelectorAll(
+          '.card-module .card-header, .card-module .card-body, .card-module .card-footer'
+        )).filter(visible).slice(0, 5).map((el) => getComputedStyle(el).backgroundColor);
+        return { shell, expected, surfaces };
+      });
+      const bad = r.surfaces.filter((color) => color === 'rgb(34, 34, 34)'
+        || (color !== r.shell && color !== r.expected));
+      const ok = r.surfaces.length >= 1 && bad.length === 0;
+      return { ok, detail: JSON.stringify({ ...r, bad }) };
+    },
+  },
 ];

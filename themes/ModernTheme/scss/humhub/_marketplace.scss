@@ -8,3 +8,23 @@
 .container-cards .card .card-status {
   font-size: var(--font-size-xs);
 }
+
+// Dark mode: the base marketplace rule paints each card panel child with
+// --hh-background-color-main (#222). Use the theme dark surface instead.
+[data-bs-theme="dark"] {
+  .card.card-module {
+    --hh-background-color-main: var(--color-bg-secondary);
+    --bs-card-bg: var(--color-bg-secondary);
+    background-color: var(--color-bg-secondary) !important;
+    color: var(--color-text-primary);
+
+    .card-panel > div:not(.card-status),
+    .card-header,
+    .card-body,
+    .card-footer {
+      background-color: var(--color-bg-secondary) !important;
+      color: var(--color-text-primary);
+      border-color: var(--color-border);
+    }
+  }
+}
