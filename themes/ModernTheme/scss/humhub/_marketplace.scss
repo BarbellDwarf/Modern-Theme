@@ -28,3 +28,25 @@
     }
   }
 }
+
+// Progressive disclosure for the 124-module marketplace listing (UI-0142).
+.card-module.mt2026-marketplace-hidden {
+  display: none !important;
+}
+
+.mt2026-marketplace-more {
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.mt2026-marketplace-count {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.mt2026-marketplace-load-more {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-6);
+  font-size: var(--font-size-sm);
+}

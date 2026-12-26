@@ -4325,4 +4325,50 @@ module.exports = [
       return { ok, detail: JSON.stringify({ ...r, bad }) };
     },
   },
+  {
+    id: 'UI-0142',
+    route: '/marketplace/browse',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/marketplace/browse');
+      await page.waitForSelector('.card-module', { state: 'visible', timeout: 15000 });
+      await page.waitForSelector('.mt2026-marketplace-more', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const readState = () => page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const all = Array.from(document.querySelectorAll('.card-module'));
+        const more = document.querySelector('.mt2026-marketplace-more');
+        const btn = document.querySelector('.mt2026-marketplace-load-more');
+        const count = document.querySelector('.mt2026-marketplace-count');
+        return {
+          total: all.length,
+          visible: all.filter(visible).length,
+          scrollHeight: document.documentElement.scrollHeight,
+          buttonVisible: btn ? visible(btn) : false,
+          buttonText: btn ? btn.textContent.trim().replace(/\s+/g, ' ') : '',
+          countText: count ? count.textContent.trim().replace(/\s+/g, ' ') : '',
+          moreVisible: more ? visible(more) : false,
+        };
+      });
+      const before = await readState();
+      let after = null;
+      if (before.buttonVisible) {
+        await page.locator('.mt2026-marketplace-load-more').click();
+        await page.waitForTimeout(350);
+        after = await readState();
+      }
+      const totalFromText = (before.countText.match(/of (\d+) modules/i) || [])[1];
+      const ok = before.visible >= 12 && before.visible <= 24
+        && before.buttonVisible && /Show more/i.test(before.buttonText)
+        && before.scrollHeight < 20000
+        && !!after && after.visible > before.visible && after.visible <= 48
+        && /modules/i.test(before.countText)
+        && totalFromText === String(before.total);
+      return { ok, detail: JSON.stringify({ before, after }) };
+    },
+  },
 ];
