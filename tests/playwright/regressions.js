@@ -5204,4 +5204,46 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0097',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      const input = page.locator('#mt2026-mail-search:visible, .mt2026-mail-search-input:visible').first();
+      await input.waitFor({ state: 'visible', timeout: 15000 });
+      await input.click();
+      await input.pressSequentially('zzzz-no-match', { delay: 20 });
+      await page.waitForSelector('.mt2026-mail-search-empty-state', { state: 'visible', timeout: 8000 });
+      await page.waitForTimeout(250);
+      const r = await page.evaluate(() => {
+        const inputEl = document.querySelector('#mt2026-mail-search') || document.querySelector('.mt2026-mail-search-input');
+        const empty = document.querySelector('.mt2026-mail-search-empty-state');
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 1 && b.height > 1;
+        };
+        const ir = inputEl ? inputEl.getBoundingClientRect() : null;
+        const er = empty ? empty.getBoundingClientRect() : null;
+        return {
+          query: inputEl ? inputEl.value : '',
+          inputBottom: ir ? ir.bottom : null,
+          emptyTop: er ? er.top : null,
+          delta: ir && er ? er.top - ir.bottom : null,
+          emptyVisible: visible(empty),
+        };
+      });
+      await input.fill('');
+      await page.waitForTimeout(700);
+      const cleared = await page.evaluate(() => !document.querySelector('.mt2026-mail-search-empty-state'));
+      const ok = r.emptyVisible
+        && r.delta !== null
+        && r.delta <= 90
+        && r.delta > -20
+        && cleared;
+      return { ok, detail: JSON.stringify({ ...r, cleared }) };
+    },
+  },
 ];

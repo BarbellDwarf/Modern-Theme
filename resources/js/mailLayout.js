@@ -427,9 +427,13 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
                     + '<div class="mt2026-mail-empty-state__text">Try a different search term</div>';
                 var sidebar = document.getElementById('mail-conversation-overview');
                 if (sidebar) {
-                    var list = sidebar.querySelector('.mt2026-mail-inbox-wrapper') || sidebar.querySelector('.mail-inbox-messages > .inbox-wrapper:last-of-type');
-                    if (list) {
-                        list.appendChild(empty);
+                    var wrapper = sidebar.querySelector('.mt2026-mail-inbox-wrapper');
+                    var inbox = sidebar.querySelector('#inbox');
+                    if (wrapper) {
+                        if (inbox && inbox.parentNode === wrapper) wrapper.insertBefore(empty, inbox);
+                        else wrapper.insertBefore(empty, wrapper.firstChild);
+                    } else if (inbox && inbox.parentNode) {
+                        inbox.parentNode.insertBefore(empty, inbox);
                     } else {
                         sidebar.appendChild(empty);
                     }
