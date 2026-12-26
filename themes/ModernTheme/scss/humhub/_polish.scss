@@ -225,12 +225,15 @@ html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {
 
   .mt2026-profile-initials {
     position: absolute !important;
-    inset: 0 !important;
+    inset: auto !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%);
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 100% !important;
-    height: 100% !important;
+    width: auto !important;
+    height: auto !important;
     max-width: none !important;
     margin: 0 !important;
     white-space: nowrap !important;
