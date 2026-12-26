@@ -3889,4 +3889,29 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0128',
+    route: '/modern-theme/config',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('.mt2026-config-palette-card', { timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const buttons = [...document.querySelectorAll('button[type="submit"]')]
+          .filter((b) => !b.disabled && (b.textContent || '').trim().startsWith('Apply '));
+        const names = buttons.map((b) => (b.textContent || '').trim().replace(/\s+/g, ' '));
+        return {
+          names,
+          unique: new Set(names).size === names.length,
+          active: !!document.querySelector('.mt2026-config-palette-card[aria-current="true"]')
+            || [...document.querySelectorAll('button[disabled]')].some((b) => (b.textContent || '').includes('Currently Active')),
+        };
+      });
+      const ok = r.names.length >= 10
+        && r.names.every((n) => /^Apply .+/.test(n))
+        && r.unique
+        && r.active;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

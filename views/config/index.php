@@ -24,6 +24,7 @@ $swatch = function (string $color, string $title = '') {
     return Html::tag('span', '', [
         'title' => $title ?: $color,
         'class' => 'mt2026-config-swatch',
+        'aria-hidden' => 'true',
         'style' => "background:{$color};",
     ]);
 };
@@ -63,12 +64,12 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                         && $colors['accent'] === ($currentColors['accent'] ?? '')
                         && $colors['secondary'] === ($currentColors['secondary'] ?? ''));
                 ?>
-                <div class="panel panel-default mt2026-config-palette-card <?= $isActive ? 'active' : '' ?>">
+                <div class="panel panel-default mt2026-config-palette-card <?= $isActive ? 'active' : '' ?>" <?= $isActive ? 'aria-current="true"' : '' ?>>
                     <div class="panel-body mt2026-config-palette-body">
                         <div class="mt2026-config-palette-header">
                             <strong class="mt2026-config-palette-header-title"><?= Html::encode($palette['label']) ?></strong>
                             <?php if ($isActive): ?>
-                                <span class="label label-primary" style="font-size:10px;"><?= Yii::t('ModernTheme.config', 'Active') ?></span>
+                                <span class="label label-primary mt2026-config-active-badge" style="font-size:10px;" title="<?= Html::encode('Active: ' . $palette['label']) ?>"><?= Yii::t('ModernTheme.config', 'Active') ?></span>
                             <?php endif; ?>
                         </div>
 
@@ -82,9 +83,11 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                             <!-- light/dark preview strips -->
                             <span title="Light: <?= Html::encode($colors['light'] ?? '') ?>"
                                   class="mt2026-config-swatch--square"
+                                  aria-hidden="true"
                                   style="background:<?= Html::encode($colors['light'] ?? '#fff') ?>;"></span>
                             <span title="Dark: <?= Html::encode($colors['dark'] ?? '') ?>"
                                   class="mt2026-config-swatch--square"
+                                  aria-hidden="true"
                                   style="background:<?= Html::encode($colors['dark'] ?? '#000') ?>;"></span>
                         </div>
 
@@ -99,8 +102,8 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                             <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
                                 <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
                                 <input type="hidden" name="palette" value="<?= Html::encode($key) ?>">
-                                <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">
-                                    <i class="fa fa-check"></i> <?= Yii::t('ModernTheme.config', 'Apply Palette') ?>
+                                <button type="submit" class="btn btn-primary btn-sm mt2026-apply-palette-btn" style="width:100%;">
+                                    <i class="fa fa-check" aria-hidden="true"></i> <?= Html::encode(Yii::t('ModernTheme.config', 'Apply {palette}', ['palette' => $palette['label']])) ?>
                                 </button>
                             </form>
                         <?php else: ?>
