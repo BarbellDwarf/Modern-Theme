@@ -6795,4 +6795,56 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0084',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['dark'],
+    check: async (page) => {
+      await openDashboardComments(page);
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const single = [...document.querySelectorAll('.single-comment')].find((el) => visible(el) && !el.closest('.nested-comments-root'));
+        if (!single) return { error: 'no visible top-level comment' };
+        const panel = single.closest('.panel, .card, .wall-entry');
+        const cs = getComputedStyle(single);
+        const ps = panel ? getComputedStyle(panel) : null;
+        const content = single.querySelector('.content');
+        const composer = document.querySelector('.comment_create .ProseMirror, .comment_create.show-on-mobile .ProseMirror');
+        return {
+          commentBg: cs.backgroundColor,
+          commentBorder: cs.borderTopColor,
+          commentColor: cs.color,
+          contentColor: content ? getComputedStyle(content).color : cs.color,
+          parentBg: ps ? ps.backgroundColor : null,
+          composerBg: composer ? getComputedStyle(composer).backgroundColor : null,
+          composerColor: composer ? getComputedStyle(composer).color : null,
+          text: clean(single.innerText).slice(0, 80),
+        };
+      });
+      if (r.error) return { ok: false, detail: JSON.stringify(r) };
+      const cbg = parseCssColor(r.commentBg);
+      const pbg = parseCssColor(r.parentBg);
+      const border = parseCssColor(r.commentBorder);
+      const ccolor = parseCssColor(r.commentColor);
+      const contentColor = parseCssColor(r.contentColor);
+      const isOldPit = cbg && Math.round(cbg[0]) === 15 && Math.round(cbg[1]) === 23 && Math.round(cbg[2]) === 42;
+      const lumDelta = cbg && pbg ? Math.abs(cssLuminance(cbg) - cssLuminance(pbg)) : 99;
+      const borderContrast = border && cbg ? cssContrast(border, cbg) : 0;
+      const textContrast = ccolor && cbg ? Math.min(cssContrast(ccolor, cbg), contentColor && cbg ? cssContrast(contentColor, cbg) : 99) : 0;
+      const ok = !!cbg && !!pbg && !isOldPit
+        && cbg[3] > 0.99 && pbg[3] > 0.99
+        && lumDelta <= 0.08
+        && borderContrast > 1.1
+        && textContrast >= 4.5;
+      return { ok, detail: JSON.stringify({ ...r, isOldPit, lumDelta: Number(lumDelta.toFixed(4)), borderContrast: Number(borderContrast.toFixed(2)), textContrast: Number(textContrast.toFixed(2)) }) };
+    },
+  },
 ];

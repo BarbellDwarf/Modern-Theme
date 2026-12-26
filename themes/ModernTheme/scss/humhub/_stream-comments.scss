@@ -948,3 +948,29 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
     }
   }
 }
+
+// ── Dark comment cards: sit on the post's surface family, not the page pit ──
+[data-bs-theme="dark"] .comment .single-comment:not(.nested-comments-root .single-comment) {
+  background: color-mix(in srgb, var(--color-bg-secondary) 94%, #fff) !important;
+  border-color: var(--color-border) !important;
+  box-shadow: none !important;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-bg-secondary) 90%, #fff) !important;
+    border-color: var(--color-border-dark) !important;
+  }
+}
+
+[data-bs-theme="dark"] .comment_create,
+[data-bs-theme="dark"] .comment_create.show-on-mobile,
+[data-bs-theme="dark"] .nested-comments-root .comment_create.show-on-mobile {
+  background-color: color-mix(in srgb, var(--color-bg-secondary) 94%, #fff) !important;
+  border-color: var(--color-border) !important;
+}
+
+[data-bs-theme="dark"] .comment_create .ProseMirror,
+[data-bs-theme="dark"] .nested-comments-root .comment_create .ProseMirror {
+  background-color: color-mix(in srgb, var(--color-bg-secondary) 94%, #fff) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
