@@ -266,7 +266,7 @@ html {
 
       &.active {
         background: var(--color-primary-strong);
-        color: #fff;
+        color: #fff !important;
         border-color: var(--color-primary-strong);
         font-weight: 600;
       }
