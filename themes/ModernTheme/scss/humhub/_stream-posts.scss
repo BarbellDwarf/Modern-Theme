@@ -648,7 +648,7 @@
         > strong {
           display: block;
           margin-bottom: 6px;
-          font-size: var(--font-size-sm, 13px);
+          font-size: var(--font-size-sm, 14px);
           color: var(--color-text-secondary, #4b5563);
         }
       }
@@ -963,7 +963,7 @@
 
       &::before {
         content: "Aa";
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 600;
         line-height: 1;
       }
