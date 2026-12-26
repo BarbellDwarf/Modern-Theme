@@ -4001,4 +4001,43 @@ module.exports = [
       return { ok, detail: JSON.stringify({ urlBefore, afterClick, afterCancel }) };
     },
   },
+  {
+    id: 'UI-0130',
+    route: '/modern-theme/config',
+    widths: [390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('#mt2026-tab-navigation-btn', { timeout: 10000 });
+      await page.locator('#mt2026-tab-navigation-btn').click();
+      await page.waitForTimeout(300);
+      const saveBtn = page.locator('#mt2026-tab-navigation button[type="submit"]', {
+        hasText: 'Save Mobile Navigation Settings',
+      }).first();
+      await saveBtn.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(100);
+      const scrollBefore = await page.evaluate(() => window.scrollY);
+      await Promise.all([
+        page.waitForNavigation({ waitUntil: 'load', timeout: 20000 }),
+        saveBtn.click(),
+      ]);
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const btn = document.querySelector('#mt2026-tab-navigation-btn');
+        const pane = document.querySelector('#mt2026-tab-navigation');
+        return {
+          url: location.href,
+          hash: location.hash,
+          navActive: !!btn && btn.classList.contains('active')
+            && btn.getAttribute('aria-selected') === 'true'
+            && getComputedStyle(btn).display !== 'none',
+          paneVisible: !!pane && pane.classList.contains('active')
+            && getComputedStyle(pane).display !== 'none',
+          scrollY: window.scrollY,
+        };
+      });
+      const ok = r.url.includes('#mt2026-tab-navigation')
+        && r.navActive && r.paneVisible && r.scrollY > 120;
+      return { ok, detail: JSON.stringify({ scrollBefore, ...r }) };
+    },
+  },
 ];

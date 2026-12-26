@@ -10,6 +10,7 @@ use humhub\modules\admin\components\Controller;
 use humhub\modules\modernTheme\Module;
 use humhub\modules\space\models\Space;
 use Yii;
+use yii\helpers\Url;
 
 class ConfigController extends Controller
 {
@@ -61,7 +62,7 @@ class ConfigController extends Controller
                 // Short TTLs (60s/300s) mean minimal impact on config-save (rare operation).
                 Yii::$app->cache->flush();
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-navigation');
             }
 
             // ── Handler 2: People Nav Label ───────────────────────────────
@@ -70,7 +71,7 @@ class ConfigController extends Controller
                 $settings->set('peopleNavLabel', trim($peopleLabel));
                 Yii::$app->cache->flush();
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-navigation');
             }
 
             // ── Handler 3: Mail Settings ──────────────────────────────────
@@ -81,7 +82,7 @@ class ConfigController extends Controller
                 $settings->set('mailFormattingBar', Yii::$app->request->post('mailFormattingBar') ? '1' : '0');
                 Yii::$app->cache->flush();
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-messages');
             }
 
             // ── Handler 4: Dashboard Composer ─────────────────────────────
@@ -90,7 +91,7 @@ class ConfigController extends Controller
                 $settings->set('dashboardComposerSpaceId', max(0, $spaceId));
                 Yii::$app->cache->flush();
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-composer');
             }
 
             // ── Handler 5a: Undo Palette Application ──────────────────────
@@ -105,7 +106,7 @@ class ConfigController extends Controller
                     Yii::$app->session->remove('mt2026.paletteUndo');
                     $this->view->saved();
                 }
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-palettes');
             }
 
             // ── Handler 5: Palette Application ────────────────────────────
@@ -149,7 +150,7 @@ class ConfigController extends Controller
                 Yii::$app->cache->flush();
 
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-palettes');
             }
         }
 
