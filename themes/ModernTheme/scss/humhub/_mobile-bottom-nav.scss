@@ -635,7 +635,8 @@ button.mobile-switch-network-btn.mobile-more-item {
 .mobile-sheet .mobile-sheet-footer .btn,
 .mobile-sheet .mobile-sheet-footer a {
   min-height: 44px !important;
-  display: inline-flex !important;
+  display: flex !important;
+  width: 100% !important;
   align-items: center;
   justify-content: center;
 }

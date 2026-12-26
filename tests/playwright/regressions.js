@@ -4491,4 +4491,37 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0071',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForSelector('#mobile-spaces-btn', { state: 'visible', timeout: 15000 });
+      await page.click('#mobile-spaces-btn');
+      await page.waitForSelector('#mobile-spaces-sheet.open .mobile-sheet-footer a', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const footer = document.querySelector('#mobile-spaces-sheet .mobile-sheet-footer');
+        const link = footer ? footer.querySelector('a') : null;
+        if (!footer || !link) return { missing: true };
+        const fr = footer.getBoundingClientRect();
+        const ar = link.getBoundingClientRect();
+        const cs = getComputedStyle(link);
+        return {
+          text: (link.innerText || '').replace(/\s+/g, ' ').trim(),
+          display: cs.display,
+          footerWidth: fr.width,
+          width: ar.width,
+          leftGap: ar.left - fr.left,
+          rightGap: fr.right - ar.right,
+        };
+      });
+      const ok = !r.missing && /View All Spaces/i.test(r.text) && r.width >= r.footerWidth - 40
+        && r.leftGap >= 0 && r.leftGap <= 20 && r.rightGap >= 0 && r.rightGap <= 20
+        && r.leftGap < r.footerWidth / 2;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
