@@ -1,6 +1,6 @@
 # Modern Theme UI Findings Ledger
 
-Last updated: 2026-12-26 (v1.2.11 fixes UI-0155, UI-0162 and adds UI-0180–UI-0181; 30 open findings remain from the fresh v1.2.9 audit UI-0148–UI-0179, see `docs/ui-review-2026-12-26.md`; v1.2.9 fixed all prior deep-dive findings UI-0066–UI-0146; comprehensive audit 2026-12-23 fixed UI-0001–UI-0065).
+Last updated: 2026-12-26 (v1.2.12 fixes UI-0151 and adds UI-0182; v1.2.11 fixed UI-0155, UI-0162 and added UI-0180–UI-0181; 29 open findings remain from the fresh v1.2.9 audit UI-0148–UI-0179, see `docs/ui-review-2026-12-26.md`; v1.2.9 fixed all prior deep-dive findings UI-0066–UI-0146; comprehensive audit 2026-12-23 fixed UI-0001–UI-0065).
 
 This is the single list of open, accepted, and fixed UI findings for the Modern Theme. Review passes add new rows here before touching code. New reviews do not re-discover items already in this ledger unless a regression test fails.
 
@@ -10,14 +10,13 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-30 open findings from the 2026-12-26 fresh v1.2.9 audit remain — 0 Critical, 3 High, 10 Medium, 17 Low. Detail and method: `docs/ui-review-2026-12-26.md`.
+29 open findings from the 2026-12-26 fresh v1.2.9 audit remain — 3 High, 9 Medium, 17 Low. Detail and method: `docs/ui-review-2026-12-26.md`.
 
 | ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
 |---|---|---|---|---|---|---|---|
 | UI-0148 | High | open | Marketplace — pagination wrapper + count inside orange updates container | 390/1440 × both | `mt2026-marketplace-more` is inside `.container-module-updates` (`rgb(195,73,10)`); count 1.54:1 light / 3.31:1 dark; `marketplacePagination.js` picks the update card grid | — | — |
 | UI-0149 | High | open | Marketplace — status badges white 12px on Official/Partner/Featured | all widths × both | Official/Partner white on `rgb(144,161,170)` = 2.67:1; Featured white on `rgb(234,88,12)` = 3.56:1 | — | — |
 | UI-0150 | High | open | Sticky Save bar overlaps fixed bottom nav at 768–991px | 768×1024 / 1024×768 light | Bar bottom 1008 overlaps nav 968–1024; Save centre hit-tests `More`; nav z 900 > bar 880; offset only applied ≤767px | — | — |
-| UI-0151 | Medium | open | Space settings active subnav pill | all widths × both | Active pill white on `#ea580c` = 3.55:1 on manage/member/module/security; `.mt2026-space-settings-nav a.active` uses `--color-primary` | — | — |
 | UI-0152 | Medium | open | Dark mode Marketplace warning banner full-brightness yellow slab | dark all widths | `.directory-filters-footer-warning` `rgb(255,193,7)` full width (1058×79 desktop, 322×133 phone) on dark page | — | — |
 | UI-0153 | Medium | open | Module rows clip action buttons at tablet widths | 768×1024, 1024×768 | Space modules Enabled clipped 45px at 768 / 39px at 1024; admin modules action clipped 8px at 768; wrap only ≤767px | — | — |
 | UI-0154 | Medium | open | Theme config tab bar hides Composer on phones | 320/390 | Nav scrollWidth 497 vs 292–362; Composer 5px visible at 390 and 0px at 320; no scroll cue | — | — |
@@ -214,6 +213,8 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 | UI-0162 | 2026-12-26 | `UI-0162` in `tests/playwright/regressions.js` | `f4a90b8`, `6976db3` |
 | UI-0180 | 2026-12-26 | `UI-0180` in `tests/playwright/regressions.js` | `7fc1e83` |
 | UI-0181 | 2026-12-26 | `UI-0181` in `tests/playwright/regressions.js` | `36b9cee` |
+| UI-0151 | 2026-12-26 | `UI-0151` in `tests/playwright/regressions.js` | `9944c4e` |
+| UI-0182 | 2026-12-26 | `UI-0182` in `tests/playwright/regressions.js` | `2024bc2` |
 
 - UI-0001 (High, Mail — New message modal, 320×640, both themes): root cause was HumHub's `<form>` wrapper between `.modal-content` and the modal body, which stopped the column flex layout so the footer was clipped below the dialog. After the fix at 320×640 the body scrolls internally (461px visible, 573px content), the footer ends at 616px inside the 616px dialog, Cancel and Send are in the viewport and hit-testable, Attach Files is reachable by scrolling the body, and Escape closes the modal and returns focus to the opener. 390×844 and 1440×900 unchanged.
 - UI-0005 (Low, Stream reply avatar link, 390×844): reply avatar stays 28×28 visual; an `::after` hit area at -8px gives 44×44 hit coverage with no overlap against visible comment actions. Live: all 9 sampled hit points resolve to the avatar link, no overflow. Regression `UI-0005`.
@@ -358,3 +359,5 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 - UI-0162 (Medium, fixed 2026-12-26 in v1.2.11): Message settings drawer focus stayed on the page body because the first input was a hidden checkbox; opening now focuses the visible close button and close/Escape/backdrop restores focus to the conversation actions trigger (including the chevron icon trigger), not body; regression `UI-0162` (f4a90b8, 6976db3).
 - UI-0180 (High, fixed 2026-12-26 in v1.2.11): On phone profiles the floating Change cover image button overlapped the Actions button at 320px and Change profile photo sat offscreen at x=-30 (clipped, invisible, still a Tab stop); phone upload actions now live in the profile Actions menu and the floating wrappers are hidden, with desktop buttons unchanged; regression `UI-0180` (7fc1e83), `UI-0116` updated.
 - UI-0181 (Medium, fixed 2026-12-26 in v1.2.11): The phone profile tab strip touched the profile card (0px gap) and was inset 12px on each side; the tabs now start 12px below the card and align with the card edges; regression `UI-0181` (36b9cee).
+- UI-0151 (Medium, fixed 2026-12-26 in v1.2.12): The active space-settings subnav pill used `--color-primary` behind white text (3.77:1 on the production green palette, 3.55:1 on staging orange); it now uses `--color-primary-strong` and passes 4.5:1 across Settings/Members/Modules/Security in both themes; regression `UI-0151` (9944c4e).
+- UI-0182 (High, fixed 2026-12-26 in v1.2.12): Profile About category tabs painted the active label with the same `--color-primary-strong` as the filled active background because the global `.nav-link.active` !important rule outranked the white label (1.0:1 light, 3.51:1 dark on the production green palette; also failed on staging orange). The active tab now forces a white label; regression toggles General/Communication `UI-0182` (2024bc2).

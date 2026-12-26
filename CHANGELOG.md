@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.12] - 2026-12-26
+
+### Fixed
+- Profile About category tabs: the selected General/Communication tab now forces its white label on the filled accent background instead of matching the background (green-on-green on the production palette), in both light and dark themes. Regression `UI-0182`.
+- Space settings: the active Settings/Members/Modules/Security pill now uses the darker accent token with white text for AA contrast in both themes. Regression `UI-0151`.
+
 ## [1.2.11] - 2026-12-26
 
 ### Fixed
