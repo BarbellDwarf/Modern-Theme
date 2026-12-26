@@ -1,6 +1,6 @@
 # Modern Theme UI Findings Ledger
 
-Last updated: 2026-12-25 (v1.2.8 batch 1 fixed: UI-0066–0069, 0074, 0075, 0087, 0088, 0095, 0104–0106, 0116, 0125, 0126, 0132; deep-dive review: UI-0066–UI-0146 open, see `docs/ui-review-2026-12-25.md`; comprehensive read-only audit, see `docs/ui-audit-2026-12-23.md`; fix `7001e47`, regression `d4dd074`; Batch B fix `907593a`, regression `cd9dcce`; Batch C fix `095040a`, regression `aa7294e`; Batch D fix `3ba4a13`, regression `18b0d21`; Batch E fix `5b1b975`, regression `d071b70`; Batch F fix `e2f5bc5`, regression `41380ed`; Batch G fix `606dc4a`, regression `3f483b2`; UI-0029 ops gzip fix, regression `e5b250e`; UI-0038 fix `6ff764d`, regression `edf1388`; UI-0039/UI-0040 fixes `3571660`, regressions `0bf4c2f`; UI-0041 fix `b207261`, test `e709ae6`; UI-0042 fix `7e4d385`, test `62b8718`; UI-0043/UI-0044/UI-0045 fixes `1844bd7`, UI-0046 fixes `7fcf17a` `dd50d86`, tests `183525f`; UI-0047 fixes `8dadf8f` `0ae1c1d`, UI-0048/UI-0049/UI-0050 fix `8dadf8f`, tests `ae174cc`; UI-0051 fixes `8bced16` `8e926e6` `c09f414`, tests `e627251` `fe7b8e0` `7894ad4`; UI-0052–UI-0056 fixes `cfb84e2` `e0090e9` `a1dfd21` (tests `94ac13d`); UI-0057–UI-0060 fixes `09d790f` `25d6bff` (tests `ff2d897`, UI-0034 test `35dff10`; UI-0061 fix `30d0f0f`, UI-0062 fix `897a451`, tests `e4e1fd4` `102a395`)).
+Last updated: 2026-12-25 (v1.2.9 fixes all remaining deep-dive findings; v1.2.8 batch 1 fixed: UI-0066–0069, 0074, 0075, 0087, 0088, 0095, 0104–0106, 0116, 0125, 0126, 0132; deep-dive review: UI-0066–UI-0146 open, see `docs/ui-review-2026-12-25.md`; comprehensive read-only audit, see `docs/ui-audit-2026-12-23.md`; fix `7001e47`, regression `d4dd074`; Batch B fix `907593a`, regression `cd9dcce`; Batch C fix `095040a`, regression `aa7294e`; Batch D fix `3ba4a13`, regression `18b0d21`; Batch E fix `5b1b975`, regression `d071b70`; Batch F fix `e2f5bc5`, regression `41380ed`; Batch G fix `606dc4a`, regression `3f483b2`; UI-0029 ops gzip fix, regression `e5b250e`; UI-0038 fix `6ff764d`, regression `edf1388`; UI-0039/UI-0040 fixes `3571660`, regressions `0bf4c2f`; UI-0041 fix `b207261`, test `e709ae6`; UI-0042 fix `7e4d385`, test `62b8718`; UI-0043/UI-0044/UI-0045 fixes `1844bd7`, UI-0046 fixes `7fcf17a` `dd50d86`, tests `183525f`; UI-0047 fixes `8dadf8f` `0ae1c1d`, UI-0048/UI-0049/UI-0050 fix `8dadf8f`, tests `ae174cc`; UI-0051 fixes `8bced16` `8e926e6` `c09f414`, tests `e627251` `fe7b8e0` `7894ad4`; UI-0052–UI-0056 fixes `cfb84e2` `e0090e9` `a1dfd21` (tests `94ac13d`); UI-0057–UI-0060 fixes `09d790f` `25d6bff` (tests `ff2d897`, UI-0034 test `35dff10`; UI-0061 fix `30d0f0f`, UI-0062 fix `897a451`, tests `e4e1fd4` `102a395`)).
 
 This is the single list of open, accepted, and fixed UI findings for the Modern Theme. Review passes add new rows here before touching code. New reviews do not re-discover items already in this ledger unless a regression test fails.
 
@@ -10,77 +10,12 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-65 open after v1.2.8 batch 1 (16 fixed 2026-12-25: UI-0066–0069, 0074, 0075, 0087, 0088, 0095, 0104, 0105, 0106, 0116, 0125, 0126, 0132).
+0 open findings — all 81 rows from the 2026-12-25 deep-dive review are fixed (16 in v1.2.8, 65 in v1.2.9).
 
 Deep-dive review 2026-12-25 (8 area reviews across global chrome, stream/comments, spaces, Messages, calendar, profile/account, admin/theme config, cross-cutting). Detail and method: `docs/ui-review-2026-12-25.md`.
 
 | ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
 |---|---|---|---|---|---|---|---|
-| UI-0070 | Medium | open | People directory — no mobile title/search/filters | 390×844 × both | .mt2026-people-panel (People heading, search, filters) is 0×0 at 390 (_mobile.scss:578 display:none!important); only sr-only H1, Invite button and 52×52 search FAB render. | — | — |
-| UI-0071 | Medium | open | More sheet — View All Spaces not full width | 390×844 × both | 'View All Spaces' renders 149×44 inline-flex left-aligned inside the 390px footer (mobileBottomNav.php:151 btn-block overridden by _mobile-bottom-nav.scss:635 inline-flex). | — | — |
-| UI-0072 | Medium | open | More sheet — both spaces show same default cover | 390×844 × both | Both space rows use default_space image (mobileBottomNav.php:133-139 always takes hasImage() branch); context switcher and /spaces cards show GB/PC initials. | — | — |
-| UI-0073 | Medium | open | Account menu — Appearance appended after Logout | 390×844, 1440×900 × both | Order: Profile, Settings, Administration, Marketplace, Logout, [Messages], Follow system/Light/Dark; mobileHeader.js addAccountExtras() misses a divider and appends without heading; no aria-checked; duplicates moon dropdown/More-sheet appearance and phone Messages. | — | — |
-| UI-0076 | Medium | open | Comment submit — label/aria never applied | 390/320/1440 × light | 0 .mt2026-comment-submit-label elements; 11 .btn-comment-submit icon-only aria-label 'Submit' on load; commentSubmit.js scheduleEnhance re-arms setTimeout(120) every 10–100ms so enhanceAll never fires; manual init() adds labels immediately. | — | — |
-| UI-0077 | Medium | open | Comment edit — Save without visible Cancel | 390/1440 × light | After ⋯→Edit only Save appears; 0 .mt2026-edit-cancel nodes; .comment-cancel-edit-link sits inside the closed ⋯ dropdown; streamEditActions.js handles only post edit forms. | — | — |
-| UI-0078 | Medium | open | Reactions — duplicated pills and mismatched icons | 390/1440 × both | Reacted post shows trigger 'Reacted' (👍) at x153 next to summary '👍 1' at x236; un-reacted trigger is FontAwesome smiley labelled 'React' (reactionPicker.js/_reactions.scss). | — | — |
-| UI-0079 | Medium | open | Stream filter panel — desktop layout on phones | 390×844 × light | Open Filter: .wallFilterPanel x13 y421 w364 h739 bottom 1160 under bottom nav; option rows 14px tall ('I'm involved' 76×14, Created by me 91×14); only mobile rule is margin-bottom (_stream-posts.scss). | — | — |
-| UI-0080 | Medium | open | Post header — clipped author/date at 320 | 320×640 × light | h4 clientWidth 59 vs scrollWidth 79; date link 65 vs 71 ('Rook Q…', 'Dec 19, 202'); ellipsis not visible (cut glyph, missing ·). _stream-posts.scss .wall-entry-header-info / _mobile.scss. | — | — |
-| UI-0081 | Low | open | Post meta — tooltip-only icons | 390×844 × both | Clock 9×11 and users 12×11 glyphs with data-bs-title tooltips + visually-hidden spans; phones show date + two unexplained icons; 'Last updated Oct 27, 2026 - 7:38 PM' duplicates date. | — | — |
-| UI-0082 | Low | open | Stream composer — empty Submit enabled, unlabeled controls | 390/320/1440 × light | #post_submit_button disabled=false on empty editor; upload span.fileinput-button has title only (no role/aria); dropdown toggle named 'Toggle Dropdown'; gear+caret on separate row, wraps at 320. | — | — |
-| UI-0083 | Low | open | Post footer — 'Comments(2)' missing space | 390/1440 × both | Gap between label and .comment-count span is 0px; blockified span swallows leading space from copyPolish.js text(' ('+count+')'). | — | — |
-| UI-0084 | Low | open | Comments — dark cards cut out of post card | 390/1440 × dark | .single-comment background rgb(15,23,42) inside .wall-entry .panel rgb(30,41,59), border equals panel bg; comment composer same; _stream-comments.scss uses --color-bg-primary/--color-border-light. | — | — |
-| UI-0085 | Low | open | Reaction picker — incomplete menu semantics | 390/1440 × light | role=listbox with six plain buttons; focus stays on trigger; trigger lacks aria-expanded (null); Escape only appears to return focus because it never left (reactionPicker.js). | — | — |
-| UI-0086 | Low | open | Comment threads — reply hierarchy inverted | 390×844 × light | Nested reply avatar 28×28 vs parent 25×25; parent ⋯ menu top-right, reply ⋯ inline in action row (y499 vs comment y428) (_stream-comments.scss). | — | — |
-| UI-0089 | Medium | open | Space settings — no subnav/active state/titles | 1440/390 × light | #space-main-menu Stream/Calendar with none active on /space/manage, /security, /member, /module; identical titles/H1s; section titles non-headings. | — | — |
-| UI-0090 | Medium | open | Space settings — gear announced 'Actions' | 1440/390 × light | #space-header-controls-menu > button.dropdown-toggle aria-label='Actions'; spacePolish.js setLabels() only matches a.dropdown-toggle, not button. | — | — |
-| UI-0091 | Medium | open | Chooser search — 'spaces & people' finds no people | 1440 × light | Placeholder 'Search spaces & people...'; query 'Monique' (existing member) returns 'No matches'; 'Pickle' finds Pickleball Club; bindSearch() filters only pre-rendered .context-items. | — | — |
-| UI-0092 | Medium | open | Spaces directory — blank default filter labels | 1440/390 × both | Sort .select2-selection__rendered empty (first option blank) and Status shows placeholder 'Select' while defaults are By Name / Any. | — | — |
-| UI-0093 | Medium | open | Spaces cards — 'Member' chip triggers Leave | 1440 × light | 'Member' is a.btn-outline-accent href '#', no title/aria; click opens Leave Space modal where Leave is btn-primary and Cancel btn-light; no overflow-menu path. | — | — |
-| UI-0094 | Low | open | Space home — featureless default cover slab | 1440 × both | default_banner_*.jpg is 1134×110 uniform #EDEBE8 (HTTP 200) above navy title band; dark filter brightness(.55) keeps flat grey (_spaces.scss). | — | — |
-| UI-0096 | Medium | open | Messages — unknown conversation blank, back lost | 1440/390 × light | /mail/mail/index?id=99999999 returns 200, .mt2026-mail-main-col empty, no .mt2026-mail-shell; at 390 body has mt2026-mail-has-conversation, sidebar hidden, no header/back button — only toast 'The requested resource could not be found.' | — | — |
-| UI-0097 | Medium | open | Messages — empty search state at panel bottom | 390/1440 × light | .mt2026-mail-search-empty-state rect [0,645,390,192] vs search input at y122 (≈480px gap); 1440 687 vs 133; appended after flex:1 #inbox in mailLayout.js updateSearchEmptyState(). | — | — |
-| UI-0098 | Medium | open | Messages — toolbar differs reply vs modal | 1440/390 × light | New message modal focused shows .ProseMirror-menubar (block 280×41 desktop; flex 53px phone); reply composer focused keeps menubar display:none unless Formatting toolbar enabled (mailLayout.js toggleFormattingBar default '0'; _mail-redesign.scss:823). | — | — |
-| UI-0099 | Low | open | Messages — modals pinned top on desktop | 1440×900 × light | Modal dialogs at y12: New message [440,12,560,500], Tags [440,12,560,259], Add participants, Edit subject, Edit message; _mail-redesign.scss:915 margin:12px auto overrides modal topbar offset. | — | — |
-| UI-0100 | Low | open | Messages — modal attachment name 'Toggle Dropdown' | 1440/390 × light | .modal.show .btn-group .dropdown-toggle lacks aria-label/title; exposed name from span.visually-hidden 'Toggle Dropdown'; ariaPolish.js only rewrites .mail-message-form toggles. | — | — |
-| UI-0101 | Low | open | Messages — New message Send always enabled | 1440/390 × light | Modal Send disabled:false with empty Recipients/Message (no required attrs, only select aria-required); reply Send disabled until content via updateReplyButtons(). | — | — |
-| UI-0102 | Low | open | Messages — subject smaller than sidebar heading | 390/1440 × light | #mail-conversation-header h1 16px/650 vs .mt2026-mail-sidebar-title 20px/700 (_mail-redesign.scss:496). | — | — |
-| UI-0103 | Low | open | Messages — attachment caret 30px split button | 1440 × light | .richtext-create-buttons: fileinput-button 40×40 + dropdown-toggle 30×40 showing only caret (::after); forced width in _mail-redesign.scss:854-874; menu has audio/image/video entries. | — | — |
-| UI-0107 | Medium | open | Time picker — covers fields, field click inert | 1440/390/320 × light | Widget y293 h128 overlaps Start Time field y293 h40 (1440); 390 y291 h148; meridian scrollWidth 24 vs client 21; field click does nothing except 34px clock addon. | — | — |
-| UI-0108 | Medium | open | Calendar — view switch below grid | 390/320 × light | Month y669, Week y1401, Day y1383 at 390; Month y838 at 320 (>640); space 390 y838; calendarPolish.js only relocates the create button. | — | — |
-| UI-0109 | Medium | open | Calendar — hidden form labels | 1440/390 × light | Create Event: Title/Color labels display:none (0×0); Time Zone row d-none; title relies on placeholder (aria-required only); colour swatch 44×40 unlabelled. | — | — |
-| UI-0110 | Medium | open | Calendar — false Filter 1 badge / danger Reset | 1440/390 × light | Default Entire Network (data-view-mode=network): badge 'Filters 1', red Reset visible; countActiveFilters compares viewMode to 'mycalendars' as a filter; clears at My Calendars (calendarPolish.js:132). | — | — |
-| UI-0111 | Medium | open | Calendar — developer strings as select names | 390/1440 × light | aria-labels: View→'View Mode', Show only→'Show', Event types→'Select items', target→'Content Container Id'; type picker opens with 'Please enter at least 2 character' (min-length 2, empty default results). | — | — |
-| UI-0112 | Medium | open | Event detail — dialog has no accessible name | 1440/390/320 × both | role=dialog aria-modal=true, aria-labelledby null, aria-label null, no .modal-title; header only close button (5 viewports). | — | — |
-| UI-0113 | Medium | open | Calendar — white grid borders in dark | 390/1440 × dark | .fc-day/.fc-day-header borders rgb(238,238,238) on panel rgb(30,41,59); no dark override in _calendar.scss. | — | — |
-| UI-0114 | Medium | open | Calendar — legend colours don't match events | 1440/390 × both | Legend swatch #59d6e4 = Birthday/default event colour and Main Church Service; Baptism #a34900 vs nearest legend #bd5500; #calendarentry-color #59d6e4. | — | — |
-| UI-0115 | Low | open | Calendar settings — edit calendar fields | 390/1440 × light | Edit calendar hides Color/Title labels; title disabled without explanation (Event); only colour editable despite 'manage and disable' copy; Event and Birthday both #59d6e4. | — | — |
-| UI-0117 | Medium | open | Profile — initials wrap/clip on phones | 390/320 × both | 56×56 avatar container; .mt2026-profile-initials 14×56 at x65 (17.5px), two lines; 1440 150×150 single line (_spaces.scss:338, _polish.scss:193). | — | — |
-| UI-0118 | Medium | open | Account modules — Calendar Enabled clipped | 390/320 × light | Enabled button x306 w93 at 390 (right 399 > 390), x271 at 320 (364 > 320); inside .modules-group clipped by .container.gx-0.overflow-x-hidden; overflow reported 0. | — | — |
-| UI-0119 | Medium | open | Other profiles — Message hidden in gear menu | 1440/390 × both | Only header action is 61×44 aria-label 'Actions' gear; menu has Edit (admin) + 'Send message'; no visible Message/Follow button. | — | — |
-| UI-0120 | Medium | open | Account tabs — overflow hides Security/Danger | 390/320 × both | Tabs strip 563px in 346px (390) / 276px (320) wrapper; shows Profile/Change Username/Change Email + cut 4th; Change Password scrolls to x=-189 hiding first two; no scroll cue (_nav.scss:60). | — | — |
-| UI-0121 | Medium | open | Account forms — Save only at bottom | 390/1440 × both | 390×844 Save y: profile 1611, E-Mail Summaries 1781, Notifications 2936; 1440×900 y 1219/1201/1257 (below fold); no sticky save bar. | — | — |
-| UI-0122 | Medium | open | E-Mail Summaries — controls active at Never | 1440/390 × light | Interval value 0 (Never) but 12 activities[] checkboxes and both limitSpacesMode radios enabled and neither selected. | — | — |
-| UI-0123 | Medium | open | Profile About — double-indented rows on phone | 390/320 × both | panel content x34, .profile-item x46, label/value x62 (width 266; 196 at 320); _mobile.scss:1137 item padding; label reset only ≥992. | — | — |
-| UI-0124 | Medium | open | Account — conflicting labels/titles/states | 1440/390 × both | 'Settings' and 'Edit account' both → /user/account/edit; Profile stays selected during password/delete edits; several pages titled 'My Account'; /dark-mode/user shows 'Account Settings' + Basic Settings intro (pageIdentity.js gaps). | — | — |
-| UI-0127 | Medium | open | Theme config — palette applies in one tap, no undo | 390/1440 × light | Each of 11 'Apply Palette' buttons posts palette; ConfigController.php:113-125 writes all colours + Module::rebuildThemeCss() + cache flush; no confirm/undo; 11 stacked on phone. | — | — |
-| UI-0128 | Medium | open | Theme config — indistinguishable Apply Palette buttons | 1440/390 × light | 11 enabled buttons named 'Apply Palette' (no palette name); current palette only disabled 'Currently Active' button; swatches title-only spans; active card marked only by .active class/visual badge (views/config/index.php:71,93). | — | — |
-| UI-0129 | Medium | open | Theme config — duplicate People label fields | 390/1440 × light | 'People label' in Mobile Navigation (maxlength 24) and '"People" tab label' in Navigation Labels (maxlength 40) write the same setting (ConfigController.php:48,67); both show 'Directory'. | — | — |
-| UI-0130 | Medium | open | Theme config — save jumps to top | 390 × light | Every handler redirects to /modern-theme/config with no fragment; 390 document 5376px, last Save y≈5066, saved from scrollY 4532 → top. | — | — |
-| UI-0131 | Medium | open | Theme config — five forms stacked, no tabs | 390/1440 × both | Five independent forms + 1 H1 + 16 buttons; palette grid 12 cards ×187px = 2246px of the 5376px phone page; 18 primary controls; no section nav (views/config/index.php). | — | — |
-| UI-0133 | Medium | open | Admin lists — green create CTAs vs orange actions | 1440/390 × light | 'Add new user' / 'Create new group' rgb(15,114,52) btn-success beside Export/primary rgb(195,73,10); views/admin/views/user/list.php:25 Button::success; group/space core btn-success. | — | — |
-| UI-0134 | Medium | open | Admin modules — rows stack controls 225px tall | 390×844 × light | Row 1 225px: Configure 82×44 at y718, gear 44×44 at y770 (column) though both fit 344px card; 10 modules → 3649px page (_admin-layout.scss:420; :599 already row for .space-content). | — | — |
-| UI-0135 | Medium | open | Theme config — Active badge 10px | 1440/390 × light | <span class='label label-primary' style='font-size:10px;'>Active</span>; computed 10px (DESIGN.md §3 min 12px). | — | — |
-| UI-0136 | Low | open | Theme config — unlabeled current colour well | 390/1440 × light | Five 22px swatches with title-only labels, legend detached, active palette never named; active card 5th at y≈1206 on 390 (views/config/index.php:48). | — | — |
-| UI-0137 | Low | open | Theme config — section titles not headings | 1440/390 × light | Five section titles are <strong> inside .panel-heading; heading outline = H1 'Modern Theme Settings' + sidebar H2 only. | — | — |
-| UI-0138 | Low | open | Admin menu — missing aria-current | 1440/390 × light | Active #admin-menu links lack aria-current='page' on user/list, group, module/list, setting/design, information/about; only /admin/space and /modern-theme/config expose it. | — | — |
-| UI-0139 | Medium | open | Tokens — rem spacing/radius off the grid | all routes × both | Root 14px: --radius-lg .75rem → cards 10.5px; btn-sm 3.5px; form-control padding 7px/10.5px, radius 7px; panel-body 17.5/21px (variables.scss:135-168, _root.scss:104-148). | — | — |
-| UI-0140 | Medium | open | Typography — 539 nodes off type scale | 16 routes × both | 539 visible text nodes outside 12–48 scale (13px on 14/16 routes; marketplace 324; dashboard 53 incl 15px authors/10px initials; admin labels 12.25px; config h1 21px). | — | — |
-| UI-0141 | Medium | open | Marketplace — dark card interiors stay #222 | 390/1440 × dark | 124 .card.card-module: shell rgb(30,41,59) with .card-header/body/footer rgb(34,34,34) (372 surfaces); --bs-card-bg #ffffff; theme.css .card-module .card-panel>div resolves --hh-background-color-main #222. | — | — |
-| UI-0142 | Medium | open | Marketplace — 124 modules on one page | 390/1440 × both | 124 .card-module, no pagination/lazy-load: 16,092px at 1440, 54,555px docH at 390; 282 buttons, 129 primary (65 Install, 11 Learn more, 3 Buy). | — | — |
-| UI-0143 | Medium | open | Repeated accessible names across lists | 390/1440 × both | 123 'Module options' + 65 'Install' (/marketplace/browse), 14 'Export options' (/admin/user), 12 'Apply Palette' (/modern-theme/config); names exist but omit the item. | — | — |
-| UI-0144 | Medium | open | Directory autofocus steals first Tab | 1440 × both | activeElement on load = #spacedirectoryfilters-keyword / #peoplefilters-keyword / #modulefilters-keyword; first Tab lands in filters; contextSwitcher.js:362 blurs only <992px. | — | — |
-| UI-0145 | Medium | open | Messages — heading order on desktop | 1440 × both | Inbox rows emit h4[aria-level=2]/h5[aria-level=3] before the only H1 (conversation subject) later in DOM; heading list starts level 2 (mail inbox previews). | — | — |
-| UI-0146 | Low | open | Checkboxes — 24px tap targets | 390 × both | 11 inputs on /activity/user and 2 on /admin/setting/advanced measure 24×24; label.form-check-label[for] doesn't wrap input; hit test at ±14/20px misses. | — | — |
 
 ## Accepted (do not re-open without new evidence)
 
@@ -181,6 +116,71 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 | UI-0125 | 2026-12-25 | `UI-0125` in `tests/playwright/regressions.js` | `c810ff6` |
 | UI-0126 | 2026-12-25 | `UI-0126` in `tests/playwright/regressions.js` | `14c6ce3` |
 | UI-0132 | 2026-12-25 | `UI-0132` in `tests/playwright/regressions.js` | `b8acbcb` |
+| UI-0070 | 2026-12-25 | `UI-0070` in `tests/playwright/regressions.js` | `b362be2` |
+| UI-0071 | 2026-12-25 | `UI-0071` in `tests/playwright/regressions.js` | `fc1f99d` |
+| UI-0072 | 2026-12-25 | `UI-0072` in `tests/playwright/regressions.js` | `dce84ba` |
+| UI-0073 | 2026-12-25 | `UI-0073` in `tests/playwright/regressions.js` | `ca6c8b5` |
+| UI-0076 | 2026-12-25 | `UI-0076` in `tests/playwright/regressions.js` | `ba90000` |
+| UI-0077 | 2026-12-25 | `UI-0077` in `tests/playwright/regressions.js` | `0438721` |
+| UI-0078 | 2026-12-25 | `UI-0078` in `tests/playwright/regressions.js` | `47cf1c7` |
+| UI-0079 | 2026-12-25 | `UI-0079` in `tests/playwright/regressions.js` | `5337070` |
+| UI-0080 | 2026-12-25 | `UI-0080` in `tests/playwright/regressions.js` | `0e21062` |
+| UI-0081 | 2026-12-25 | `UI-0081` in `tests/playwright/regressions.js` | `1443a38` |
+| UI-0082 | 2026-12-25 | `UI-0082` in `tests/playwright/regressions.js` | `f340f0e` |
+| UI-0083 | 2026-12-25 | `UI-0083` in `tests/playwright/regressions.js` | `7a7382e` |
+| UI-0084 | 2026-12-25 | `UI-0084` in `tests/playwright/regressions.js` | `62b12eb` |
+| UI-0085 | 2026-12-25 | `UI-0085` in `tests/playwright/regressions.js` | `5ee51a0` |
+| UI-0086 | 2026-12-25 | `UI-0086` in `tests/playwright/regressions.js` | `e53cabf` |
+| UI-0089 | 2026-12-25 | `UI-0089` in `tests/playwright/regressions.js` | `55946ca` |
+| UI-0090 | 2026-12-25 | `UI-0090` in `tests/playwright/regressions.js` | `65bf699` |
+| UI-0091 | 2026-12-25 | `UI-0091` in `tests/playwright/regressions.js` | `7fd6492` |
+| UI-0092 | 2026-12-25 | `UI-0092` in `tests/playwright/regressions.js` | `bfd3a81` |
+| UI-0093 | 2026-12-25 | `UI-0093` in `tests/playwright/regressions.js` | `988238a` |
+| UI-0094 | 2026-12-25 | `UI-0094` in `tests/playwright/regressions.js` | `a981889` |
+| UI-0096 | 2026-12-25 | `UI-0096` in `tests/playwright/regressions.js` | `5a6b1fc` |
+| UI-0097 | 2026-12-25 | `UI-0097` in `tests/playwright/regressions.js` | `52069de` |
+| UI-0098 | 2026-12-25 | `UI-0098` in `tests/playwright/regressions.js` | `1a99022` |
+| UI-0099 | 2026-12-25 | `UI-0099` in `tests/playwright/regressions.js` | `9afca7b` |
+| UI-0100 | 2026-12-25 | `UI-0100` in `tests/playwright/regressions.js` | `062fcff` |
+| UI-0101 | 2026-12-25 | `UI-0101` in `tests/playwright/regressions.js` | `032c970` |
+| UI-0102 | 2026-12-25 | `UI-0102` in `tests/playwright/regressions.js` | `cf79c9a` |
+| UI-0103 | 2026-12-25 | `UI-0103` in `tests/playwright/regressions.js` | `8b21bb9` |
+| UI-0107 | 2026-12-25 | `UI-0107` in `tests/playwright/regressions.js` | `3bfaeee` |
+| UI-0108 | 2026-12-25 | `UI-0108` in `tests/playwright/regressions.js` | `1cb6a5f` |
+| UI-0109 | 2026-12-25 | `UI-0109` in `tests/playwright/regressions.js` | `9566d8e` |
+| UI-0110 | 2026-12-25 | `UI-0110` in `tests/playwright/regressions.js` | `dc02505` |
+| UI-0111 | 2026-12-25 | `UI-0111` in `tests/playwright/regressions.js` | `809fece` |
+| UI-0112 | 2026-12-25 | `UI-0112` in `tests/playwright/regressions.js` | `cd776b6` |
+| UI-0113 | 2026-12-25 | `UI-0113` in `tests/playwright/regressions.js` | `01721c5` |
+| UI-0114 | 2026-12-25 | `UI-0114` in `tests/playwright/regressions.js` | `9cc9fee` |
+| UI-0115 | 2026-12-25 | `UI-0115` in `tests/playwright/regressions.js` | `aef5286` |
+| UI-0117 | 2026-12-25 | `UI-0117` in `tests/playwright/regressions.js` | `2a5534c` |
+| UI-0118 | 2026-12-25 | `UI-0118` in `tests/playwright/regressions.js` | `40cead2` |
+| UI-0119 | 2026-12-25 | `UI-0119` in `tests/playwright/regressions.js` | `2a26a08` |
+| UI-0120 | 2026-12-25 | `UI-0120` in `tests/playwright/regressions.js` | `cad1179` |
+| UI-0121 | 2026-12-25 | `UI-0121` in `tests/playwright/regressions.js` | `09f1831` |
+| UI-0122 | 2026-12-25 | `UI-0122` in `tests/playwright/regressions.js` | `f15381a` |
+| UI-0123 | 2026-12-25 | `UI-0123` in `tests/playwright/regressions.js` | `d5b1c73` |
+| UI-0124 | 2026-12-25 | `UI-0124` in `tests/playwright/regressions.js` | `e92f511` |
+| UI-0127 | 2026-12-25 | `UI-0127` in `tests/playwright/regressions.js` | `8a02df1` |
+| UI-0128 | 2026-12-25 | `UI-0128` in `tests/playwright/regressions.js` | `312162b` |
+| UI-0129 | 2026-12-25 | `UI-0129` in `tests/playwright/regressions.js` | `1422acf` |
+| UI-0130 | 2026-12-25 | `UI-0130` in `tests/playwright/regressions.js` | `8a02df1` |
+| UI-0131 | 2026-12-25 | `UI-0131` in `tests/playwright/regressions.js` | `c323a14` |
+| UI-0133 | 2026-12-25 | `UI-0133` in `tests/playwright/regressions.js` | `b6a64bb` |
+| UI-0134 | 2026-12-25 | `UI-0134` in `tests/playwright/regressions.js` | `bd601da` |
+| UI-0135 | 2026-12-25 | `UI-0135` in `tests/playwright/regressions.js` | `d3ead89` |
+| UI-0136 | 2026-12-25 | `UI-0136` in `tests/playwright/regressions.js` | `266a209` |
+| UI-0137 | 2026-12-25 | `UI-0137` in `tests/playwright/regressions.js` | `784ee55` |
+| UI-0138 | 2026-12-25 | `UI-0138` in `tests/playwright/regressions.js` | `d63b9e6` |
+| UI-0139 | 2026-12-25 | `UI-0139` in `tests/playwright/regressions.js` | `7fd6492` |
+| UI-0140 | 2026-12-25 | `UI-0140` in `tests/playwright/regressions.js` | `7fd6492` |
+| UI-0141 | 2026-12-25 | `UI-0141` in `tests/playwright/regressions.js` | `fb13f7d` |
+| UI-0142 | 2026-12-25 | `UI-0142` in `tests/playwright/regressions.js` | `0617ba2` |
+| UI-0143 | 2026-12-25 | `UI-0143` in `tests/playwright/regressions.js` | `7cb94f1` |
+| UI-0144 | 2026-12-25 | `UI-0144` in `tests/playwright/regressions.js` | `fc31c73` |
+| UI-0145 | 2026-12-25 | `UI-0145` in `tests/playwright/regressions.js` | `bfc210c` |
+| UI-0146 | 2026-12-25 | `UI-0146` in `tests/playwright/regressions.js` | `9843909` |
 
 - UI-0001 (High, Mail — New message modal, 320×640, both themes): root cause was HumHub's `<form>` wrapper between `.modal-content` and the modal body, which stopped the column flex layout so the footer was clipped below the dialog. After the fix at 320×640 the body scrolls internally (461px visible, 573px content), the footer ends at 616px inside the 616px dialog, Cancel and Send are in the viewport and hit-testable, Attach Files is reachable by scrolling the body, and Escape closes the modal and returns focus to the opener. 390×844 and 1440×900 unchanged.
 - UI-0005 (Low, Stream reply avatar link, 390×844): reply avatar stays 28×28 visual; an `::after` hit area at -8px gives 44×44 hit coverage with no overlap against visible comment actions. Live: all 9 sampled hit points resolve to the avatar link, no overflow. Regression `UI-0005`.
@@ -255,3 +255,68 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 - UI-0125 (High, fixed 2026-12-25): Admin grids: "Export options" label scoped to the page-level export control; row action menus labelled User actions / Group actions / Space actions / Row actions.
 - UI-0126 (High, fixed 2026-12-25): Appearance presets: clicking a preset only fills the colour fields (no `data-theme` / localStorage write); localStorage preview is not applied on the design page and Save is what persists.
 - UI-0132 (Medium, fixed 2026-12-25): Appearance page: the injected `#moderntheme-palette-switcher` row is no longer rendered on `/admin/setting/design`, so the admin layout is no longer pushed down 44px.
+- UI-0070 (Medium, fixed 2026-12-25 in v1.2.9): People directory — no mobile title/search/filters — fixed; regression `UI-0070` (b362be2).
+- UI-0071 (Medium, fixed 2026-12-25 in v1.2.9): More sheet — View All Spaces not full width — fixed; regression `UI-0071` (fc1f99d).
+- UI-0072 (Medium, fixed 2026-12-25 in v1.2.9): More sheet — both spaces show same default cover — fixed; regression `UI-0072` (dce84ba).
+- UI-0073 (Medium, fixed 2026-12-25 in v1.2.9): Account menu — Appearance appended after Logout — fixed; regression `UI-0073` (ca6c8b5).
+- UI-0076 (Medium, fixed 2026-12-25 in v1.2.9): Comment submit — label/aria never applied — fixed; regression `UI-0076` (ba90000).
+- UI-0077 (Medium, fixed 2026-12-25 in v1.2.9): Comment edit — Save without visible Cancel — fixed; regression `UI-0077` (0438721).
+- UI-0078 (Medium, fixed 2026-12-25 in v1.2.9): Reactions — duplicated pills and mismatched icons — fixed; regression `UI-0078` (47cf1c7).
+- UI-0079 (Medium, fixed 2026-12-25 in v1.2.9): Stream filter panel — desktop layout on phones — fixed; regression `UI-0079` (5337070).
+- UI-0080 (Medium, fixed 2026-12-25 in v1.2.9): Post header — clipped author/date at 320 — fixed; regression `UI-0080` (0e21062).
+- UI-0081 (Low, fixed 2026-12-25 in v1.2.9): Post meta — tooltip-only icons — fixed; regression `UI-0081` (1443a38).
+- UI-0082 (Low, fixed 2026-12-25 in v1.2.9): Stream composer — empty Submit enabled, unlabeled controls — fixed; regression `UI-0082` (f340f0e).
+- UI-0083 (Low, fixed 2026-12-25 in v1.2.9): Post footer — 'Comments(2)' missing space — fixed; regression `UI-0083` (7a7382e).
+- UI-0084 (Low, fixed 2026-12-25 in v1.2.9): Comments — dark cards cut out of post card — fixed; regression `UI-0084` (62b12eb).
+- UI-0085 (Low, fixed 2026-12-25 in v1.2.9): Reaction picker — incomplete menu semantics — fixed; regression `UI-0085` (5ee51a0).
+- UI-0086 (Low, fixed 2026-12-25 in v1.2.9): Comment threads — reply hierarchy inverted — fixed; regression `UI-0086` (e53cabf).
+- UI-0089 (Medium, fixed 2026-12-25 in v1.2.9): Space settings — no subnav/active state/titles — fixed; regression `UI-0089` (55946ca).
+- UI-0090 (Medium, fixed 2026-12-25 in v1.2.9): Space settings — gear announced 'Actions' — fixed; regression `UI-0090` (65bf699).
+- UI-0091 (Medium, fixed 2026-12-25 in v1.2.9): Chooser search — 'spaces & people' finds no people — fixed; regression `UI-0091` (7fd6492).
+- UI-0092 (Medium, fixed 2026-12-25 in v1.2.9): Spaces directory — blank default filter labels — fixed; regression `UI-0092` (bfd3a81).
+- UI-0093 (Medium, fixed 2026-12-25 in v1.2.9): Spaces cards — 'Member' chip triggers Leave — fixed; regression `UI-0093` (988238a).
+- UI-0094 (Low, fixed 2026-12-25 in v1.2.9): Space home — featureless default cover slab — fixed; regression `UI-0094` (a981889).
+- UI-0096 (Medium, fixed 2026-12-25 in v1.2.9): Messages — unknown conversation blank, back lost — fixed; regression `UI-0096` (5a6b1fc).
+- UI-0097 (Medium, fixed 2026-12-25 in v1.2.9): Messages — empty search state at panel bottom — fixed; regression `UI-0097` (52069de).
+- UI-0098 (Medium, fixed 2026-12-25 in v1.2.9): Messages — toolbar differs reply vs modal — fixed; regression `UI-0098` (1a99022).
+- UI-0099 (Low, fixed 2026-12-25 in v1.2.9): Messages — modals pinned top on desktop — fixed; regression `UI-0099` (9afca7b).
+- UI-0100 (Low, fixed 2026-12-25 in v1.2.9): Messages — modal attachment name 'Toggle Dropdown' — fixed; regression `UI-0100` (062fcff).
+- UI-0101 (Low, fixed 2026-12-25 in v1.2.9): Messages — New message Send always enabled — fixed; regression `UI-0101` (032c970).
+- UI-0102 (Low, fixed 2026-12-25 in v1.2.9): Messages — subject smaller than sidebar heading — fixed; regression `UI-0102` (cf79c9a).
+- UI-0103 (Low, fixed 2026-12-25 in v1.2.9): Messages — attachment caret 30px split button — fixed; regression `UI-0103` (8b21bb9).
+- UI-0107 (Medium, fixed 2026-12-25 in v1.2.9): Time picker — covers fields, field click inert — fixed; regression `UI-0107` (3bfaeee).
+- UI-0108 (Medium, fixed 2026-12-25 in v1.2.9): Calendar — view switch below grid — fixed; regression `UI-0108` (1cb6a5f).
+- UI-0109 (Medium, fixed 2026-12-25 in v1.2.9): Calendar — hidden form labels — fixed; regression `UI-0109` (9566d8e).
+- UI-0110 (Medium, fixed 2026-12-25 in v1.2.9): Calendar — false Filter 1 badge / danger Reset — fixed; regression `UI-0110` (dc02505).
+- UI-0111 (Medium, fixed 2026-12-25 in v1.2.9): Calendar — developer strings as select names — fixed; regression `UI-0111` (809fece).
+- UI-0112 (Medium, fixed 2026-12-25 in v1.2.9): Event detail — dialog has no accessible name — fixed; regression `UI-0112` (cd776b6).
+- UI-0113 (Medium, fixed 2026-12-25 in v1.2.9): Calendar — white grid borders in dark — fixed; regression `UI-0113` (01721c5).
+- UI-0114 (Medium, fixed 2026-12-25 in v1.2.9): Calendar — legend colours don't match events — fixed; regression `UI-0114` (9cc9fee).
+- UI-0115 (Low, fixed 2026-12-25 in v1.2.9): Calendar settings — edit calendar fields — fixed; regression `UI-0115` (aef5286).
+- UI-0117 (Medium, fixed 2026-12-25 in v1.2.9): Profile — initials wrap/clip on phones — fixed; regression `UI-0117` (2a5534c).
+- UI-0118 (Medium, fixed 2026-12-25 in v1.2.9): Account modules — Calendar Enabled clipped — fixed; regression `UI-0118` (40cead2).
+- UI-0119 (Medium, fixed 2026-12-25 in v1.2.9): Other profiles — Message hidden in gear menu — fixed; regression `UI-0119` (2a26a08).
+- UI-0120 (Medium, fixed 2026-12-25 in v1.2.9): Account tabs — overflow hides Security/Danger — fixed; regression `UI-0120` (cad1179).
+- UI-0121 (Medium, fixed 2026-12-25 in v1.2.9): Account forms — Save only at bottom — fixed; regression `UI-0121` (09f1831).
+- UI-0122 (Medium, fixed 2026-12-25 in v1.2.9): E-Mail Summaries — controls active at Never — fixed; regression `UI-0122` (f15381a).
+- UI-0123 (Medium, fixed 2026-12-25 in v1.2.9): Profile About — double-indented rows on phone — fixed; regression `UI-0123` (d5b1c73).
+- UI-0124 (Medium, fixed 2026-12-25 in v1.2.9): Account — conflicting labels/titles/states — fixed; regression `UI-0124` (e92f511).
+- UI-0127 (Medium, fixed 2026-12-25 in v1.2.9): Theme config — palette applies in one tap, no undo — fixed; regression `UI-0127` (8a02df1).
+- UI-0128 (Medium, fixed 2026-12-25 in v1.2.9): Theme config — indistinguishable Apply Palette buttons — fixed; regression `UI-0128` (312162b).
+- UI-0129 (Medium, fixed 2026-12-25 in v1.2.9): Theme config — duplicate People label fields — fixed; regression `UI-0129` (1422acf).
+- UI-0130 (Medium, fixed 2026-12-25 in v1.2.9): Theme config — save jumps to top — fixed; regression `UI-0130` (8a02df1).
+- UI-0131 (Medium, fixed 2026-12-25 in v1.2.9): Theme config — five forms stacked, no tabs — fixed; regression `UI-0131` (c323a14).
+- UI-0133 (Medium, fixed 2026-12-25 in v1.2.9): Admin lists — green create CTAs vs orange actions — fixed; regression `UI-0133` (b6a64bb).
+- UI-0134 (Medium, fixed 2026-12-25 in v1.2.9): Admin modules — rows stack controls 225px tall — fixed; regression `UI-0134` (bd601da).
+- UI-0135 (Medium, fixed 2026-12-25 in v1.2.9): Theme config — Active badge 10px — fixed; regression `UI-0135` (d3ead89).
+- UI-0136 (Low, fixed 2026-12-25 in v1.2.9): Theme config — unlabeled current colour well — fixed; regression `UI-0136` (266a209).
+- UI-0137 (Low, fixed 2026-12-25 in v1.2.9): Theme config — section titles not headings — fixed; regression `UI-0137` (784ee55).
+- UI-0138 (Low, fixed 2026-12-25 in v1.2.9): Admin menu — missing aria-current — fixed; regression `UI-0138` (d63b9e6).
+- UI-0139 (Medium, fixed 2026-12-25 in v1.2.9): Tokens — rem spacing/radius off the grid — fixed; regression `UI-0139` (7fd6492).
+- UI-0140 (Medium, fixed 2026-12-25 in v1.2.9): Typography — 539 nodes off type scale — fixed; regression `UI-0140` (7fd6492).
+- UI-0141 (Medium, fixed 2026-12-25 in v1.2.9): Marketplace — dark card interiors stay #222 — fixed; regression `UI-0141` (fb13f7d).
+- UI-0142 (Medium, fixed 2026-12-25 in v1.2.9): Marketplace — 124 modules on one page — fixed; regression `UI-0142` (0617ba2).
+- UI-0143 (Medium, fixed 2026-12-25 in v1.2.9): Repeated accessible names across lists — fixed; regression `UI-0143` (7cb94f1).
+- UI-0144 (Medium, fixed 2026-12-25 in v1.2.9): Directory autofocus steals first Tab — fixed; regression `UI-0144` (fc31c73).
+- UI-0145 (Medium, fixed 2026-12-25 in v1.2.9): Messages — heading order on desktop — fixed; regression `UI-0145` (bfc210c).
+- UI-0146 (Low, fixed 2026-12-25 in v1.2.9): Checkboxes — 24px tap targets — fixed; regression `UI-0146` (9843909).
