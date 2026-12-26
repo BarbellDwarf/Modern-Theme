@@ -5099,4 +5099,63 @@ module.exports = [
       return { ok, detail: JSON.stringify({ usedRoute, r }) };
     },
   },
+  {
+    id: 'UI-0080',
+    route: '/dashboard',
+    widths: [320],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForSelector('.wall-entry-header', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(1300);
+      const r = await page.evaluate(() => {
+        const header = Array.from(document.querySelectorAll('.wall-entry-header')).find((el) => {
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return el.querySelector('.wall-entry-header-info') && b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        });
+        if (!header) return { missing: true };
+        const info = header.querySelector('.wall-entry-header-info');
+        const author = info.querySelector('h4 a[href^="/u/"], h4 a');
+        const time = info.querySelector('time, .time');
+        const dateLink = time ? (time.closest('a') || time) : null;
+        const infoEl = (el) => {
+          if (!el) return null;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return {
+            text: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+            sw: el.scrollWidth,
+            cw: el.clientWidth,
+            overflow: cs.overflow,
+            overflowX: cs.overflowX,
+            textOverflow: cs.textOverflow,
+            title: el.getAttribute('title') || '',
+            fontSize: cs.fontSize,
+            visible: b.width > 0 && b.height > 0,
+          };
+        };
+        return {
+          author: infoEl(author),
+          time: infoEl(time),
+          dateLink: infoEl(dateLink),
+          headerOverflow: header.scrollWidth > header.clientWidth + 1,
+          infoOverflow: info.scrollWidth > info.clientWidth + 1,
+          pageOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+        };
+      });
+      if (r.missing) return { ok: false, detail: JSON.stringify(r) };
+      const fits = (el) => !!el && el.visible && (
+        el.sw <= el.cw + 1
+        || (/ellipsis/.test(el.textOverflow) && /hidden|clip/.test(el.overflow + ' ' + el.overflowX))
+      );
+      const authorOk = fits(r.author) && !!r.author
+        && r.author.text.length > 0
+        && !/…/.test(r.author.text)
+        && r.author.fontSize === '16px';
+      const timeOk = fits(r.time) && fits(r.dateLink) && !!r.time && /2026/.test(r.time.text);
+      const ok = authorOk && timeOk && !r.headerOverflow && !r.pageOverflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
