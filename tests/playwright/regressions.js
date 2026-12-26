@@ -4819,7 +4819,7 @@ module.exports = [
           const active = document.activeElement;
           return {
             id: active && active.id ? active.id : '',
-            isFilter: !!active && (ids.includes(active.id) || !!(active.closest && active.closest('#' + ids.join(', # ')))),
+            isFilter: !!active && (ids.includes(active.id) || !!(active.closest && active.closest(ids.map((id) => '#' + id).join(', ')))),
           };
         }, filterIds);
         if (after.isFilter) failures.push('afterTab:' + route);
