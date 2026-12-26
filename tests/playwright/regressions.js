@@ -7827,4 +7827,77 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0182',
+    route: '/u/river.mora/about',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/river.mora/about');
+      await page.waitForSelector('#user-profile-about #tabs .nav-link', { timeout: 15000 });
+      await page.waitForTimeout(300);
+      const inspect = async () => page.evaluate(() => {
+        const parse = (value) => {
+          const s = String(value || '').trim();
+          let m = s.match(/^rgba?\(([^)]+)\)$/);
+          if (m) {
+            const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+            return p.length >= 3 ? [p[0], p[1], p[2], p.length > 3 ? p[3] : 1] : null;
+          }
+          m = s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/);
+          if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] !== undefined ? Number(m[4]) : 1];
+          if (s === 'transparent') return [0, 0, 0, 0];
+          return null;
+        };
+        const blend = (top, bottom) => {
+          const a = top[3];
+          return [0, 1, 2].map((i) => top[i] * a + bottom[i] * (1 - a));
+        };
+        const opaqueBg = (el) => {
+          const layers = [];
+          let node = el;
+          while (node && node !== document.documentElement) {
+            const bg = parse(getComputedStyle(node).backgroundColor);
+            if (bg && bg[3] > 0) layers.push(bg);
+            node = node.parentElement;
+          }
+          const bodyBg = parse(getComputedStyle(document.body).backgroundColor);
+          let out = bodyBg && bodyBg[3] > 0 ? bodyBg.slice(0, 3) : [255, 255, 255];
+          for (let i = layers.length - 1; i >= 0; i -= 1) {
+            const layer = layers[i];
+            if (layer[3] >= 0.99) out = layer.slice(0, 3);
+            else out = blend(layer, out);
+          }
+          return 'rgb(' + out.map((v) => Math.round(v)).join(', ') + ')';
+        };
+        const tab = document.querySelector('#user-profile-about #tabs .nav-link.active');
+        if (!tab) return { missing: true };
+        const cs = getComputedStyle(tab);
+        const rect = tab.getBoundingClientRect();
+        return {
+          text: (tab.textContent || '').replace(/\s+/g, ' ').trim(),
+          color: cs.color,
+          background: opaqueBg(tab),
+          visible: cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0,
+        };
+      });
+      const ratio = (x) => {
+        const fg = x && !x.missing ? parseCssColor(x.color) : null;
+        const bg = x && !x.missing ? parseCssColor(x.background) : null;
+        return fg && bg ? Math.round(cssContrast(fg, bg) * 100) / 100 : 0;
+      };
+      const first = await inspect();
+      const firstContrast = ratio(first);
+      const firstOk = !first.missing && first.visible && firstContrast >= 4.5;
+      await page.locator('#user-profile-about #tabs .nav-link').filter({ hasText: 'Communication' }).first().click();
+      await page.waitForTimeout(300);
+      const second = await inspect();
+      const secondContrast = ratio(second);
+      const secondOk = !second.missing && second.visible
+        && /Communication/i.test(second.text || '')
+        && (second.text || '').trim().length > 0
+        && secondContrast >= 4.5;
+      const ok = firstOk && secondOk;
+      return { ok, detail: JSON.stringify({ first: { ...first, contrast: firstContrast }, second: { ...second, contrast: secondContrast } }) };
+    },
+  },
 ];
