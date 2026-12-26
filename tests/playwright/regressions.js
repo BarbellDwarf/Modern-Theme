@@ -7089,4 +7089,35 @@ module.exports = [
       return { ok, detail: JSON.stringify({ ...r, centerDelta, topDelta }) };
     },
   },
+  {
+    id: 'UI-0100',
+    route: '/mail/mail/index',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page) => {
+      await openMailComposeModal(page);
+      await page.waitForSelector('.modal.show .btn-group .dropdown-toggle', { state: 'attached', timeout: 10000 });
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const toggles = [...document.querySelectorAll('.modal.show .btn-group .dropdown-toggle')].map((el) => {
+          const rect = el.getBoundingClientRect();
+          return {
+            visible: rect.width > 1 && rect.height > 1,
+            ariaLabel: el.getAttribute('aria-label') || '',
+            title: el.getAttribute('title') || '',
+            text: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+          };
+        });
+        return { toggles };
+      });
+      await page.locator('.modal.show .btn-close').first().click().catch(() => {});
+      await page.waitForTimeout(350);
+      const visible = r.toggles.filter((t) => t.visible);
+      const ok = visible.length > 0 && visible.every((t) => {
+        const name = (t.ariaLabel || t.title || t.text).trim();
+        return name.length > 0 && !/Toggle Dropdown/i.test(name) && /option/i.test(name);
+      }) && r.toggles.every((t) => !/^Toggle Dropdown$/i.test((t.ariaLabel || t.text).trim()));
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

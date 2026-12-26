@@ -365,6 +365,15 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
                 $(this).text('Attachment options');
             }
         });
+        $('.modal .btn-group .dropdown-toggle, .richtext-create-buttons .dropdown-toggle').each(function() {
+            var $toggle = $(this);
+            if (!$toggle.attr('aria-label') || /toggle dropdown/i.test($toggle.attr('aria-label'))) {
+                $toggle.attr('aria-label', 'More attachment options');
+            }
+            if (!$toggle.attr('title') || /toggle dropdown/i.test($toggle.attr('title'))) {
+                $toggle.attr('title', 'More attachment options');
+            }
+        });
         $('.author-label').each(function() {
             var el = this;
             if (el.getAttribute('data-mt-contrast') === '1') return;
