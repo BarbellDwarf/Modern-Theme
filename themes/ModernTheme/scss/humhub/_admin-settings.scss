@@ -243,8 +243,42 @@
   margin-bottom: 20px;
 }
 
+.mt2026-config-current-well-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.mt2026-config-active-palette {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
 .mt2026-config-current-colors {
-  margin-left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.mt2026-config-current-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mt2026-config-current-color-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.mt2026-config-current-color-label code {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
 }
 
 .mt2026-config-meta-text {

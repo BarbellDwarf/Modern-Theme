@@ -22,15 +22,41 @@ use yii\helpers\Url;
 $this->setPageTitle('Modern Theme Settings');
 
 $swatch = function (string $color, string $title = '') {
+    $label = $title ?: $color;
     return Html::tag('span', '', [
-        'title' => $title ?: $color,
+        'title' => $label,
         'class' => 'mt2026-config-swatch',
-        'aria-hidden' => 'true',
+        'role' => 'img',
+        'aria-label' => $label,
         'style' => "background:{$color};",
     ]);
 };
 
 $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
+
+$activePaletteKey = null;
+$activePaletteLabel = 'Custom colours';
+foreach ($palettes as $key => $palette) {
+    $matches = true;
+    foreach ($previewKeys as $colorKey) {
+        if (strcasecmp((string)($palette['colors'][$colorKey] ?? ''), (string)($currentColors[$colorKey] ?? '')) !== 0) {
+            $matches = false;
+            break;
+        }
+    }
+    if ($matches) {
+        $activePaletteKey = $key;
+        $activePaletteLabel = $palette['label'];
+        break;
+    }
+}
+
+$orderedPalettes = $palettes;
+if ($activePaletteKey !== null && isset($orderedPalettes[$activePaletteKey])) {
+    $activePalette = [$activePaletteKey => $orderedPalettes[$activePaletteKey]];
+    unset($orderedPalettes[$activePaletteKey]);
+    $orderedPalettes = $activePalette + $orderedPalettes;
+}
 ?>
 
 <h1 class="mt2026-config-page-title"><?= Yii::t('ModernTheme.config', 'Modern Theme Settings') ?></h1>
@@ -86,23 +112,29 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
 
         <!-- Current colors indicator -->
         <div class="well well-sm mt2026-config-current-well">
-            <strong><?= Yii::t('ModernTheme.config', 'Current active colors:') ?></strong>
-            <span class="mt2026-config-current-colors">
+            <div class="mt2026-config-current-well-head">
+                <strong><?= Yii::t('ModernTheme.config', 'Current active colors:') ?></strong>
+                <span class="mt2026-config-active-palette"><?= Yii::t('ModernTheme.config', 'Active palette:') ?> <strong><?= Html::encode($activePaletteLabel) ?></strong></span>
+            </div>
+            <div class="mt2026-config-current-colors">
                 <?php foreach ($currentColors as $key => $hex): ?>
-                    <?= $swatch($hex, ucfirst($key) . ': ' . $hex) ?>
+                    <span class="mt2026-config-current-color">
+                        <?= $swatch($hex, ucfirst($key) . ' ' . $hex) ?>
+                        <span class="mt2026-config-current-color-label">
+                            <span><?= Html::encode(ucfirst($key)) ?></span>
+                            <code><?= Html::encode($hex) ?></code>
+                        </span>
+                    </span>
                 <?php endforeach; ?>
-            </span>
-            <small class="text-muted mt2026-config-current-colors"><?= Yii::t('ModernTheme.config', 'Primary · Accent · Secondary · Success · Danger') ?></small>
+            </div>
         </div>
 
         <!-- Palette grid -->
         <div class="mt2026-config-palette-grid">
-            <?php foreach ($palettes as $key => $palette): ?>
+            <?php foreach ($orderedPalettes as $key => $palette): ?>
                 <?php
                     $colors = $palette['colors'];
-                    $isActive = ($colors['primary'] === $currentColors['primary']
-                        && $colors['accent'] === ($currentColors['accent'] ?? '')
-                        && $colors['secondary'] === ($currentColors['secondary'] ?? ''));
+                    $isActive = ($activePaletteKey === $key);
                 ?>
                 <div class="panel panel-default mt2026-config-palette-card <?= $isActive ? 'active' : '' ?>" <?= $isActive ? 'aria-current="true"' : '' ?>>
                     <div class="panel-body mt2026-config-palette-body">

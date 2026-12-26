@@ -7346,4 +7346,49 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0136',
+    route: '/modern-theme/config',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('.mt2026-config-current-well .mt2026-config-swatch', { timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const well = document.querySelector('.mt2026-config-current-well');
+        if (!well) return { missing: true };
+        const swatches = [...well.querySelectorAll('.mt2026-config-swatch')];
+        const names = swatches.map((el) => (el.getAttribute('aria-label') || '').trim());
+        const wellText = (well.innerText || well.textContent || '').replace(/\s+/g, ' ').trim();
+        const activeHead = well.querySelector('.mt2026-config-active-palette');
+        const headCs = activeHead ? getComputedStyle(activeHead) : null;
+        const headRect = activeHead ? activeHead.getBoundingClientRect() : null;
+        const cards = [...document.querySelectorAll('.mt2026-config-palette-card')];
+        const activeIndex = cards.findIndex((c) => c.classList.contains('active') || c.getAttribute('aria-current') === 'true');
+        const activeCard = activeIndex >= 0 ? cards[activeIndex] : null;
+        const activeLabel = activeCard
+          ? (activeCard.querySelector('.mt2026-config-palette-header-title') || activeCard).textContent.trim()
+          : '';
+        return {
+          swatchCount: swatches.length,
+          names,
+          namesOk: names.length === 5 && names.every((name) => /Primary|Accent|Secondary|Success|Danger/i.test(name) && /#[0-9a-f]{3,8}/i.test(name)),
+          activeText: activeHead ? (activeHead.innerText || activeHead.textContent || '').trim() : '',
+          activeVisible: !!activeHead && headCs.display !== 'none' && headCs.visibility !== 'hidden'
+            && headRect.width > 0 && headRect.height > 0 && wellText.includes((activeHead.innerText || '').trim()),
+          namedOk: activeLabel ? wellText.includes(activeLabel) : /Custom colours/i.test(wellText),
+          activeIndex,
+          activeLabel,
+          cardCount: cards.length,
+        };
+      });
+      if (r.missing) return { ok: false, detail: JSON.stringify(r) };
+      const ok = r.namesOk
+        && /^Active palette:\s*\S+/i.test(r.activeText)
+        && r.activeVisible
+        && r.namedOk
+        && r.activeIndex >= 0 && r.activeIndex <= 1;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
