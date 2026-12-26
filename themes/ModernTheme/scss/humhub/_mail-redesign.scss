@@ -1753,6 +1753,9 @@ body.mt2026-mail-page.mt2026-mail-missing-conversation .mt2026-mail-index > .row
 .modal.show:has(form[action*="/mail/"]) .ProseMirror-menubar {
   display: none !important;
 }
-.modal.show:has(form[action*="/mail/"]) .ProseMirror-menubar.mt2026-formatting-bar-visible {
+.modal.show:has(form[action*="/mail/"]) .ProseMirror-menubar.mt2026-formatting-bar-visible:not(.d-none) {
+  display: none !important;
+}
+.modal.show:has(form[action*="/mail/"]) .ProseMirror-menubar-wrapper:focus-within .ProseMirror-menubar.mt2026-formatting-bar-visible:not(.d-none) {
   display: flex !important;
 }
