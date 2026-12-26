@@ -203,7 +203,10 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         } else if (hasRenderedConversation()) {
             var wasMissing = document.body.classList.contains('mt2026-mail-missing-conversation');
             clearConversationNotFound();
-            if (wasMissing && isMailPage()) setConversationActive(true);
+            if (wasMissing && isMailPage()) {
+                setFullscreenMode(true);
+                setConversationActive(true);
+            }
         }
     }
 
@@ -831,6 +834,9 @@ function restructureNativeFilter() {
 
     $(document).on('ajaxComplete.mt2026Mail', function() {
         if (isMailPage()) {
+            if (!document.body.classList.contains('mt2026-mail-fullscreen')) {
+                setFullscreenMode(true);
+            }
             syncMissingConversationState();
             convertPreviewHeadings();
             ensureConversationSettingsMenuItem();

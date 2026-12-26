@@ -7594,4 +7594,49 @@ module.exports = [
       return { ok, detail: JSON.stringify({ minPost, minTop, minNested, overlaps, top: r.top.slice(0, 2), nested: r.nested.slice(0, 2) }) };
     },
   },
+  {
+    id: 'UI-0155',
+    route: '/mail/mail/index?id=6',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/mail/mail/index?id=6');
+      await page.waitForSelector('.mt2026-mail-main-col', { timeout: 15000 });
+      await page.waitForSelector('.mt2026-mail-composer-dock .ProseMirror', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(800);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 1 && b.height > 1;
+        };
+        const rect = (el) => {
+          if (!el) return null;
+          const b = el.getBoundingClientRect();
+          return { left: +b.left.toFixed(2), right: +b.right.toFixed(2), top: +b.top.toFixed(2), bottom: +b.bottom.toFixed(2), width: +b.width.toFixed(2), height: +b.height.toFixed(2) };
+        };
+        const dock = document.querySelector('.mt2026-mail-composer-dock');
+        const editor = dock ? dock.querySelector('.ProseMirror') : null;
+        const composer = visible(dock) ? dock : (visible(editor) ? editor : null);
+        const composerRect = rect(composer);
+        const nav = document.querySelector('.mobile-bottom-nav');
+        const navVisible = visible(nav);
+        const navRect = rect(nav);
+        const navOverlap = !!(navVisible && composerRect && navRect
+          && navRect.left < composerRect.right && navRect.right > composerRect.left
+          && navRect.top < composerRect.bottom && navRect.bottom > composerRect.top);
+        return {
+          fullscreen: document.body.classList.contains('mt2026-mail-fullscreen'),
+          navVisible,
+          navOverlap,
+          composerRect,
+          composerBottom: composerRect ? composerRect.bottom : null,
+          innerHeight: window.innerHeight,
+          bodyClasses: document.body.className,
+        };
+      });
+      const ok = r.fullscreen && !r.navOverlap && r.composerBottom !== null && r.composerBottom <= r.innerHeight + 1;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
