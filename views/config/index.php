@@ -69,7 +69,7 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                         <div class="mt2026-config-palette-header">
                             <strong class="mt2026-config-palette-header-title"><?= Html::encode($palette['label']) ?></strong>
                             <?php if ($isActive): ?>
-                                <span class="label label-primary mt2026-config-active-badge" style="font-size:10px;" title="<?= Html::encode('Active: ' . $palette['label']) ?>"><?= Yii::t('ModernTheme.config', 'Active') ?></span>
+                                <span class="label label-primary mt2026-config-active-badge" title="<?= Html::encode('Active: ' . $palette['label']) ?>"><?= Yii::t('ModernTheme.config', 'Active') ?></span>
                             <?php endif; ?>
                         </div>
 

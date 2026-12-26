@@ -3914,4 +3914,18 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0135',
+    route: '/modern-theme/config',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('.mt2026-config-active-badge', { state: 'attached', timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const badge = document.querySelector('.mt2026-config-active-badge');
+        return { fontSize: badge ? parseFloat(getComputedStyle(badge).fontSize) : 0 };
+      });
+      return { ok: r.fontSize >= 12, detail: JSON.stringify(r) };
+    },
+  },
 ];

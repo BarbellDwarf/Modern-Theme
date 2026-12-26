@@ -141,6 +141,14 @@
   font-size: var(--font-size-sm);
 }
 
+.mt2026-config-active-badge {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
 .mt2026-config-swatches-row {
   display: flex;
   gap: 6px;
