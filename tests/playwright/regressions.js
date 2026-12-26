@@ -6442,4 +6442,161 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0124',
+    route: '/user/account/edit',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const expected = {
+        '/user/account/edit': 'Edit account',
+        '/user/account/change-username': 'Change Username',
+        '/user/account/change-email': 'Change Email',
+        '/user/account/change-password': 'Change Password',
+        '/user/account/delete': 'Delete Account',
+        '/user/account/edit-settings': 'Basic Settings',
+        '/user/account/edit-modules': 'Modules',
+        '/activity/user': 'E-Mail Summaries',
+        '/notification/user': 'Notifications',
+      };
+      const routes = Object.keys(expected);
+      const pages = [];
+      for (const route of routes) {
+        await helpers.gotoRoute(page, route);
+        await page.waitForTimeout(450);
+        const snapshot = await page.evaluate((expectedLabel) => {
+          const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+          const path = window.location.pathname.replace(/\/+$/, '') || '/';
+          const title = document.title;
+          const titleLabel = clean(title.replace(/^\s*\(\d+\)\s*/, '').split(' - ')[0]);
+          const h1 = document.querySelector('#layout-content h1, h1');
+          const heads = [...document.querySelectorAll('#layout-content .panel-heading')]
+            .filter((h) => !h.closest('.left-navigation, .layout-nav-container'));
+          const headingText = heads.length ? clean(heads[0].textContent) : '';
+          const activeTab = document.querySelector('#layout-content .tab-menu a.nav-link.active');
+          const tabLinks = [...document.querySelectorAll('#layout-content .tab-menu a.nav-link[href]')];
+          const leftLinks = [...document.querySelectorAll('#layout-content .left-navigation a.list-group-item')];
+          const activeLeft = leftLinks.filter((a) => a.classList.contains('active') || a.getAttribute('aria-current') === 'page');
+          const top = document.querySelector('#topbar .dropdown.account a.dropdown-item[href="/user/account/edit"]');
+          return {
+            path,
+            title,
+            titleLabel,
+            h1: h1 ? clean(h1.textContent) : null,
+            headingText,
+            headingStartsWith: headingText.indexOf(expectedLabel) === 0,
+            activeTab: activeTab ? {
+              text: clean(activeTab.textContent),
+              href: activeTab.getAttribute('href') || '',
+              ariaCurrent: activeTab.getAttribute('aria-current'),
+            } : null,
+            tabInfo: tabLinks.map((a) => ({
+              text: clean(a.textContent),
+              href: a.getAttribute('href') || '',
+              active: a.classList.contains('active'),
+              ariaCurrent: a.getAttribute('aria-current'),
+            })),
+            activeLeft: activeLeft.map((a) => ({
+              text: clean(a.textContent),
+              href: a.getAttribute('href') || '',
+              ariaCurrent: a.getAttribute('aria-current'),
+            })),
+            leftProfile: (() => {
+              const a = leftLinks.find((el) => (el.getAttribute('href') || '').replace(/\/+$/, '') === '/user/account/edit');
+              return a ? { text: clean(a.textContent), active: a.classList.contains('active'), ariaCurrent: a.getAttribute('aria-current') } : null;
+            })(),
+            topEdit: top ? {
+              text: clean(top.textContent),
+              ariaCurrent: top.getAttribute('aria-current'),
+            } : null,
+          };
+        }, expected[route]);
+        const tabRoute = snapshot.tabInfo.length > 0;
+        const pageOk = snapshot.titleLabel === expected[route]
+          && snapshot.h1 === expected[route]
+          && (snapshot.headingText === expected[route] || (route === '/user/account/edit-modules' && snapshot.headingStartsWith))
+          && !/my account/i.test(snapshot.title)
+          && snapshot.activeLeft.every((a) => (a.href || '').replace(/\/+$/, '') === snapshot.path)
+          && snapshot.leftProfile && snapshot.leftProfile.text === 'Edit account'
+          && snapshot.topEdit && snapshot.topEdit.text === 'Edit account'
+          && (route === '/user/account/edit' ? snapshot.topEdit.ariaCurrent === 'page' : snapshot.topEdit.ariaCurrent !== 'page')
+          && (!tabRoute || (snapshot.activeTab
+            && (snapshot.activeTab.href || '').replace(/\/+$/, '') === snapshot.path
+            && snapshot.activeTab.ariaCurrent === 'page'
+            && snapshot.activeTab.text === expected[route]));
+        const profileTab = snapshot.tabInfo.find((t) => (t.href || '').replace(/\/+$/, '') === '/user/account/edit');
+        const profileTabOk = route === '/user/account/change-password'
+          ? (!!snapshot.leftProfile
+            && !snapshot.leftProfile.active
+            && snapshot.leftProfile.ariaCurrent !== 'page'
+            && !!profileTab && !profileTab.active && profileTab.ariaCurrent !== 'page')
+          : true;
+        pages.push({ route, snapshot, pageOk, profileTabOk });
+      }
+      const titleLabels = pages.map((p) => p.snapshot.titleLabel);
+      const h1s = pages.map((p) => p.snapshot.h1);
+      const headings = pages.map((p) => p.snapshot.headingText);
+      const unique = (list) => new Set(list).size;
+      const allUnique = unique(titleLabels) === routes.length
+        && unique(h1s) === routes.length
+        && unique(headings) === routes.length;
+
+      await helpers.gotoRoute(page, '/dark-mode/user');
+      await page.waitForTimeout(450);
+      const dark = await page.evaluate(() => {
+        const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+        const path = window.location.pathname.replace(/\/+$/, '') || '/';
+        const h1 = document.querySelector('#layout-content h1, h1');
+        const heads = [...document.querySelectorAll('#layout-content .panel-heading')]
+          .filter((h) => !h.closest('.left-navigation, .layout-nav-container'));
+        const headingText = heads.length ? clean(heads[0].textContent) : '';
+        const activeTab = document.querySelector('#layout-content .tab-menu a.nav-link.active');
+        const activeLeft = [...document.querySelectorAll('#layout-content .left-navigation a.list-group-item')]
+          .filter((a) => a.classList.contains('active') || a.getAttribute('aria-current') === 'page')
+          .map((a) => (a.getAttribute('href') || '').replace(/\/+$/, ''));
+        const intro = [...document.querySelectorAll('#layout-content .panel-body')]
+          .map((b) => clean(b.textContent))
+          .find((text) => /choose between light and dark mode|define basic settings/i.test(text)) || '';
+        const titleLabel = clean(document.title.replace(/^\s*\(\d+\)\s*/, '').split(' - ')[0]);
+        return {
+          path,
+          title: document.title,
+          titleLabel,
+          h1: h1 ? clean(h1.textContent) : null,
+          headingText,
+          intro,
+          activeTab: activeTab ? {
+            text: clean(activeTab.textContent),
+            href: (activeTab.getAttribute('href') || '').replace(/\/+$/, ''),
+            ariaCurrent: activeTab.getAttribute('aria-current'),
+          } : null,
+          activeLeft,
+        };
+      });
+      const darkOk = dark.titleLabel === 'Dark Mode'
+        && !/account settings|my account/i.test(dark.title)
+        && dark.h1 === 'Dark Mode'
+        && dark.headingText === 'Dark Mode'
+        && !/account settings|basic settings|define basic settings/i.test(dark.headingText)
+        && !/basic settings|define basic settings/i.test(dark.intro)
+        && dark.activeTab
+        && dark.activeTab.text === 'Dark Mode'
+        && dark.activeTab.href === dark.path
+        && dark.activeTab.ariaCurrent === 'page'
+        && dark.activeLeft.every((href) => href === dark.path);
+
+      const ok = allUnique
+        && pages.every((p) => p.pageOk && p.profileTabOk)
+        && darkOk;
+      return {
+        ok,
+        detail: JSON.stringify({
+          allUnique,
+          pages: pages.map((p) => ({ route: p.route, pageOk: p.pageOk, profileTabOk: p.profileTabOk, snapshot: p.snapshot })),
+          dark,
+          darkOk,
+        }),
+      };
+    },
+  },
 ];
