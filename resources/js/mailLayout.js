@@ -1058,8 +1058,7 @@ function restructureNativeFilter() {
                 }
             }
         });
-        var firstInput = drawer.querySelector('select, input');
-        if (firstInput) firstInput.focus();
+        closeBtn.focus();
     }
 
     function closeSettingsDrawer(restoreFocus) {
@@ -1069,8 +1068,16 @@ function restructureNativeFilter() {
         if (backdrop) backdrop.remove();
         var opener = settingsOpener;
         settingsOpener = null;
-        if (restoreFocus && opener && document.documentElement.contains(opener) && opener.getClientRects().length) {
-            try { opener.focus(); } catch (e) {}
+        if (!restoreFocus) return;
+        var target = opener;
+        if (!target || !document.documentElement.contains(target) || !target.getClientRects().length) {
+            target = document.getElementById('conversation-settings-button');
+            if (target && target.tagName !== 'BUTTON') {
+                target = target.closest('button');
+            }
+        }
+        if (target && document.documentElement.contains(target) && target.getClientRects().length) {
+            try { target.focus(); } catch (e) {}
         }
     }
 

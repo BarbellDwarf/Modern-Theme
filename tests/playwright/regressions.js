@@ -7639,4 +7639,55 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0162',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry:visible').first().click();
+      await page.waitForTimeout(1500);
+      await page.locator('#conversation-settings-button:visible').first().click();
+      await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item:visible').first().click();
+      await page.waitForSelector('.mt2026-drawer-settings', { timeout: 5000 });
+      await page.waitForTimeout(300);
+      const openState = await page.evaluate(() => {
+        const drawer = document.querySelector('.mt2026-drawer-settings');
+        const active = document.activeElement;
+        return {
+          drawerExists: !!drawer,
+          activeTag: active ? active.tagName : null,
+          activeClass: active ? active.className : null,
+          insideDrawer: !!(drawer && active && drawer.contains(active)),
+          isBody: !active || active === document.body || active === document.documentElement,
+        };
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.mt2026-drawer-settings', { state: 'detached', timeout: 5000 });
+      await page.waitForTimeout(200);
+      const closeState = await page.evaluate(() => {
+        const trigger = document.getElementById('conversation-settings-button');
+        const triggerBtn = trigger ? (trigger.tagName === 'BUTTON' ? trigger : trigger.closest('button')) : null;
+        const active = document.activeElement;
+        return {
+          triggerFound: !!triggerBtn,
+          activeTag: active ? active.tagName : null,
+          activeId: active ? active.id : null,
+          activeClass: active ? active.className : null,
+          isTrigger: !!(triggerBtn && active === triggerBtn),
+          insideTrigger: !!(triggerBtn && active && triggerBtn.contains(active)),
+          isBody: !active || active === document.body || active === document.documentElement,
+        };
+      });
+      const ok = openState.drawerExists
+        && openState.insideDrawer
+        && !openState.isBody
+        && closeState.triggerFound
+        && (closeState.isTrigger || closeState.insideTrigger)
+        && !closeState.isBody;
+      return { ok, detail: JSON.stringify({ openState, closeState }) };
+    },
+  },
 ];
