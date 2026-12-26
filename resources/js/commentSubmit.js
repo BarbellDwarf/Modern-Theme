@@ -79,9 +79,12 @@ humhub.module('modernTheme.commentSubmit', function(module, require, $) {
 
     var scheduleEnhance = function() {
         if (debounceTimer) {
-            clearTimeout(debounceTimer);
+            return;
         }
-        debounceTimer = setTimeout(enhanceAll, 120);
+        debounceTimer = setTimeout(function() {
+            debounceTimer = null;
+            enhanceAll();
+        }, 120);
     };
 
     // The editor only writes into the hidden field on focusout, so a direct click on

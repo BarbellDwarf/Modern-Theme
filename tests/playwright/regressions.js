@@ -4897,4 +4897,29 @@ module.exports = [
       return { ok, detail: JSON.stringify({ cardInfo, menuOpen, menuClosed }) };
     },
   },
+  {
+    id: 'UI-0076',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForSelector('.btn-comment-submit', { state: 'attached', timeout: 15000 });
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll('.btn-comment-submit'));
+        const info = btns.map((b) => {
+          const label = b.querySelector('.mt2026-comment-submit-label');
+          return {
+            text: label ? (label.textContent || '').trim() : '',
+            aria: b.getAttribute('aria-label') || '',
+          };
+        });
+        const bad = info.filter((i) => !/^(Comment|Save)$/.test(i.text) || !/^(Comment|Save)$/.test(i.aria));
+        return { total: btns.length, badCount: bad.length, bad: bad.slice(0, 5), sample: info.slice(0, 4) };
+      });
+      const ok = r.total > 0 && r.badCount === 0;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
