@@ -794,6 +794,32 @@ html body #layout-content .fc {
   }
 }
 
+// Dark mode calendar grid borders: the base theme's near-white cell borders
+// bleed through on dark panels; use the dark border token instead (UI-0113).
+[data-bs-theme="dark"] #calendar {
+  .fc-scrollgrid,
+  .fc-scrollgrid td,
+  .fc-scrollgrid th,
+  .fc-day,
+  .fc-day-header,
+  .fc-day-top,
+  .fc-timegrid-slot,
+  .fc-daygrid-day,
+  .fc-list,
+  .fc-list-day,
+  table,
+  td,
+  th,
+  .table-bordered,
+  .table-bordered td,
+  .table-bordered th,
+  .fc-head-container,
+  .fc-body,
+  .fc-row {
+    border-color: var(--color-border) !important;
+  }
+}
+
 // Keep the jQuery UI date picker inside narrow phone viewports (UI-0062).
 @media (max-width: 380px) {
   #ui-datepicker-div {

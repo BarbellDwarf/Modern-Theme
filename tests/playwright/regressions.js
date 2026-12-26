@@ -5868,4 +5868,77 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0113',
+    route: '/calendar/global/index',
+    widths: [1440, 390],
+    themes: ['dark'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1200);
+      const r = await page.evaluate(() => {
+        const parse = (value) => {
+          const s = String(value || '').trim();
+          let m = s.match(/^rgba?\(([^)]+)\)$/);
+          if (m) {
+            const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+            if (p.length >= 3 && p.slice(0, 3).every((n) => !Number.isNaN(n))) {
+              return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+            }
+          }
+          m = s.match(/^#([0-9a-f]{6})$/i);
+          if (m) {
+            return [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16), 1];
+          }
+          m = s.match(/^#([0-9a-f]{3})$/i);
+          if (m) {
+            return [parseInt(m[1][0] + m[1][0], 16), parseInt(m[1][1] + m[1][1], 16), parseInt(m[1][2] + m[1][2], 16), 1];
+          }
+          return null;
+        };
+        const tokenRaw = getComputedStyle(document.documentElement).getPropertyValue('--color-border').trim();
+        const probe = document.createElement('span');
+        probe.style.color = tokenRaw || 'var(--color-border)';
+        document.body.appendChild(probe);
+        const tokenColor = getComputedStyle(probe).color;
+        probe.remove();
+        const cells = [...document.querySelectorAll('#calendar .fc-day, #calendar .fc-day-header')];
+        const items = cells.slice(0, 28).map((el) => {
+          const cs = getComputedStyle(el);
+          return {
+            cls: String(el.className),
+            border: cs.borderTopColor,
+            borderRight: cs.borderRightColor,
+            borderBottom: cs.borderBottomColor,
+            borderLeft: cs.borderLeftColor,
+          };
+        });
+        return {
+          theme: document.documentElement.getAttribute('data-bs-theme'),
+          tokenRaw,
+          tokenColor,
+          tokenRgb: parse(tokenColor),
+          items: items.map((i) => ({ ...i, rgb: parse(i.border) })),
+        };
+      });
+      const isNearWhite = (rgb) => {
+        if (!rgb) return true;
+        const lum = cssLuminance(rgb);
+        return lum > 0.5;
+      };
+      const allDark = r.items.length > 0 && r.items.every((i) => i.border !== 'rgb(238, 238, 238)'
+        && !isNearWhite(i.rgb)
+        && i.borderRight === i.border && i.borderBottom === i.border && i.borderLeft === i.border);
+      const matchesToken = r.items.length > 0 && r.items.every((i) => {
+        if (i.border === r.tokenColor) return true;
+        if (!i.rgb || !r.tokenRgb) return false;
+        return Math.abs(i.rgb[0] - r.tokenRgb[0]) <= 1
+          && Math.abs(i.rgb[1] - r.tokenRgb[1]) <= 1
+          && Math.abs(i.rgb[2] - r.tokenRgb[2]) <= 1;
+      });
+      const ok = r.theme === 'dark' && allDark && matchesToken;
+      return { ok, detail: JSON.stringify({ theme: r.theme, tokenRaw: r.tokenRaw, tokenColor: r.tokenColor, first: r.items[0], count: r.items.length }) };
+    },
+  },
 ];
