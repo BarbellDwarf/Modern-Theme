@@ -7008,4 +7008,48 @@ module.exports = [
       return { ok, detail: JSON.stringify({ ...r, topAligned, inlineRow }) };
     },
   },
+  {
+    id: 'UI-0094',
+    route: '/s/gracebaptist/home',
+    widths: [1440],
+    themes: ['light', 'dark'],
+    check: async (page) => {
+      await page.waitForSelector('.panel-profile-header .profile-banner-image-container', { timeout: 15000 });
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+        const container = document.querySelector('.panel-profile-header .profile-banner-image-container');
+        const img = container ? container.querySelector('img.img-profile-header-background') : null;
+        const header = document.querySelector('.panel-profile-header');
+        const title = document.querySelector('.panel-profile-header .img-profile-data');
+        if (!container) return { error: 'no banner container' };
+        const cs = getComputedStyle(container);
+        const hr = header ? header.getBoundingClientRect() : null;
+        const tr = title ? title.getBoundingClientRect() : null;
+        return {
+          hasDefaultCoverClass: container.classList.contains('mt2026-default-cover'),
+          imgSrc: img ? img.getAttribute('src') : null,
+          imgOpacity: img ? getComputedStyle(img).opacity : null,
+          bgImage: cs.backgroundImage,
+          bgColor: cs.backgroundColor,
+          headerHeight: hr ? hr.height : null,
+          titleHeight: tr ? tr.height : null,
+          titleText: title ? clean(title.innerText).slice(0, 80) : '',
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        };
+      });
+      if (r.error) return { ok: false, detail: JSON.stringify(r) };
+      const hasGradient = /gradient\(/.test(r.bgImage || '');
+      const flat = /^rgb\(237, 235, 232\)$/.test((r.bgColor || '').trim());
+      const ok = r.hasDefaultCoverClass
+        && hasGradient
+        && !flat
+        && r.headerHeight >= 120 && r.headerHeight <= 320
+        && r.titleHeight > 20
+        && /Grace Baptist Church/i.test(r.titleText)
+        && r.scrollWidth <= r.innerWidth + 1;
+      return { ok, detail: JSON.stringify({ ...r, hasGradient, flat }) };
+    },
+  },
 ];

@@ -314,6 +314,14 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
             }
         });
 
+        // Default space covers are a flat placeholder image; mark the surface
+        // so the theme can paint a branded gradient instead.
+        $('.panel-profile-header .profile-banner-image-container').each(function() {
+            var $container = $(this);
+            var isDefault = $container.find('img.img-profile-header-background[src*="default_banner"]').length > 0;
+            $container.toggleClass('mt2026-default-cover', isDefault);
+        });
+
         $('.preferences .dropdown-toggle').each(function() {
             var $toggle = $(this);
             if ($toggle.attr('aria-label') !== 'Toggle stream entry menu' && $toggle.attr('aria-label') !== 'Toggle comment menu') {
