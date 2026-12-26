@@ -42,6 +42,7 @@ class ModernThemeAsset extends AssetBundle
         'js/mobileHeader.js',
         'js/adminPolish.js',
         'js/marketplacePagination.js',
+        'js/configPage.js',
     ];
 
     public $depends = [
