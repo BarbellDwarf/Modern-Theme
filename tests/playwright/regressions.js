@@ -2332,15 +2332,11 @@ module.exports = [
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
-      await page.waitForTimeout(1500);
-      await page.evaluate(() => {
-        const list = document.querySelector('.conversation-entry-list');
-        if (list) list.scrollTop = 0;
-      });
+      await page.waitForSelector('.mail-conversation-entry .conversation-entry-content:visible', { timeout: 15000 });
+      const firstEntry = page.locator('.mail-conversation-entry:has(.conversation-entry-content:visible)').first();
+      await firstEntry.locator('.conversation-entry-content').click();
       await page.waitForTimeout(300);
-      await page.locator('.mail-conversation-entry .conversation-entry-content').first().click();
-      await page.waitForTimeout(300);
-      await page.locator('.conversation-edit-button:visible').first().click();
+      await firstEntry.locator('.conversation-edit-button').click();
       await page.waitForSelector('.modal.show .ProseMirror', { timeout: 10000 });
       await page.waitForTimeout(300);
       const before = await page.evaluate(() => {
