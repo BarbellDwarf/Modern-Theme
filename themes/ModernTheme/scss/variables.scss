@@ -131,27 +131,28 @@ $letter-spacing-wider: 0.05em !default;
 // SPACING SYSTEM (4px base grid)
 // ============================================
 
+// Emitted in px: HumHub's 14px root font turns rem tokens into 3.5/7/8.75px.
 $space-0: 0 !default;
-$space-1: 0.25rem !default;   // 4px
-$space-2: 0.5rem !default;    // 8px
-$space-3: 0.75rem !default;   // 12px
-$space-4: 1rem !default;      // 16px
-$space-5: 1.25rem !default;   // 20px
-$space-6: 1.5rem !default;    // 24px
-$space-8: 2rem !default;      // 32px
-$space-10: 2.5rem !default;   // 40px
-$space-12: 3rem !default;     // 48px
-$space-16: 4rem !default;     // 64px
-$space-20: 5rem !default;     // 80px
-$space-24: 6rem !default;     // 96px
+$space-1: 4px !default;
+$space-2: 8px !default;
+$space-3: 12px !default;
+$space-4: 16px !default;
+$space-5: 20px !default;
+$space-6: 24px !default;
+$space-8: 32px !default;
+$space-10: 40px !default;
+$space-12: 48px !default;
+$space-16: 64px !default;
+$space-20: 80px !default;
+$space-24: 96px !default;
 
 // Phone content inset. px on purpose so it stays 16px regardless of the
 // root font size HumHub or the browser applies to rem tokens.
 $content-inset-mobile: 16px !default;
 
-// Spacing function: space(N) maps N to the 4px-based scale (N * 0.25rem)
+// Spacing function: space(N) maps N to the 4px grid in px.
 @function space($n) {
-  @return $n * 0.25rem;
+  @return $n * 4px;
 }
 
 // ============================================
@@ -159,12 +160,12 @@ $content-inset-mobile: 16px !default;
 // ============================================
 
 $border-radius-none: 0 !default;
-$border-radius-sm: 0.25rem !default;   // 4px
-$border-radius: 0.5rem !default;        // 8px
-$border-radius-md: 0.625rem !default;   // 10px
-$border-radius-lg: 0.75rem !default;    // 12px
-$border-radius-xl: 1rem !default;       // 16px
-$border-radius-2xl: 1.5rem !default;    // 24px
+$border-radius-sm: 4px !default;
+$border-radius: 8px !default;
+$border-radius-md: 10px !default;
+$border-radius-lg: 12px !default;
+$border-radius-xl: 16px !default;
+$border-radius-2xl: 24px !default;
 $border-radius-full: 9999px !default;   // Pill shape
 
 // ============================================

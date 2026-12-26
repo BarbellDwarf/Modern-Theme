@@ -4140,4 +4140,88 @@ module.exports = [
       return { ok, detail: JSON.stringify({ ...r, topDiff }) };
     },
   },
+  {
+    id: 'UI-0139',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForLoadState('domcontentloaded');
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const allowedRadii = [4, 8, 10, 12, 16, 24];
+        const csFor = (el) => getComputedStyle(el);
+        const visible = (el) => {
+          const cs = csFor(el);
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const radiusPx = (el) => parseFloat(String(csFor(el).borderRadius || '').split(/\s+/)[0]);
+        const pxNum = (value) => Number.parseFloat(String(value || '').replace('px', ''));
+        const firstVisible = (selector) => Array.from(document.querySelectorAll(selector)).find(visible) || null;
+        const root = csFor(document.documentElement);
+        const panel = firstVisible('.panel, .card');
+        const panelBody = firstVisible('.panel-body, .card-body');
+        let control = firstVisible('.form-control');
+        let controlSource = 'visible';
+        if (!control) {
+          control = document.querySelector('.form-control');
+          controlSource = control ? 'attached' : 'synthetic';
+        }
+        let tempControl = null;
+        if (!control) {
+          tempControl = document.createElement('input');
+          tempControl.className = 'form-control';
+          tempControl.type = 'text';
+          tempControl.style.position = 'absolute';
+          tempControl.style.left = '-9999px';
+          document.body.appendChild(tempControl);
+          control = tempControl;
+        }
+        const controlCs = csFor(control);
+        const controlInfo = {
+          source: controlSource,
+          paddingTop: pxNum(controlCs.paddingTop),
+          paddingLeft: pxNum(controlCs.paddingLeft),
+          radius: radiusPx(control),
+        };
+        if (tempControl) tempControl.remove();
+        const smallButtons = Array.from(document.querySelectorAll('.btn-sm'));
+        let btnRadii = smallButtons.map(radiusPx).filter((n) => Number.isFinite(n));
+        let btnSource = 'attached';
+        if (!btnRadii.length) {
+          const tempBtn = document.createElement('button');
+          tempBtn.className = 'btn btn-sm';
+          tempBtn.style.position = 'absolute';
+          tempBtn.style.left = '-9999px';
+          document.body.appendChild(tempBtn);
+          btnRadii = [radiusPx(tempBtn)];
+          tempBtn.remove();
+          btnSource = 'synthetic';
+        }
+        const panelBodyInfo = panelBody ? {
+          paddingTop: pxNum(csFor(panelBody).paddingTop),
+          paddingLeft: pxNum(csFor(panelBody).paddingLeft),
+        } : null;
+        return {
+          space3: root.getPropertyValue('--space-3').trim(),
+          panelRadius: panel ? radiusPx(panel) : null,
+          control: controlInfo,
+          panelBody: panelBodyInfo,
+          btnRadii,
+          btnSource,
+        };
+      });
+      const allowed = [4, 8, 10, 12, 16, 24];
+      const isAllowed = (n) => Number.isFinite(n) && allowed.includes(n);
+      const mult4 = (n) => Number.isFinite(n) && n % 4 === 0;
+      const ok = r.space3 === '12px'
+        && isAllowed(r.panelRadius)
+        && mult4(r.control.paddingTop) && mult4(r.control.paddingLeft) && isAllowed(r.control.radius)
+        && !!r.panelBody && mult4(r.panelBody.paddingTop) && mult4(r.panelBody.paddingLeft)
+        && r.btnRadii.length > 0 && r.btnRadii.every(isAllowed);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

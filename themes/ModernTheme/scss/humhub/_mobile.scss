@@ -396,7 +396,7 @@ body.mt2026-keyboard-open {
 // Subtle divider between profile fields for readability
 #user-profile-about .profile-item + .profile-item {
     border-top: 1px solid var(--color-border-light);
-    padding-top: 0.5rem;
+    padding-top: 8px;
 }
 
 // ── People directory cards ─────────────────────

@@ -313,3 +313,8 @@ html:not([data-bs-theme="dark"]) .module-list small,
 html:not([data-bs-theme="dark"]) .module-list .text-muted {
   color: #4b5563 !important;
 }
+
+// Core hardcodes a 6px radius on the global search input.
+#dropdown-search.dropdown-menu .dropdown-search-form .dropdown-search-keyword {
+  border-radius: var(--radius);
+}

@@ -135,9 +135,19 @@
   --font-size-5xl: 48px;
   
   // ============================================
-  // BORDER RADIUS TOKENS
+  // BORDER RADIUS TOKENS (4px grid)
   // ============================================
-  
+
+  // Bootstrap component variables resolved to the same pixel scale under the 14px root.
+  --bs-border-radius-sm: 4px;
+  --bs-border-radius: 8px;
+  --bs-border-radius-lg: 12px;
+  --bs-border-radius-xl: 16px;
+  --bs-border-radius-2xl: 24px;
+  --bs-border-radius-xxl: 24px;
+  --bs-card-border-radius: 12px;
+  --bs-navbar-brand-font-size: 16px;
+
   --radius-none: #{$border-radius-none};
   --radius-sm: #{$border-radius-sm};
   --radius: #{$border-radius};
