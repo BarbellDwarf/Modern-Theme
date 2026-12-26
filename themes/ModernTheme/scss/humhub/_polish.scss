@@ -112,6 +112,15 @@
   }
 }
 
+.mt2026-profile-message-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0;
+}
+
 // Calendar empty-month notice. A quiet line above the grid: no tinted alert
 // box, no border, no dismiss button.
 .mt2026-calendar-empty {

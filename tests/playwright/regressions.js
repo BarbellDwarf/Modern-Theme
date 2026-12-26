@@ -6088,4 +6088,78 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0119',
+    route: '/u/brady.clark/about',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/brady.clark/about');
+      await page.waitForSelector('#user-header-controls-menu', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const message = await page.evaluate(() => {
+        const controls = document.querySelector('.panel-profile .controls.controls-header');
+        if (!controls) return { missing: true };
+        const btn = controls.querySelector('.mt2026-profile-message-btn');
+        if (!btn) return { missingBtn: true, html: controls.innerHTML.slice(0, 400) };
+        const cs = getComputedStyle(btn);
+        const rect = btn.getBoundingClientRect();
+        return {
+          tag: btn.tagName,
+          text: (btn.textContent || '').replace(/\s+/g, ' ').trim(),
+          ariaLabel: btn.getAttribute('aria-label') || '',
+          href: btn.getAttribute('href') || '',
+          visible: rect.width > 0 && rect.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden',
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          innerWidth: window.innerWidth,
+          innerHeight: window.innerHeight,
+        };
+      });
+      let gear = { opened: false, items: [] };
+      if (!message.missing && !message.missingBtn) {
+        await page.locator('#user-header-controls-menu .dropdown-toggle').first().click();
+        await page.waitForTimeout(350);
+        gear = await page.evaluate(() => {
+          const menu = document.querySelector('#user-header-controls-menu');
+          const dropdown = menu ? menu.querySelector('.dropdown-menu') : null;
+          const cs = dropdown ? getComputedStyle(dropdown) : null;
+          const rect = dropdown ? dropdown.getBoundingClientRect() : null;
+          return {
+            opened: !!dropdown && cs.display !== 'none' && cs.visibility !== 'hidden'
+              && rect.width > 0 && rect.height > 0 && dropdown.classList.contains('show'),
+            items: dropdown ? [...dropdown.querySelectorAll('.dropdown-item')].map((a) => (a.textContent || '').replace(/\s+/g, ' ').trim()) : [],
+          };
+        });
+        await page.keyboard.press('Escape');
+      }
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForTimeout(300);
+      const own = await page.evaluate(() => {
+        const btn = document.querySelector('.panel-profile .mt2026-profile-message-btn');
+        if (!btn) return { absent: true };
+        const rect = btn.getBoundingClientRect();
+        const cs = getComputedStyle(btn);
+        return { absent: rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' };
+      });
+      const hasName = message.text === 'Message' || message.ariaLabel === 'Message';
+      const ok = !message.missing
+        && !message.missingBtn
+        && message.tag === 'A'
+        && hasName
+        && /\/mail\/mail\/create/.test(message.href || '')
+        && message.visible
+        && message.left >= 0
+        && message.right <= message.innerWidth + 1
+        && message.top >= 0
+        && message.bottom <= message.innerHeight + 1
+        && gear.opened
+        && gear.items.length > 0
+        && !gear.items.some((text) => /^send message$/i.test(text))
+        && own.absent;
+      return { ok, detail: JSON.stringify({ message, gear, own }) };
+    },
+  },
 ];
