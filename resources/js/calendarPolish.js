@@ -134,6 +134,82 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         }
     };
 
+    // Time pickers render above their field and cover it; open on field
+    // focus/click and position the widget just below (or above) the input.
+    var positionTimePicker = function($input, $widget) {
+        if (!$input.length || !$widget.length || !$widget.hasClass('open')) {
+            return;
+        }
+        var widgetRect = $widget[0].getBoundingClientRect();
+        if (!widgetRect.width || !widgetRect.height) {
+            return;
+        }
+        var inputRect = $input[0].getBoundingClientRect();
+        var gap = 4;
+        var viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+        var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+        var top = inputRect.bottom + gap;
+        if (viewportHeight && top + widgetRect.height > viewportHeight - gap) {
+            var above = inputRect.top - gap - widgetRect.height;
+            if (above >= gap) {
+                top = above;
+            } else {
+                top = Math.max(gap, viewportHeight - widgetRect.height - gap);
+            }
+        }
+        var left = inputRect.left;
+        if (viewportWidth) {
+            left = Math.max(gap, Math.min(left, viewportWidth - widgetRect.width - gap));
+        }
+        var $offsetParent = $widget.offsetParent();
+        var parentEl = $offsetParent.length ? $offsetParent[0] : $widget.parent()[0];
+        var parentRect = parentEl ? parentEl.getBoundingClientRect() : { top: 0, left: 0 };
+        var relTop = top - parentRect.top + (parentEl ? parentEl.scrollTop || 0 : 0);
+        var relLeft = left - parentRect.left + (parentEl ? parentEl.scrollLeft || 0 : 0);
+        $widget.css({
+            position: 'absolute',
+            top: relTop + 'px',
+            left: relLeft + 'px',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'none'
+        });
+    };
+
+    var openTimePicker = function($input) {
+        var $wrap = $input.closest('.bootstrap-timepicker');
+        if (!$wrap.length) {
+            return;
+        }
+        var $widget = $wrap.find('.bootstrap-timepicker-widget').first();
+        if (!$widget.length) {
+            return;
+        }
+        if (!$widget.hasClass('open')) {
+            var $toggle = $wrap.find('.input-group-text.picker, .addon').first();
+            if ($toggle.length) {
+                $toggle.triggerHandler('click');
+            }
+        }
+        if ($widget.hasClass('open')) {
+            positionTimePicker($input, $widget);
+            window.setTimeout(function() {
+                positionTimePicker($input, $widget);
+            }, 0);
+        }
+    };
+
+    var repositionOpenTimePickers = function() {
+        $('.bootstrap-timepicker').each(function() {
+            var $wrap = $(this);
+            var $widget = $wrap.find('.bootstrap-timepicker-widget.open').first();
+            if (!$widget.length) {
+                return;
+            }
+            positionTimePicker($wrap.children('input').first(), $widget);
+        });
+    };
+
     // On phones the create button lives in the footer below the month grid;
     // move it beside Today in the header so it stays above the fold.
     var relocateCreateButton = function() {
@@ -411,6 +487,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         var calendar = document.getElementById('calendar');
 
         $(document).off('.mt2026Calendar');
+        $(window).off('resize.mt2026CalendarTimepicker').on('resize.mt2026CalendarTimepicker', repositionOpenTimePickers);
         bindAjaxEvents();
 
         $(document)
@@ -442,6 +519,17 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
 
                 $('.calendar-filter-bar').removeClass(FILTERS_OPEN)
                     .find('.mt2026-calendar-filters__toggle').attr('aria-expanded', 'false');
+            })
+            .on('click.mt2026Calendar focusin.mt2026Calendar', '.bootstrap-timepicker > input', function() {
+                openTimePicker($(this));
+            })
+            .on('click.mt2026Calendar', '.bootstrap-timepicker .input-group-text.picker, .bootstrap-timepicker .addon', function() {
+                var $wrap = $(this).closest('.bootstrap-timepicker');
+                var $input = $wrap.children('input').first();
+                var $widget = $wrap.find('.bootstrap-timepicker-widget').first();
+                window.setTimeout(function() {
+                    positionTimePicker($input, $widget);
+                }, 0);
             })
             .on('click.mt2026Calendar', '.calendar-filter-reset', schedule)
             .on('click.mt2026Calendar', VIEW_BUTTONS, schedule)
@@ -482,6 +570,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
 
     var unload = function() {
         $(document).off('.mt2026Calendar');
+        $(window).off('resize.mt2026CalendarTimepicker');
         $('#globalModal').removeClass('mt2026-calendar-target');
         $('#calendar').removeAttr('data-mt2026-loading');
         removeLoadError();

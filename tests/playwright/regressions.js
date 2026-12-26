@@ -5437,4 +5437,66 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0107',
+    route: '/calendar/global/index',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await openCalendarEventModal(page);
+      const input = page.locator('#calendarentryform-start_time').first();
+      await input.waitFor({ state: 'visible', timeout: 10000 });
+      await input.click();
+      const opened = await page.waitForSelector('.bootstrap-timepicker-widget.open', { state: 'visible', timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!opened) {
+        return { ok: false, detail: JSON.stringify({ opened: false }) };
+      }
+      await page.waitForTimeout(150);
+      const r = await page.evaluate(() => {
+        const inputEl = document.querySelector('#calendarentryform-start_time');
+        const widget = [...document.querySelectorAll('.bootstrap-timepicker-widget.open')]
+          .find((el) => el.getBoundingClientRect().width > 0);
+        if (!inputEl || !widget) return { missing: true };
+        const ir = inputEl.getBoundingClientRect();
+        const wr = widget.getBoundingClientRect();
+        const overlap = !(wr.right <= ir.left || wr.left >= ir.right || wr.bottom <= ir.top || wr.top >= ir.bottom);
+        const within = wr.left >= -1 && wr.right <= window.innerWidth + 1;
+        const overflowTargets = [];
+        const targets = [
+          ...widget.querySelectorAll('.meridian-column'),
+          ...(widget.querySelector('.bootstrap-timepicker-meridian') ? [widget.querySelector('.bootstrap-timepicker-meridian')] : []),
+        ];
+        for (const el of targets) {
+          if (el.getBoundingClientRect().width === 0) continue;
+          if (el.scrollWidth > el.clientWidth + 1) {
+            overflowTargets.push({ cls: String(el.className), sw: el.scrollWidth, cw: el.clientWidth });
+          }
+        }
+        return {
+          overlap,
+          within,
+          left: wr.left,
+          right: wr.right,
+          width: wr.width,
+          innerWidth: window.innerWidth,
+          overflowTargets,
+        };
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      if (await page.locator('#globalModal.show').count()) {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+      }
+      if (await page.locator('#globalModal.show').count()) {
+        const close = page.locator('#globalModal.show .btn-close, #globalModal.show [data-bs-dismiss="modal"]').first();
+        if (await close.count()) await close.click().catch(() => {});
+      }
+      const ok = !r.missing && r.overlap === false && r.within === true && r.overflowTargets.length === 0;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

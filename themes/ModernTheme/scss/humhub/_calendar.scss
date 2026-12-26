@@ -724,6 +724,39 @@ html body #layout-content .fc {
   }
 }
 
+// Keep the time picker clear of its field and the meridian input readable (UI-0107).
+.bootstrap-timepicker-widget {
+  max-width: calc(100vw - 8px);
+  box-sizing: border-box;
+
+  table {
+    width: auto;
+  }
+
+  td,
+  th {
+    padding: 2px 3px;
+  }
+
+  .meridian-column {
+    min-width: 44px;
+    width: auto;
+  }
+
+  input.bootstrap-timepicker-hour,
+  input.bootstrap-timepicker-minute,
+  input.bootstrap-timepicker-meridian {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    text-align: center;
+  }
+
+  input.bootstrap-timepicker-meridian {
+    width: 44px !important;
+    min-width: 44px !important;
+  }
+}
+
 // Keep the jQuery UI date picker inside narrow phone viewports (UI-0062).
 @media (max-width: 380px) {
   #ui-datepicker-div {
