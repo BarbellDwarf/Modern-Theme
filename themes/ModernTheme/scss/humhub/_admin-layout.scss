@@ -426,6 +426,10 @@
 @media (max-width: 767px) {
   .mt2026-admin-content .modules-group .module-row,
   .space-content .modules-group .module-row {
+    > div {
+      padding-top: 4px !important;
+    }
+
     > div.col-6:not(.module-actions) {
       flex: 0 0 100%;
       max-width: 100%;
@@ -443,9 +447,12 @@
       white-space: normal;
       text-align: left;
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: flex-start;
       gap: 8px;
+      padding-top: 4px;
 
       .btn {
         min-height: 40px;

@@ -4098,4 +4098,46 @@ module.exports = [
       return { ok, detail: JSON.stringify({ users, groups }) };
     },
   },
+  {
+    id: 'UI-0134',
+    route: '/admin/module/list',
+    widths: [390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/admin/module/list');
+      await page.waitForSelector('.mt2026-admin-content .modules-group .module-row', { timeout: 10000 });
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const isVisible = (el) => {
+          const rect = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return rect.width > 0 && rect.height > 0
+            && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const rows = [...document.querySelectorAll('.mt2026-admin-content .modules-group .module-row')];
+        const row = rows.find(isVisible);
+        if (!row) return { found: false };
+        const rowRect = row.getBoundingClientRect();
+        const actions = [...row.querySelectorAll('.module-actions .btn')].filter(isVisible);
+        let configure = actions.find((el) => /configure/i.test((el.textContent || '').trim()));
+        let gear = actions.find((el) => el.classList.contains('dropdown-toggle')
+          || /actions/i.test(el.getAttribute('aria-label') || ''));
+        if (!configure) configure = actions[0] || null;
+        if (!gear) gear = actions.find((el) => el !== configure) || null;
+        const rectOf = (el) => (el ? el.getBoundingClientRect() : null);
+        const cRect = rectOf(configure);
+        const gRect = rectOf(gear);
+        return {
+          found: true,
+          rowHeight: rowRect.height,
+          configure: cRect ? { top: cRect.top, height: cRect.height, width: cRect.width } : null,
+          gear: gRect ? { top: gRect.top, height: gRect.height, width: gRect.width } : null,
+          actionCount: actions.length,
+        };
+      });
+      const both = r.found && r.configure && r.gear;
+      const topDiff = both ? Math.abs(r.configure.top - r.gear.top) : null;
+      const ok = both && r.rowHeight <= 150 && topDiff <= 2;
+      return { ok, detail: JSON.stringify({ ...r, topDiff }) };
+    },
+  },
 ];
