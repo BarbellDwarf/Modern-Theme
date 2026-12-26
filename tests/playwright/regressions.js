@@ -6847,4 +6847,86 @@ module.exports = [
       return { ok, detail: JSON.stringify({ ...r, isOldPit, lumDelta: Number(lumDelta.toFixed(4)), borderContrast: Number(borderContrast.toFixed(2)), textContrast: Number(textContrast.toFixed(2)) }) };
     },
   },
+  {
+    id: 'UI-0085',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      await page.waitForSelector('.mt2026-reaction-trigger:visible', { timeout: 15000 });
+      await page.waitForTimeout(600);
+      const trigger = page.locator('.wall-entry .mt2026-reaction-trigger:visible').first();
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.waitForTimeout(350);
+      const opened = await page.evaluate(() => {
+        const trigger = [...document.querySelectorAll('.mt2026-reaction-trigger')].find((el) => {
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        }) || document.querySelector('.mt2026-reaction-trigger');
+        const picker = document.querySelector('.mt2026-reaction-picker.visible');
+        const active = document.activeElement;
+        const activeInside = !!(picker && active && picker.contains(active));
+        const roleOk = !!(picker && (picker.getAttribute('role') === 'menu' || picker.getAttribute('role') === 'listbox'));
+        const activeRoleOk = !!(active && (active.getAttribute('role') === 'menuitemradio' || active.getAttribute('role') === 'menuitem' || active.getAttribute('role') === 'option' || active.classList.contains('mt2026-reaction-btn')));
+        return {
+          triggerFound: !!trigger,
+          expanded: trigger ? trigger.getAttribute('aria-expanded') : null,
+          haspopup: trigger ? trigger.getAttribute('aria-haspopup') : null,
+          pickerVisible: !!(picker && getComputedStyle(picker).display !== 'none' && picker.getBoundingClientRect().width > 0),
+          pickerRole: picker ? picker.getAttribute('role') : null,
+          activeInside,
+          activeRole: active ? active.getAttribute('role') : null,
+          activeLabel: active ? (active.getAttribute('aria-label') || active.getAttribute('title') || active.innerText || '').trim() : '',
+          activeIndex: picker && active ? [...picker.querySelectorAll('.mt2026-reaction-btn')].indexOf(active) : -1,
+          roleOk,
+          activeRoleOk,
+        };
+      });
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(150);
+      const moved = await page.evaluate(() => {
+        const picker = document.querySelector('.mt2026-reaction-picker.visible');
+        const active = document.activeElement;
+        const btns = picker ? [...picker.querySelectorAll('.mt2026-reaction-btn')] : [];
+        return {
+          activeIndex: active ? btns.indexOf(active) : -1,
+          activeLabel: active ? (active.getAttribute('aria-label') || active.getAttribute('title') || active.innerText || '').trim() : '',
+          activeInside: !!(picker && active && picker.contains(active)),
+          count: btns.length,
+        };
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(250);
+      const closed = await page.evaluate(() => {
+        const picker = document.querySelector('.mt2026-reaction-picker');
+        const active = document.activeElement;
+        const triggers = [...document.querySelectorAll('.mt2026-reaction-trigger')];
+        const trigger = triggers.find((el) => el.classList.contains('active')) || triggers.find((el) => getComputedStyle(el).display !== 'none') || triggers[0];
+        return {
+          pickerVisible: !!(picker && getComputedStyle(picker).display !== 'none' && picker.getBoundingClientRect().width > 0),
+          activeIsTrigger: !!(trigger && active === trigger),
+          activeClass: active ? String(active.className || '').slice(0, 80) : null,
+          expanded: trigger ? trigger.getAttribute('aria-expanded') : null,
+          expandedAllFalse: triggers.every((el) => el.getAttribute('aria-expanded') !== 'true'),
+        };
+      });
+      const ok = opened.triggerFound
+        && opened.expanded === 'true'
+        && /menu|listbox/.test(opened.haspopup || '')
+        && opened.pickerVisible
+        && opened.roleOk
+        && opened.activeInside
+        && opened.activeRoleOk
+        && moved.activeInside
+        && moved.count > 1
+        && moved.activeIndex !== opened.activeIndex
+        && moved.activeLabel !== opened.activeLabel
+        && !closed.pickerVisible
+        && closed.activeIsTrigger
+        && closed.expandedAllFalse;
+      return { ok, detail: JSON.stringify({ opened, moved, closed }) };
+    },
+  },
 ];

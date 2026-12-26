@@ -334,3 +334,20 @@
     min-width: 44px !important;
   }
 }
+
+// Keyboard focus inside the reaction menu and on its trigger.
+.mt2026-reaction-trigger:focus-visible,
+.mt2026-reaction-btn:focus-visible {
+  outline: 2px solid var(--color-focus-ring, var(--color-primary, #1e6ad6));
+  outline-offset: 2px;
+}
+
+.mt2026-reaction-btn:focus-visible,
+.mt2026-reaction-btn.selected {
+  background: var(--color-bg-secondary, #f3f4f6);
+}
+
+.mt2026-reaction-btn.selected .mt2026-reaction-label {
+  color: var(--color-text-primary, #111827);
+  font-weight: 600;
+}
