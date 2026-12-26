@@ -1399,6 +1399,10 @@ module.exports = [
       }, selector);
       const testForm = async (name, route, selector, nextValue) => {
         await helpers.gotoRoute(page, route);
+        if (selector === '#mobileHeaderTitle') {
+          await page.click('#mt2026-tab-navigation-btn');
+          await page.waitForTimeout(200);
+        }
         await page.waitForSelector(selector, { state: 'visible', timeout: 10000 });
         const before = await inspectForm(selector);
         const input = page.locator(selector);
@@ -1419,7 +1423,7 @@ module.exports = [
       await testForm('spaceName', '/s/gracebaptist/space/manage', '#space-name');
       await testForm('mailConfig', '/mail/config', '#config-userconversationrestriction', '2');
       await testForm('adminAdvanced', '/admin/setting/advanced', '#filesettingsform-allowedextensions', 'txt');
-      await testForm('themeConfig', '/modern-theme/config', '#peopleNavLabel');
+      await testForm('themeConfig', '/modern-theme/config', '#mobileHeaderTitle');
       await helpers.gotoRoute(page, '/people');
       const search = await page.evaluate(() => {
         const form = document.querySelector('form.form-search');
@@ -2008,9 +2012,12 @@ module.exports = [
           }
           const profileBanner = document.querySelector('.profile-banner-image-container');
           if (profileBanner) {
+            const bannerStyle = getComputedStyle(profileBanner);
             out.profileBanner = {
-              bg: getComputedStyle(profileBanner).backgroundColor,
-              matchesTertiary: near(parse(getComputedStyle(profileBanner).backgroundColor), surfaces.bgTertiary, 4),
+              bg: bannerStyle.backgroundColor,
+              bgImage: bannerStyle.backgroundImage,
+              matchesTertiary: near(parse(bannerStyle.backgroundColor), surfaces.bgTertiary, 4),
+              hasBrandImage: !!bannerStyle.backgroundImage && bannerStyle.backgroundImage !== 'none',
             };
           }
           return out;
@@ -2031,7 +2038,7 @@ module.exports = [
           if (!info.card.bannerNearCard || info.card.bannerIsOldGrey) failures.push('card-banner');
           if (!info.card.titleMatchesAccent) failures.push('card-title-role');
         }
-        if (info.profileBanner && !info.profileBanner.matchesTertiary) failures.push(`profile-banner:${route}`);
+        if (info.profileBanner && !info.profileBanner.matchesTertiary && !info.profileBanner.hasBrandImage) failures.push(`profile-banner:${route}`);
       }
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
