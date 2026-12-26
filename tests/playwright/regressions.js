@@ -3812,9 +3812,15 @@ module.exports = [
     widths: [390, 1440],
     check: async (page, helpers) => {
       await helpers.gotoRoute(page, '/u/rook-qa/about');
-      await page.waitForSelector('.profile-banner-image-container .fileinput-button', { timeout: 10000 });
+      await page.waitForSelector('.profile-banner-image-container .fileinput-button', { state: 'attached', timeout: 10000 });
       await page.waitForTimeout(600);
+      const isPhone = await page.evaluate(() => window.innerWidth <= 767);
+      if (isPhone) {
+        await page.locator('button[aria-label="Actions"]:visible').first().click();
+        await page.waitForTimeout(350);
+      }
       const r = await page.evaluate(() => {
+        const isPhone = window.innerWidth <= 767;
         const targets = [
           ['.profile-banner-image-container .fileinput-button', 'Change cover image'],
           ['.profile-user-photo-container .fileinput-button', 'Change profile photo'],
@@ -3835,17 +3841,39 @@ module.exports = [
             tabIndex: el.tabIndex,
           };
         });
-        return { items };
+        const fileInputs = document.querySelectorAll('.profile-banner-image-container .image-upload-buttons input[type="file"], .profile-user-photo-container .image-upload-buttons input[type="file"]').length;
+        const uploadActions = [...document.querySelectorAll('#user-header-controls-menu .dropdown-menu .mt2026-upload-action')].map((el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return {
+            label: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+            display: cs.display,
+            visibility: cs.visibility,
+            w: rect.width,
+            h: rect.height,
+          };
+        });
+        return { isPhone, items, fileInputs, uploadActions };
       });
-      const bad = r.items.filter((i) => i.missing
-        || i.display === 'none'
-        || i.visibility === 'hidden'
-        || i.w < 24
-        || i.h < 24
-        || !i.ariaLabel.trim()
-        || i.tabIndex < 0
-        || i.ariaLabel !== i.expected);
-      return { ok: bad.length === 0, detail: JSON.stringify(r) };
+      let ok;
+      if (r.isPhone) {
+        const hidden = r.items.every((i) => !i.missing && i.display === 'none');
+        const cover = r.uploadActions.find((a) => a.label === 'Change cover image');
+        const photo = r.uploadActions.find((a) => a.label === 'Change profile photo');
+        const visibleAction = (a) => !!a && a.display !== 'none' && a.visibility !== 'hidden' && a.w > 0 && a.h > 0;
+        ok = hidden && r.fileInputs >= 2 && visibleAction(cover) && visibleAction(photo);
+      } else {
+        const bad = r.items.filter((i) => i.missing
+          || i.display === 'none'
+          || i.visibility === 'hidden'
+          || i.w < 24
+          || i.h < 24
+          || !i.ariaLabel.trim()
+          || i.tabIndex < 0
+          || i.ariaLabel !== i.expected);
+        ok = bad.length === 0;
+      }
+      return { ok, detail: JSON.stringify(r) };
     },
   },
   {
@@ -7688,6 +7716,88 @@ module.exports = [
         && (closeState.isTrigger || closeState.insideTrigger)
         && !closeState.isBody;
       return { ok, detail: JSON.stringify({ openState, closeState }) };
+    },
+  },
+  {
+    id: 'UI-0180',
+    route: '/u/rook-qa/about',
+    widths: [320, 390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForSelector('.panel-profile', { timeout: 10000 });
+      await page.waitForSelector('#user-header-controls-menu', { timeout: 10000 });
+      await page.waitForTimeout(600);
+      const header = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const floating = [...document.querySelectorAll('.panel-profile .image-upload-buttons .fileinput-button')]
+          .filter(visible)
+          .map((el) => {
+            const b = el.getBoundingClientRect();
+            return { left: +b.left.toFixed(2), right: +b.right.toFixed(2), top: +b.top.toFixed(2), bottom: +b.bottom.toFixed(2) };
+          });
+        const controls = document.querySelector('.panel-profile .controls.controls-header');
+        const buttons = controls
+          ? [...new Set([...controls.querySelectorAll('button, a.btn, .btn')])]
+            .filter((el) => visible(el) && !el.closest('.dropdown-menu'))
+          : [];
+        const rects = buttons.map((el) => {
+          const b = el.getBoundingClientRect();
+          return {
+            text: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+            aria: el.getAttribute('aria-label') || '',
+            left: +b.left.toFixed(2),
+            right: +b.right.toFixed(2),
+            top: +b.top.toFixed(2),
+            bottom: +b.bottom.toFixed(2),
+          };
+        });
+        const overlaps = [];
+        for (let i = 0; i < rects.length; i += 1) {
+          for (let j = i + 1; j < rects.length; j += 1) {
+            const a = rects[i];
+            const b = rects[j];
+            const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (ox > 0.5 && oy > 0.5) overlaps.push({ a, b, ox: +ox.toFixed(2), oy: +oy.toFixed(2) });
+          }
+        }
+        return { floating, buttons: rects, overlaps };
+      });
+      await page.locator('button[aria-label="Actions"]:visible').first().click();
+      await page.waitForTimeout(350);
+      const menu = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const actions = [...document.querySelectorAll('#user-header-controls-menu .dropdown-menu .mt2026-upload-action')].map((el) => {
+          const b = el.getBoundingClientRect();
+          return {
+            label: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+            visible: visible(el),
+            left: +b.left.toFixed(2),
+            right: +b.right.toFixed(2),
+            top: +b.top.toFixed(2),
+            bottom: +b.bottom.toFixed(2),
+            inViewport: b.left >= -1 && b.right <= window.innerWidth + 1 && b.top >= -1 && b.bottom <= window.innerHeight + 1,
+          };
+        });
+        return { actions, innerWidth: window.innerWidth, innerHeight: window.innerHeight };
+      });
+      const cover = menu.actions.find((a) => a.label === 'Change cover image');
+      const photo = menu.actions.find((a) => a.label === 'Change profile photo');
+      const ok = header.floating.length === 0
+        && header.overlaps.length === 0
+        && !!cover && cover.visible && cover.inViewport
+        && !!photo && photo.visible && photo.inViewport;
+      return { ok, detail: JSON.stringify({ header, menu }) };
     },
   },
 ];
