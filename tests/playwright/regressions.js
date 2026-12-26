@@ -7538,4 +7538,60 @@ module.exports = [
       return { ok, detail: JSON.stringify({ activity, advanced }) };
     },
   },
+  {
+    id: 'UI-0147',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      await openDashboardComments(page);
+      await page.waitForTimeout(450);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const rect = (el) => {
+          if (!el) return null;
+          const b = el.getBoundingClientRect();
+          return { left: +b.left.toFixed(2), right: +b.right.toFixed(2), top: +b.top.toFixed(2), bottom: +b.bottom.toFixed(2), width: +b.width.toFixed(2), height: +b.height.toFixed(2) };
+        };
+        const gapBetween = (img, body) => (img && body ? +(body.getBoundingClientRect().left - img.getBoundingClientRect().right).toFixed(2) : null);
+        const sample = (sc) => {
+          const cont = sc.querySelector('.comment-header-image');
+          const a = cont ? cont.querySelector('a') : null;
+          const img = cont ? cont.querySelector('img') : null;
+          const body = sc.querySelector(':scope > .flex-grow-1');
+          return {
+            nested: !!sc.closest('.nested-comments-root'),
+            gap: gapBetween(img, body),
+            cont: rect(cont),
+            anchor: rect(a),
+            img: rect(img),
+            body: rect(body),
+            overlapsName: !!(a && body && a.getBoundingClientRect().right > body.getBoundingClientRect().left + 0.5),
+          };
+        };
+        const posts = [...document.querySelectorAll('.wall-entry')]
+          .filter((p) => visible(p.querySelector('.wall-entry-header')))
+          .slice(0, 3)
+          .map((p) => ({ gap: gapBetween(p.querySelector('.wall-entry-header img'), p.querySelector('.wall-entry-header-info')) }));
+        const all = [...document.querySelectorAll('.comment .single-comment')].filter(visible);
+        const top = all.filter((sc) => !sc.closest('.nested-comments-root')).map(sample).filter((x) => x.gap !== null);
+        const nested = all.filter((sc) => sc.closest('.nested-comments-root')).map(sample).filter((x) => x.gap !== null);
+        return { posts: posts.filter((p) => p.gap !== null), top, nested };
+      });
+      if (!r.posts.length || !r.top.length || !r.nested.length) {
+        return { ok: false, detail: JSON.stringify({ missing: true, posts: r.posts.length, top: r.top.length, nested: r.nested.length }) };
+      }
+      const minPost = Math.min(...r.posts.map((x) => x.gap));
+      const minTop = Math.min(...r.top.map((x) => x.gap));
+      const minNested = Math.min(...r.nested.map((x) => x.gap));
+      const overlaps = [...r.top, ...r.nested].some((x) => x.overlapsName);
+      const ok = !overlaps && minPost >= 26 && minTop >= 12 && minNested >= 8;
+      return { ok, detail: JSON.stringify({ minPost, minTop, minNested, overlaps, top: r.top.slice(0, 2), nested: r.nested.slice(0, 2) }) };
+    },
+  },
 ];
