@@ -30,6 +30,7 @@ class ModernThemeAsset extends AssetBundle
         'js/dropdownManager.js',
         'js/composerFocus.js',
         'js/commentSubmit.js',
+        'js/streamComposerPolish.js',
         'js/commentThreads.js',
         'js/streamEditActions.js',
         'js/spacePolish.js',

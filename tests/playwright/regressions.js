@@ -6662,4 +6662,95 @@ module.exports = [
       return { ok, detail: JSON.stringify(res) };
     },
   },
+  {
+    id: 'UI-0082',
+    route: '/dashboard',
+    widths: [390, 320, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const trigger = page.locator('.mt2026-dashboard-composer__trigger:visible').first();
+      if (await trigger.count() > 0) {
+        await trigger.click();
+        await page.waitForTimeout(1200);
+      } else {
+        await helpers.gotoRoute(page, '/s/gracebaptist/home?compose=1');
+      }
+      await page.waitForSelector('#contentFormBody', { state: 'visible', timeout: 15000 });
+      await page.waitForFunction(() => {
+        const body = document.getElementById('contentFormBody');
+        return !!(body && body.classList.contains('contentForm-expanded'));
+      }, null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(600);
+      const empty = await page.evaluate(() => {
+        const body = document.getElementById('contentFormBody');
+        const submit = document.querySelector('#post_submit_button');
+        const upload = body?.querySelector('.contentForm_options .fileinput-button');
+        const toggles = body ? [...body.querySelectorAll('.contentForm_options .dropdown-toggle')].filter((el) => el.getBoundingClientRect().width > 0) : [];
+        const nameOf = (el) => {
+          if (!el) return '';
+          const label = (el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+          const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+          return label || text || '';
+        };
+        return {
+          hasBody: !!body,
+          hasSubmit: !!submit,
+          disabled: submit ? !!submit.disabled : null,
+          editorEmpty: body ? (body.querySelector('.ProseMirror')?.innerText || '').trim() === '' : false,
+          uploadRole: upload ? upload.getAttribute('role') : null,
+          uploadName: nameOf(upload),
+          toggles: toggles.map((el) => ({ name: nameOf(el), label: el.getAttribute('aria-label'), title: el.getAttribute('title') })),
+          formRect: submit ? submit.getBoundingClientRect().toJSON() : null,
+        };
+      });
+      const editor = page.locator('#contentFormBody .ProseMirror').first();
+      await editor.click();
+      await page.keyboard.type('a');
+      await page.waitForTimeout(250);
+      const enabledAfterType = await page.locator('#post_submit_button').isEnabled();
+      await page.keyboard.press('Control+A');
+      await page.keyboard.press('Backspace');
+      await page.waitForTimeout(250);
+
+      const width = page.viewportSize().width;
+      const layout = await page.evaluate(() => {
+        const body = document.getElementById('contentFormBody');
+        const container = body?.querySelector('.contentForm_options .btn_container');
+        const submit = document.querySelector('#post_submit_button');
+        const upload = body?.querySelector('.contentForm_options .fileinput-button');
+        const group = upload?.closest('.btn-group');
+        const toggles = body ? [...body.querySelectorAll('.contentForm_options .dropdown-toggle')].filter((el) => el.getBoundingClientRect().width > 0) : [];
+        const items = [submit, upload, ...(group ? [...group.querySelectorAll('.dropdown-toggle')] : []), ...toggles.filter((t) => !(group && group.contains(t)))].filter(Boolean);
+        const rects = items.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { tag: el.tagName, id: el.id, cls: String(el.className || '').slice(0, 60), top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
+        });
+        const tops = rects.map((r) => r.top);
+        const rowSpread = tops.length ? Math.max(...tops) - Math.min(...tops) : 999;
+        const rs = submit ? submit.getBoundingClientRect() : null;
+        return {
+          containerDisplay: container ? getComputedStyle(container).display : null,
+          flexWrap: container ? getComputedStyle(container).flexWrap : null,
+          rowSpread,
+          rects,
+          submitDisabledAfterClear: submit ? !!submit.disabled : null,
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+          submitRight: rs ? rs.right : null,
+        };
+      });
+      const togglesOk = empty.toggles.length > 0 && empty.toggles.every((t) => t.name && !/^toggle dropdown$/i.test(t.name));
+      const ok = empty.hasBody && empty.hasSubmit && empty.disabled === true && empty.editorEmpty
+        && empty.uploadRole === 'button' && /attach/i.test(empty.uploadName)
+        && togglesOk
+        && enabledAfterType === true
+        && layout.submitDisabledAfterClear === true
+        && layout.containerDisplay === 'flex'
+        && layout.flexWrap === 'nowrap'
+        && (width > 320 || layout.rowSpread <= 2)
+        && layout.scrollWidth <= layout.innerWidth + 1
+        && layout.rects.every((r) => r.right <= layout.innerWidth + 1 && r.height >= 43);
+      return { ok, detail: JSON.stringify({ empty, enabledAfterType, layout, togglesOk }) };
+    },
+  },
 ];
