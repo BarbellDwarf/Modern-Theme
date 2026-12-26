@@ -10,6 +10,41 @@ humhub.module('modernTheme.marketplacePagination', function(module, require, $) 
         return rect.width > 0 && rect.height > 0;
     };
 
+    var cardTitle = function(card) {
+        var title = card.querySelector('.card-title');
+        return title ? $.trim(title.textContent || '').replace(/\s+/g, ' ') : '';
+    };
+
+    // Repeated action names ("Module options", "Install") are ambiguous in a
+    // list; include the module title in each accessible name.
+    var labelCardActions = function(card) {
+        var title = cardTitle(card);
+        if (!title) return;
+        var toggles = card.querySelectorAll('.dropdown-toggle');
+        for (var t = 0; t < toggles.length; t++) {
+            toggles[t].setAttribute('aria-label', 'Module options for ' + title);
+        }
+        var actions = card.querySelectorAll('a, button');
+        for (var i = 0; i < actions.length; i++) {
+            var el = actions[i];
+            var text = $.trim(el.textContent || '').replace(/\s+/g, ' ');
+            if (!text) continue;
+            var label = '';
+            if (/^Install\b/i.test(text)) label = 'Install ' + title;
+            else if (/^Learn more\b/i.test(text)) label = 'Learn more about ' + title;
+            else if (/^Buy\b/i.test(text)) label = 'Buy ' + title;
+            else if (/^Update\b/i.test(text)) label = 'Update ' + title;
+            else if (/^Changelog\b/i.test(text)) label = 'Changelog for ' + title;
+            else if (el.classList.contains('dropdown-item')) label = text + ' for ' + title;
+            if (label) el.setAttribute('aria-label', label);
+        }
+    };
+
+    var labelCards = function() {
+        var cards = document.querySelectorAll('.card-module');
+        for (var i = 0; i < cards.length; i++) labelCardActions(cards[i]);
+    };
+
     var paginate = function() {
         var cards = Array.prototype.slice.call(document.querySelectorAll('.card-module'));
         if (!cards.length) return;
@@ -60,6 +95,7 @@ humhub.module('modernTheme.marketplacePagination', function(module, require, $) 
     };
 
     var init = function() {
+        labelCards();
         paginate();
     };
 

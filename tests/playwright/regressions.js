@@ -3805,9 +3805,9 @@ module.exports = [
         const row = document.querySelector('.grid-view tbody tr .dropdown-toggle');
         return { rowLabel: row ? (row.getAttribute('aria-label') || '') : null };
       });
-      const ok = users.rowLabel === 'User actions'
+      const ok = /^User actions for \S/.test(users.rowLabel || '')
         && (users.exportLabels.length === 0 || users.exportLabels.every((l) => l === 'Export options'))
-        && groups.rowLabel === 'Group actions';
+        && /^Group actions for \S/.test(groups.rowLabel || '');
       return { ok, detail: JSON.stringify({ users, groups }) };
     },
   },
@@ -4369,6 +4369,90 @@ module.exports = [
         && /modules/i.test(before.countText)
         && totalFromText === String(before.total);
       return { ok, detail: JSON.stringify({ before, after }) };
+    },
+  },
+  {
+    id: 'UI-0143',
+    route: '/marketplace/browse',
+    widths: [1440],
+    check: async (page, helpers) => {
+      const dupes = (names, limit = 8) => {
+        const counts = new Map();
+        for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
+        return Array.from(counts.entries())
+          .filter(([, count]) => count > 1)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, limit)
+          .map(([name, count]) => ({ name, count }));
+      };
+      await helpers.gotoRoute(page, '/marketplace/browse');
+      await page.waitForSelector('.card-module', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(400);
+      const marketNames = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        const cards = Array.from(document.querySelectorAll('.card-module')).filter(visible);
+        const names = [];
+        for (const card of cards) {
+          for (const el of card.querySelectorAll('a, button, [role="button"]')) {
+            if (el.getAttribute('aria-hidden') === 'true') continue;
+            if (!visible(el)) continue;
+            const name = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ');
+            if (name) names.push(name);
+          }
+        }
+        return { cards: cards.length, names };
+      });
+      const marketDup = dupes(marketNames.names);
+      const market = {
+        visibleCards: marketNames.cards,
+        nameCount: marketNames.names.length,
+        uniqueNames: new Set(marketNames.names).size,
+        duplicates: marketDup,
+      };
+
+      await helpers.gotoRoute(page, '/admin/user/list');
+      await page.waitForTimeout(600);
+      const adminNames = await page.evaluate(() => {
+        const toggles = Array.from(document.querySelectorAll(
+          '.grid-view tbody .dropdown-toggle, .grid-view tbody .btn-group .btn-icon-only'
+        ));
+        return toggles.map((el) => (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '')
+          .trim().replace(/\s+/g, ' '));
+      });
+      const admin = {
+        count: adminNames.length,
+        prefixed: adminNames.length > 0 && adminNames.every((name) => /^User actions for \S/.test(name)),
+        unique: new Set(adminNames).size === adminNames.length,
+        duplicates: dupes(adminNames),
+      };
+
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('.mt2026-config-palette-card', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const configNames = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        return Array.from(document.querySelectorAll('button.mt2026-apply-palette-btn'))
+          .filter((el) => !el.disabled && visible(el))
+          .map((el) => (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' '));
+      });
+      const config = {
+        count: configNames.length,
+        unique: configNames.length > 0 && new Set(configNames).size === configNames.length,
+        duplicates: dupes(configNames),
+      };
+
+      const ok = market.visibleCards >= 12 && market.nameCount > 0 && market.duplicates.length === 0
+        && admin.count > 0 && admin.prefixed && admin.unique
+        && config.count >= 10 && config.unique;
+      return { ok, detail: JSON.stringify({ market, admin, config }) };
     },
   },
 ];

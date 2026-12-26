@@ -167,7 +167,7 @@ humhub.module('modernTheme.adminPolish', function(module, require, $) {
 
     var lastWidth = 0;
 
-    var rowActionLabel = function() {
+    var rowActionBase = function() {
         var path = window.location.pathname;
         if (path.indexOf('/admin/user') !== -1) {
             return 'User actions';
@@ -181,6 +181,39 @@ humhub.module('modernTheme.adminPolish', function(module, require, $) {
         return 'Row actions';
     };
 
+    var rowSubject = function($row) {
+        var path = window.location.pathname;
+        var $cell;
+        var name = '';
+        if (path.indexOf('/admin/user') !== -1) {
+            $cell = $row.find('td').eq(1).find('div').first().clone();
+            $cell.find('small, .badge, .label').remove();
+            name = $.trim($cell.text());
+            if (!name) name = $.trim($row.find('a[href^="mailto:"]').first().text());
+            if (!name) name = $.trim($row.find('strong').first().text());
+        } else if (path.indexOf('/admin/group') !== -1) {
+            $cell = $row.find('td').first().clone();
+            $cell.find('small, .badge, .label').remove();
+            name = $.trim($cell.text());
+            if (!name) name = $.trim($row.find('strong').first().text());
+        } else if (path.indexOf('/admin/space') !== -1) {
+            $cell = $row.find('td').eq(1).find('div').first().clone();
+            $cell.find('small, .badge, .label').remove();
+            name = $.trim($cell.text());
+            if (!name) name = $.trim($row.find('strong').first().text());
+        } else {
+            name = $.trim($row.find('strong').first().text());
+            if (!name) name = $.trim($row.find('td').first().text());
+        }
+        return name.replace(/\s+/g, ' ').slice(0, 80);
+    };
+
+    var rowActionLabel = function($row) {
+        var base = rowActionBase();
+        var subject = $row && $row.length ? rowSubject($row) : '';
+        return subject ? base + ' for ' + subject : base + ' row';
+    };
+
     var run = function() {
         var $admin = $('.mt2026-admin-layout');
 
@@ -191,7 +224,12 @@ humhub.module('modernTheme.adminPolish', function(module, require, $) {
             }), 'Export options');
 
             // Each admin grid row opens a menu, not the page-level export menu.
-            label($admin.find('.grid-view tbody .dropdown-toggle, .grid-view tbody .btn-group .btn-icon-only'), rowActionLabel());
+            $admin.find('.grid-view tbody .dropdown-toggle, .grid-view tbody .btn-group .btn-icon-only').each(function() {
+                var $toggle = $(this);
+                var text = rowActionLabel($toggle.closest('tr'));
+                $toggle.attr('aria-label', text);
+                $toggle.attr('title', text);
+            });
 
             // Module gear: core says only "Actions", which is ambiguous in a list.
             label($admin.find('.module-actions .dropdown-toggle'), 'Module actions');
