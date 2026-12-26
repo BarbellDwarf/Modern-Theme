@@ -6041,4 +6041,51 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0118',
+    route: '/user/account/edit-modules',
+    widths: [390, 320],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/user/account/edit-modules');
+      await page.waitForSelector('.modules-group .module-row', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll('.modules-group .module-row')];
+        const calendar = rows.find((row) => /calendar/i.test(row.textContent || ''));
+        if (!calendar) return { missing: true };
+        const buttons = [...calendar.querySelectorAll('button, a.btn')];
+        const status = buttons.find((el) => /^(enabled|disabled)$/i.test((el.textContent || '').trim()));
+        if (!status) return { missingStatus: true, texts: buttons.map((el) => (el.textContent || '').trim()) };
+        const cs = getComputedStyle(status);
+        const rect = status.getBoundingClientRect();
+        return {
+          text: (status.textContent || '').trim(),
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          width: rect.width,
+          height: rect.height,
+          innerWidth: window.innerWidth,
+          innerHeight: window.innerHeight,
+          scrollWidth: status.scrollWidth,
+          clientWidth: status.clientWidth,
+          display: cs.display,
+          visibility: cs.visibility,
+          opacity: cs.opacity,
+        };
+      });
+      const ok = !r.missing && !r.missingStatus
+        && r.left >= 0
+        && r.right <= r.innerWidth
+        && r.width > 0
+        && r.height >= 44
+        && r.scrollWidth <= r.clientWidth + 1
+        && r.display !== 'none'
+        && r.visibility !== 'hidden'
+        && r.opacity !== '0';
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

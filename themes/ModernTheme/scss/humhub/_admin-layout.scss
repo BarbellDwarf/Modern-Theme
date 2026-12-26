@@ -425,7 +425,8 @@
 // actions float mid-card. Give description and actions a full row each.
 @media (max-width: 767px) {
   .mt2026-admin-content .modules-group .module-row,
-  .space-content .modules-group .module-row {
+  .space-content .modules-group .module-row,
+  #layout-content .modules-group .module-row {
     > div {
       padding-top: 4px !important;
     }
@@ -455,7 +456,7 @@
       padding-top: 4px;
 
       .btn {
-        min-height: 40px;
+        min-height: 44px;
         margin-left: 0;
       }
 
