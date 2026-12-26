@@ -5698,4 +5698,114 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0111',
+    route: '/calendar/global/index',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1200);
+      const toggle = page.locator('.mt2026-calendar-filters__toggle:visible').first();
+      if (await toggle.count()) {
+        if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+          await toggle.click();
+          await page.waitForTimeout(250);
+        }
+      }
+      const filterLabels = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        };
+        const viewSelection = document.querySelector('.calendar-filter-view-mode .select2-selection[role="combobox"]');
+        return {
+          viewLabel: viewSelection ? viewSelection.getAttribute('aria-label') : null,
+          items: [...document.querySelectorAll('.calendar-filter-bar .select2-selection[role="combobox"], .calendar-filter-bar .select2-search__field')]
+            .filter(visible)
+            .map((el) => ({ cls: String(el.className), label: el.getAttribute('aria-label') || '' })),
+        };
+      });
+      const typesSelection = page.locator('.calendar-filter-types .select2-selection').first();
+      let dropdown = { text: '', optionCount: 0 };
+      if (await typesSelection.count()) {
+        await typesSelection.click();
+        await page.waitForFunction(() => {
+          const opens = [...document.querySelectorAll('.select2-container--open')];
+          return opens.some((open) => [...open.querySelectorAll('.select2-results__option')]
+            .some((o) => o.getAttribute('role') === 'option'
+              && !o.classList.contains('select2-results__message')
+              && !o.classList.contains('loading-results')
+              && (o.textContent || '').trim()));
+        }, null, { timeout: 8000 }).catch(() => {});
+        await page.waitForTimeout(250);
+        dropdown = await page.evaluate(() => {
+          const opens = [...document.querySelectorAll('.select2-container--open')];
+          const dropdownEl = opens.map((el) => el.querySelector('.select2-dropdown')).find(Boolean);
+          const results = dropdownEl ? dropdownEl.querySelector('.select2-results') : null;
+          const options = dropdownEl ? [...dropdownEl.querySelectorAll('.select2-results__option')]
+            .filter((o) => o.getAttribute('role') === 'option'
+              && !o.classList.contains('select2-results__message')
+              && !o.classList.contains('loading-results')) : [];
+          return {
+            text: results ? (results.innerText || results.textContent || '').trim() : '',
+            optionCount: options.length,
+          };
+        });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
+      }
+      await page.locator('.fc-create-button').first().click();
+      await page.waitForSelector('#globalModal.show', { timeout: 10000 });
+      await page.waitForTimeout(400);
+      const targetLabels = await page.evaluate(() => [...document.querySelectorAll('#globalModal.show .select2-selection[role="combobox"]')]
+        .map((el) => el.getAttribute('aria-label') || ''));
+      const selectedValue = await page.evaluate(() => {
+        const select = document.querySelector('#globalModal select');
+        if (!select) return '';
+        const option = Array.from(select.options).find((o) => o.value);
+        if (!option) return '';
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return option.value;
+      });
+      if (!selectedValue) {
+        return { ok: false, detail: JSON.stringify({ error: 'No calendar option in modal', filterLabels, dropdown }) };
+      }
+      await page.waitForTimeout(250);
+      await page.click('#globalModal button[type=submit]');
+      await page.waitForFunction(() => document.querySelector('#globalModal.show #calendarentryform-start_time') !== null, null, { timeout: 15000 });
+      await page.waitForTimeout(900);
+      const modalLabels = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        };
+        return [...document.querySelectorAll('#globalModal.show .select2-selection[role="combobox"], #globalModal.show .select2-search__field')]
+          .filter(visible)
+          .map((el) => el.getAttribute('aria-label') || '');
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      if (await page.locator('#globalModal.show').count()) {
+        const close = page.locator('#globalModal.show .btn-close, #globalModal.show [data-bs-dismiss="modal"]').first();
+        if (await close.count()) await close.click().catch(() => {});
+      }
+      const forbidden = /View Mode|^Show$|Select items|Content Container Id/;
+      const labels = [...filterLabels.items.map((i) => i.label), ...targetLabels, ...modalLabels];
+      const bad = labels.filter((label) => forbidden.test(label));
+      const noWarning = !/Please enter at least 2 character/i.test(dropdown.text);
+      const ok = filterLabels.viewLabel === 'Calendar view'
+        && bad.length === 0
+        && noWarning
+        && dropdown.optionCount > 0;
+      return {
+        ok,
+        detail: JSON.stringify({ viewLabel: filterLabels.viewLabel, bad, dropdown, targetLabels, modalLabels }),
+      };
+    },
+  },
 ];

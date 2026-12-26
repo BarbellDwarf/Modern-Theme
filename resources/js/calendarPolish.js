@@ -371,6 +371,22 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 $panel.before($toggle);
             }
 
+            // The event-type picker opens with a min-length warning on an empty
+            // query; allow the empty query so it lists event types immediately.
+            var $typesSelect = $bar.find('.calendar-filter-types select').first();
+            if ($typesSelect.length) {
+                $typesSelect.attr('data-minimum-input-length', '0');
+                var picker = $typesSelect.data('select2');
+                if (picker) {
+                    if (picker.options) {
+                        picker.options.minimumInputLength = 0;
+                    }
+                    if (picker.dataAdapter) {
+                        picker.dataAdapter.minimumInputLength = 0;
+                    }
+                }
+            }
+
             updateFilterCount($bar);
         });
     };
