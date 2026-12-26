@@ -34,6 +34,32 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
 
 <h1 class="mt2026-config-page-title"><?= Yii::t('ModernTheme.config', 'Modern Theme Settings') ?></h1>
 
+<div class="mt2026-config-tabs">
+    <ul class="nav nav-tabs mt2026-config-tabs-nav" id="mt2026-config-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="mt2026-tab-palettes-btn" data-bs-toggle="tab" data-bs-target="#mt2026-tab-palettes" type="button" role="tab" aria-controls="mt2026-tab-palettes" aria-selected="true" tabindex="0">
+                <i class="fa fa-paint-brush" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Palettes') ?>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="mt2026-tab-navigation-btn" data-bs-toggle="tab" data-bs-target="#mt2026-tab-navigation" type="button" role="tab" aria-controls="mt2026-tab-navigation" aria-selected="false" tabindex="-1">
+                <i class="fa fa-mobile" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Navigation') ?>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="mt2026-tab-messages-btn" data-bs-toggle="tab" data-bs-target="#mt2026-tab-messages" type="button" role="tab" aria-controls="mt2026-tab-messages" aria-selected="false" tabindex="-1">
+                <i class="fa fa-envelope" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Messages') ?>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="mt2026-tab-composer-btn" data-bs-toggle="tab" data-bs-target="#mt2026-tab-composer" type="button" role="tab" aria-controls="mt2026-tab-composer" aria-selected="false" tabindex="-1">
+                <i class="fa fa-pencil-square-o" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Composer') ?>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content mt2026-config-tab-content">
+        <div class="tab-pane fade show active" id="mt2026-tab-palettes" role="tabpanel" aria-labelledby="mt2026-tab-palettes-btn" tabindex="0">
 <div class="panel panel-default">
     <div class="panel-heading">
         <strong><i class="fa fa-paint-brush"></i> <?= Yii::t('ModernTheme.config', 'Modern Theme — Color Palettes') ?></strong>
@@ -124,7 +150,9 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
 
     </div>
 </div>
+        </div>
 
+        <div class="tab-pane fade" id="mt2026-tab-navigation" role="tabpanel" aria-labelledby="mt2026-tab-navigation-btn" tabindex="0">
 <!-- Mobile Navigation Settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
@@ -204,6 +232,42 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
     </div>
 </div>
 
+<!-- Navigation Labels Settings -->
+<div class="panel panel-default mt2026-config-section">
+    <div class="panel-heading">
+        <strong><i class="fa fa-tag"></i> <?= Yii::t('ModernTheme.config', 'Navigation Labels') ?></strong>
+        <div class="text-muted mt2026-config-meta-text">
+            Customize the label for the People/Directory navigation item in the topbar and mobile nav.
+        </div>
+    </div>
+    <div class="panel-body">
+        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
+            <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
+            <div class="form-group">
+                <label for="peopleNavLabel" class="control-label">
+                    <?= Yii::t('ModernTheme.config', '"People" tab label') ?>
+                </label>
+                <input type="text"
+                       id="peopleNavLabel"
+                       name="peopleNavLabel"
+                       class="form-control"
+                       style="max-width:320px;"
+                       value="<?= Html::encode($peopleNavLabel) ?>"
+                       placeholder="People"
+                       maxlength="40">
+                <p class="help-block">
+                    Leave blank or set to <strong>People</strong> to use the default. Example: <em>Directory</em>.
+                </p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fa fa-save"></i> <?= Yii::t('ModernTheme.config', 'Save Label') ?>
+            </button>
+        </form>
+    </div>
+</div>
+        </div>
+
+        <div class="tab-pane fade" id="mt2026-tab-messages" role="tabpanel" aria-labelledby="mt2026-tab-messages-btn" tabindex="0">
 <!-- Message settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
@@ -256,7 +320,9 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
         </form>
     </div>
 </div>
+        </div>
 
+        <div class="tab-pane fade" id="mt2026-tab-composer" role="tabpanel" aria-labelledby="mt2026-tab-composer-btn" tabindex="0">
 <!-- Dashboard Composer Settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
@@ -295,37 +361,6 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
         </form>
     </div>
 </div>
-
-<!-- Navigation Labels Settings -->
-<div class="panel panel-default mt2026-config-section">
-    <div class="panel-heading">
-        <strong><i class="fa fa-tag"></i> <?= Yii::t('ModernTheme.config', 'Navigation Labels') ?></strong>
-        <div class="text-muted mt2026-config-meta-text">
-            Customize the label for the People/Directory navigation item in the topbar and mobile nav.
         </div>
-    </div>
-    <div class="panel-body">
-        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
-            <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
-            <div class="form-group">
-                <label for="peopleNavLabel" class="control-label">
-                    <?= Yii::t('ModernTheme.config', '"People" tab label') ?>
-                </label>
-                <input type="text"
-                       id="peopleNavLabel"
-                       name="peopleNavLabel"
-                       class="form-control"
-                       style="max-width:320px;"
-                       value="<?= Html::encode($peopleNavLabel) ?>"
-                       placeholder="People"
-                       maxlength="40">
-                <p class="help-block">
-                    Leave blank or set to <strong>People</strong> to use the default. Example: <em>Directory</em>.
-                </p>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">
-                <i class="fa fa-save"></i> <?= Yii::t('ModernTheme.config', 'Save Label') ?>
-            </button>
-        </form>
     </div>
 </div>

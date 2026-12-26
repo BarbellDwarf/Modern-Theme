@@ -3928,4 +3928,36 @@ module.exports = [
       return { ok: r.fontSize >= 12, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0131',
+    route: '/modern-theme/config',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('[role="tab"]', { timeout: 10000 });
+      const r = await page.evaluate(() => {
+        const tabs = [...document.querySelectorAll('[role="tab"]')];
+        const active = [...document.querySelectorAll('.tab-pane.active')].filter((el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        });
+        const first = tabs[0];
+        const firstCs = first ? getComputedStyle(first) : null;
+        return {
+          tabCount: tabs.length,
+          activeCount: active.length,
+          activeId: active[0] ? active[0].id : '',
+          firstVisible: !!first && firstCs.display !== 'none' && firstCs.visibility !== 'hidden',
+          scrollHeight: document.documentElement.scrollHeight,
+        };
+      });
+      const width = page.viewportSize() ? page.viewportSize().width : 1440;
+      const scrollOk = width > 767 || r.scrollHeight < 4200;
+      const ok = r.tabCount >= 4 && r.activeCount === 1
+        && r.activeId === 'mt2026-tab-palettes'
+        && r.firstVisible && scrollOk;
+      return { ok, detail: JSON.stringify({ ...r, width }) };
+    },
+  },
 ];
