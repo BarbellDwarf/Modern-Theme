@@ -152,16 +152,6 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        <label for="mobileNavLabel_people"><?= Yii::t('ModernTheme.config', 'People label') ?></label>
-                        <input type="text" id="mobileNavLabel_people" name="mobileNavLabel_people" class="form-control"
-                               value="<?= Html::encode($mobileNavLabels['people'] ?? $peopleNavLabel) ?>" maxlength="24">
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="form-group">
                         <label for="mobileNavLabel_notifications"><?= Yii::t('ModernTheme.config', 'Notifications label') ?></label>
                         <input type="text" id="mobileNavLabel_notifications" name="mobileNavLabel_notifications" class="form-control"
                                value="<?= Html::encode($mobileNavLabels['notifications'] ?? 'Notifications') ?>" maxlength="24">

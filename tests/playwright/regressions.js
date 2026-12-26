@@ -3873,4 +3873,20 @@ module.exports = [
       return { ok, detail: JSON.stringify({ before, after }) };
     },
   },
+  {
+    id: 'UI-0129',
+    route: '/modern-theme/config',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('#peopleNavLabel', { state: 'attached', timeout: 10000 });
+      const r = await page.evaluate(() => ({
+        legacyCount: document.querySelectorAll('input[name="mobileNavLabel_people"]').length,
+        peopleCount: document.querySelectorAll('#peopleNavLabel').length,
+        peopleValue: (document.querySelector('#peopleNavLabel') || {}).value || '',
+      }));
+      const ok = r.legacyCount === 0 && r.peopleCount === 1 && r.peopleValue.trim().length > 0;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

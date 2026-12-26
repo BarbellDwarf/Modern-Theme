@@ -39,13 +39,16 @@ class ConfigController extends Controller
             if (Yii::$app->request->post('mobileNavSettingsSubmit') !== null) {
                 $labels = self::DEFAULT_MOBILE_NAV_LABELS;
                 foreach (array_keys($labels) as $key) {
+                    if ($key === 'people') {
+                        continue;
+                    }
                     $value = Yii::$app->request->post('mobileNavLabel_' . $key);
                     if ($value !== null && trim($value) !== '') {
                         $labels[$key] = trim($value);
                     }
                 }
+                $labels['people'] = self::getPeopleNavLabel();
 
-                $settings->set('peopleNavLabel', $labels['people']);
                 $settings->set('mobileNavLabels', json_encode($labels));
                 $settings->set('mobileMoreAutoModules', Yii::$app->request->post('mobileMoreAutoModules') ? 1 : 0);
                 $settings->set('mobileMoreHiddenModuleIds', trim((string)Yii::$app->request->post('mobileMoreHiddenModuleIds', '')));
