@@ -124,20 +124,40 @@ humhub.module('modernTheme.adminPolish', function(module, require, $) {
         });
     };
 
-    // Module config pages belong to the Modules section of the admin menu.
+    // Mark the active admin menu link with aria-current on every admin route.
     var syncAdminRoute = function($admin) {
-        if ($admin.find('#admin-menu .active, #admin-menu [aria-current="page"]').length) {
+        var $links = $admin.find('#admin-menu a[href]');
+        if (!$links.length) {
             return;
         }
-        var path = window.location.pathname.replace(/\/+$/, '');
-        if (!/^\/(?:modern-theme\/config|mail\/config|calendar\/config)$/.test(path)) {
-            return;
-        }
-        var $modules = $admin.find('#admin-menu a[href]').filter(function() {
-            return (this.getAttribute('href') || '').replace(/\/+$/, '') === '/admin/module';
+        var $active = $links.filter(function() {
+            return $(this).hasClass('active') || $(this).closest('.active').length > 0;
         }).first();
-        if ($modules.length) {
-            $modules.addClass('active').attr('aria-current', 'page');
+        var path = window.location.pathname.replace(/\/+$/, '');
+        if (!$active.length) {
+            var bestLength = -1;
+            $links.each(function() {
+                var href = (this.getAttribute('href') || '').replace(/\/+$/, '');
+                if (!href) {
+                    return;
+                }
+                if (path === href || path.indexOf(href + '/') === 0) {
+                    if (href.length > bestLength) {
+                        bestLength = href.length;
+                        $active = $(this);
+                    }
+                }
+            });
+        }
+        if (!$active.length && /^\/(?:modern-theme\/config|mail\/config|calendar\/config)$/.test(path)) {
+            $active = $links.filter(function() {
+                return (this.getAttribute('href') || '').replace(/\/+$/, '') === '/admin/module';
+            }).first();
+            $active.addClass('active');
+        }
+        $links.removeAttr('aria-current');
+        if ($active.length) {
+            $active.attr('aria-current', 'page');
         }
     };
 

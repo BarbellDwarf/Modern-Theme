@@ -7437,4 +7437,43 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0138',
+    route: '/admin/user/list',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const routes = ['/admin/user/list', '/admin/setting/design', '/admin/module/list'];
+      const details = {};
+      const failures = [];
+      for (const route of routes) {
+        await helpers.gotoRoute(page, route);
+        await page.waitForSelector('.mt2026-admin-layout', { timeout: 10000 });
+        await page.waitForTimeout(500);
+        const r = await page.evaluate(() => {
+          const links = [...document.querySelectorAll('#admin-menu a[href]')];
+          const active = links.filter((a) => a.classList.contains('active') || !!a.closest('.active'));
+          const current = links.filter((a) => a.getAttribute('aria-current') === 'page');
+          const activeLink = active[0] || null;
+          return {
+            total: links.length,
+            activeCount: active.length,
+            activeText: activeLink ? (activeLink.textContent || '').replace(/\s+/g, ' ').trim() : '',
+            activeAria: activeLink ? activeLink.getAttribute('aria-current') : null,
+            currentCount: current.length,
+            currentIsActive: !!activeLink && current.length === 1 && current[0] === activeLink,
+            inactiveAria: links.filter((a) => a.getAttribute('aria-current') === 'page' && !(a.classList.contains('active') || a.closest('.active'))).length,
+          };
+        });
+        const ok = r.activeCount >= 1
+          && r.activeAria === 'page'
+          && r.currentCount === 1
+          && r.currentIsActive
+          && r.inactiveAria === 0;
+        details[route] = { ok, ...r };
+        if (!ok) failures.push(route);
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
+    },
+  },
 ];
