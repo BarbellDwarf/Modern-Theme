@@ -3398,6 +3398,11 @@ module.exports = [
       await toggle.click();
       await page.waitForSelector('.comment-container > .comment_create.show-on-mobile', { state: 'visible', timeout: 10000 });
       await page.waitForTimeout(1000);
+      // The composer keeps Submit disabled until there is content; type so the hit test targets an enabled button.
+      const commentEditor = page.locator('.comment-container > .comment_create.show-on-mobile .ProseMirror').first();
+      await commentEditor.click();
+      await page.keyboard.type('Test comment');
+      await page.waitForTimeout(250);
       const r = await page.evaluate(() => {
         const forms = [...document.querySelectorAll('.comment-container > .comment_create.show-on-mobile')];
         const form = forms.find((f) => {
