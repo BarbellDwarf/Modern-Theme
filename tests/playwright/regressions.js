@@ -6201,7 +6201,7 @@ module.exports = [
           tabs,
         };
       });
-      const expected = ['Profile', 'Change Username', 'Change Email', 'Change Password', 'Delete Account'];
+      const expected = ['Edit account', 'Change Username', 'Change Email', 'Change Password', 'Delete Account'];
       const labels = (r.tabs || []).map((t) => t.text);
       const allInside = (r.tabs || []).length > 0 && r.tabs.every((t) => t.width > 0
         && t.height >= 44

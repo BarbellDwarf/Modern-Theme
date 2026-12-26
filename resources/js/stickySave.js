@@ -5,6 +5,8 @@ humhub.module('modernTheme.stickySave', function(module, require, $) {
     var ACCOUNT_FORM_PAGE = /^\/(?:user\/account(?:\/|$)|activity\/user(?:\/|$)|notification\/user(?:\/|$))/;
     var state = [];
     var updateTimer = null;
+    var retryTimer = null;
+    var initRetries = 0;
 
     var labelFor = function(el) {
         var text = el.tagName === 'INPUT' ? (el.value || '') : (el.textContent || '');
@@ -41,6 +43,8 @@ humhub.module('modernTheme.stickySave', function(module, require, $) {
         window.removeEventListener('resize', schedule);
         window.removeEventListener('load', schedule);
         window.clearTimeout(updateTimer);
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
         for (var i = 0; i < state.length; i++) {
             if (state[i].bar.parentNode) {
                 state[i].bar.parentNode.removeChild(state[i].bar);
@@ -95,8 +99,16 @@ humhub.module('modernTheme.stickySave', function(module, require, $) {
         });
 
         if (!state.length) {
+            if (!retryTimer && initRetries < 15) {
+                initRetries++;
+                retryTimer = window.setTimeout(function() {
+                    retryTimer = null;
+                    init();
+                }, 250);
+            }
             return;
         }
+        initRetries = 0;
         window.addEventListener('scroll', schedule, { passive: true });
         window.addEventListener('resize', schedule);
         window.addEventListener('load', schedule);

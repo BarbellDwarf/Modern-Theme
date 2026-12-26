@@ -217,16 +217,17 @@ html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {
   img {
     display: none !important;
   }
+  position: relative;
+
   .mt2026-profile-initials {
-    position: static !important;
-    inset: auto !important;
-    display: inline-flex !important;
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    flex: 0 0 auto !important;
-    width: auto !important;
-    height: auto !important;
-    max-width: 100% !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
     margin: 0 !important;
     white-space: nowrap !important;
     line-height: 1 !important;
