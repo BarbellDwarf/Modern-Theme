@@ -3812,9 +3812,15 @@ module.exports = [
     widths: [390, 1440],
     check: async (page, helpers) => {
       await helpers.gotoRoute(page, '/u/rook-qa/about');
-      await page.waitForSelector('.profile-banner-image-container .fileinput-button', { timeout: 10000 });
+      await page.waitForSelector('.profile-banner-image-container .fileinput-button', { state: 'attached', timeout: 10000 });
       await page.waitForTimeout(600);
+      const isPhone = await page.evaluate(() => window.innerWidth <= 767);
+      if (isPhone) {
+        await page.locator('button[aria-label="Actions"]:visible').first().click();
+        await page.waitForTimeout(350);
+      }
       const r = await page.evaluate(() => {
+        const isPhone = window.innerWidth <= 767;
         const targets = [
           ['.profile-banner-image-container .fileinput-button', 'Change cover image'],
           ['.profile-user-photo-container .fileinput-button', 'Change profile photo'],
@@ -3835,17 +3841,39 @@ module.exports = [
             tabIndex: el.tabIndex,
           };
         });
-        return { items };
+        const fileInputs = document.querySelectorAll('.profile-banner-image-container .image-upload-buttons input[type="file"], .profile-user-photo-container .image-upload-buttons input[type="file"]').length;
+        const uploadActions = [...document.querySelectorAll('#user-header-controls-menu .dropdown-menu .mt2026-upload-action')].map((el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return {
+            label: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+            display: cs.display,
+            visibility: cs.visibility,
+            w: rect.width,
+            h: rect.height,
+          };
+        });
+        return { isPhone, items, fileInputs, uploadActions };
       });
-      const bad = r.items.filter((i) => i.missing
-        || i.display === 'none'
-        || i.visibility === 'hidden'
-        || i.w < 24
-        || i.h < 24
-        || !i.ariaLabel.trim()
-        || i.tabIndex < 0
-        || i.ariaLabel !== i.expected);
-      return { ok: bad.length === 0, detail: JSON.stringify(r) };
+      let ok;
+      if (r.isPhone) {
+        const hidden = r.items.every((i) => !i.missing && i.display === 'none');
+        const cover = r.uploadActions.find((a) => a.label === 'Change cover image');
+        const photo = r.uploadActions.find((a) => a.label === 'Change profile photo');
+        const visibleAction = (a) => !!a && a.display !== 'none' && a.visibility !== 'hidden' && a.w > 0 && a.h > 0;
+        ok = hidden && r.fileInputs >= 2 && visibleAction(cover) && visibleAction(photo);
+      } else {
+        const bad = r.items.filter((i) => i.missing
+          || i.display === 'none'
+          || i.visibility === 'hidden'
+          || i.w < 24
+          || i.h < 24
+          || !i.ariaLabel.trim()
+          || i.tabIndex < 0
+          || i.ariaLabel !== i.expected);
+        ok = bad.length === 0;
+      }
+      return { ok, detail: JSON.stringify(r) };
     },
   },
   {
@@ -7592,6 +7620,211 @@ module.exports = [
       const overlaps = [...r.top, ...r.nested].some((x) => x.overlapsName);
       const ok = !overlaps && minPost >= 26 && minTop >= 12 && minNested >= 8;
       return { ok, detail: JSON.stringify({ minPost, minTop, minNested, overlaps, top: r.top.slice(0, 2), nested: r.nested.slice(0, 2) }) };
+    },
+  },
+  {
+    id: 'UI-0155',
+    route: '/mail/mail/index?id=6',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/mail/mail/index?id=6');
+      await page.waitForSelector('.mt2026-mail-main-col', { timeout: 15000 });
+      await page.waitForSelector('.mt2026-mail-composer-dock .ProseMirror', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(800);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 1 && b.height > 1;
+        };
+        const rect = (el) => {
+          if (!el) return null;
+          const b = el.getBoundingClientRect();
+          return { left: +b.left.toFixed(2), right: +b.right.toFixed(2), top: +b.top.toFixed(2), bottom: +b.bottom.toFixed(2), width: +b.width.toFixed(2), height: +b.height.toFixed(2) };
+        };
+        const dock = document.querySelector('.mt2026-mail-composer-dock');
+        const editor = dock ? dock.querySelector('.ProseMirror') : null;
+        const composer = visible(dock) ? dock : (visible(editor) ? editor : null);
+        const composerRect = rect(composer);
+        const nav = document.querySelector('.mobile-bottom-nav');
+        const navVisible = visible(nav);
+        const navRect = rect(nav);
+        const navOverlap = !!(navVisible && composerRect && navRect
+          && navRect.left < composerRect.right && navRect.right > composerRect.left
+          && navRect.top < composerRect.bottom && navRect.bottom > composerRect.top);
+        return {
+          fullscreen: document.body.classList.contains('mt2026-mail-fullscreen'),
+          navVisible,
+          navOverlap,
+          composerRect,
+          composerBottom: composerRect ? composerRect.bottom : null,
+          innerHeight: window.innerHeight,
+          bodyClasses: document.body.className,
+        };
+      });
+      const ok = r.fullscreen && !r.navOverlap && r.composerBottom !== null && r.composerBottom <= r.innerHeight + 1;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
+  {
+    id: 'UI-0162',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/mail/mail/index');
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry:visible').first().click();
+      await page.waitForTimeout(1500);
+      await page.locator('#conversation-settings-button:visible').first().click();
+      await page.waitForTimeout(400);
+      await page.locator('.dropdown-menu.show .mt2026-mail-settings-item:visible').first().click();
+      await page.waitForSelector('.mt2026-drawer-settings', { timeout: 5000 });
+      await page.waitForTimeout(300);
+      const openState = await page.evaluate(() => {
+        const drawer = document.querySelector('.mt2026-drawer-settings');
+        const active = document.activeElement;
+        return {
+          drawerExists: !!drawer,
+          activeTag: active ? active.tagName : null,
+          activeClass: active ? active.className : null,
+          insideDrawer: !!(drawer && active && drawer.contains(active)),
+          isBody: !active || active === document.body || active === document.documentElement,
+        };
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.mt2026-drawer-settings', { state: 'detached', timeout: 5000 });
+      await page.waitForTimeout(200);
+      const closeState = await page.evaluate(() => {
+        const trigger = document.getElementById('conversation-settings-button');
+        const triggerBtn = trigger ? (trigger.tagName === 'BUTTON' ? trigger : (trigger.closest('button') || trigger)) : null;
+        const active = document.activeElement;
+        return {
+          triggerFound: !!triggerBtn,
+          activeTag: active ? active.tagName : null,
+          activeId: active ? active.id : null,
+          activeClass: active ? active.className : null,
+          isTrigger: !!(triggerBtn && active === triggerBtn),
+          insideTrigger: !!(triggerBtn && active && triggerBtn.contains(active)),
+          isBody: !active || active === document.body || active === document.documentElement,
+        };
+      });
+      const ok = openState.drawerExists
+        && openState.insideDrawer
+        && !openState.isBody
+        && closeState.triggerFound
+        && (closeState.isTrigger || closeState.insideTrigger)
+        && !closeState.isBody;
+      return { ok, detail: JSON.stringify({ openState, closeState }) };
+    },
+  },
+  {
+    id: 'UI-0180',
+    route: '/u/rook-qa/about',
+    widths: [320, 390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForSelector('.panel-profile', { timeout: 10000 });
+      await page.waitForSelector('#user-header-controls-menu', { timeout: 10000 });
+      await page.waitForTimeout(600);
+      const header = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const floating = [...document.querySelectorAll('.panel-profile .image-upload-buttons .fileinput-button')]
+          .filter(visible)
+          .map((el) => {
+            const b = el.getBoundingClientRect();
+            return { left: +b.left.toFixed(2), right: +b.right.toFixed(2), top: +b.top.toFixed(2), bottom: +b.bottom.toFixed(2) };
+          });
+        const controls = document.querySelector('.panel-profile .controls.controls-header');
+        const buttons = controls
+          ? [...new Set([...controls.querySelectorAll('button, a.btn, .btn')])]
+            .filter((el) => visible(el) && !el.closest('.dropdown-menu'))
+          : [];
+        const rects = buttons.map((el) => {
+          const b = el.getBoundingClientRect();
+          return {
+            text: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+            aria: el.getAttribute('aria-label') || '',
+            left: +b.left.toFixed(2),
+            right: +b.right.toFixed(2),
+            top: +b.top.toFixed(2),
+            bottom: +b.bottom.toFixed(2),
+          };
+        });
+        const overlaps = [];
+        for (let i = 0; i < rects.length; i += 1) {
+          for (let j = i + 1; j < rects.length; j += 1) {
+            const a = rects[i];
+            const b = rects[j];
+            const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (ox > 0.5 && oy > 0.5) overlaps.push({ a, b, ox: +ox.toFixed(2), oy: +oy.toFixed(2) });
+          }
+        }
+        return { floating, buttons: rects, overlaps };
+      });
+      await page.locator('button[aria-label="Actions"]:visible').first().click();
+      await page.waitForTimeout(350);
+      const menu = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const actions = [...document.querySelectorAll('#user-header-controls-menu .dropdown-menu .mt2026-upload-action')].map((el) => {
+          const b = el.getBoundingClientRect();
+          return {
+            label: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+            visible: visible(el),
+            left: +b.left.toFixed(2),
+            right: +b.right.toFixed(2),
+            top: +b.top.toFixed(2),
+            bottom: +b.bottom.toFixed(2),
+            inViewport: b.left >= -1 && b.right <= window.innerWidth + 1 && b.top >= -1 && b.bottom <= window.innerHeight + 1,
+          };
+        });
+        return { actions, innerWidth: window.innerWidth, innerHeight: window.innerHeight };
+      });
+      const cover = menu.actions.find((a) => a.label === 'Change cover image');
+      const photo = menu.actions.find((a) => a.label === 'Change profile photo');
+      const ok = header.floating.length === 0
+        && header.overlaps.length === 0
+        && !!cover && cover.visible && cover.inViewport
+        && !!photo && photo.visible && photo.inViewport;
+      return { ok, detail: JSON.stringify({ header, menu }) };
+    },
+  },
+  {
+    id: 'UI-0181',
+    route: '/u/rook-qa/',
+    widths: [320, 390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/');
+      await page.waitForSelector('.panel-profile', { timeout: 10000 });
+      await page.waitForSelector('.profile-content .layout-nav-container', { timeout: 10000 });
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const card = document.querySelector('.panel-profile');
+        const nav = document.querySelector('.profile-content .layout-nav-container');
+        if (!card || !nav) return { missing: true, card: !!card, nav: !!nav };
+        const c = card.getBoundingClientRect();
+        const n = nav.getBoundingClientRect();
+        return {
+          card: { left: +c.left.toFixed(2), right: +c.right.toFixed(2), top: +c.top.toFixed(2), bottom: +c.bottom.toFixed(2) },
+          nav: { left: +n.left.toFixed(2), right: +n.right.toFixed(2), top: +n.top.toFixed(2), bottom: +n.bottom.toFixed(2) },
+          gap: +(n.top - c.bottom).toFixed(2),
+          leftDiff: +Math.abs(n.left - c.left).toFixed(2),
+          rightDiff: +Math.abs(n.right - c.right).toFixed(2),
+        };
+      });
+      const ok = !r.missing && r.gap >= 8 && r.gap <= 16 && r.leftDiff <= 2 && r.rightDiff <= 2;
+      return { ok, detail: JSON.stringify(r) };
     },
   },
 ];

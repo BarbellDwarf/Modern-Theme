@@ -203,7 +203,10 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         } else if (hasRenderedConversation()) {
             var wasMissing = document.body.classList.contains('mt2026-mail-missing-conversation');
             clearConversationNotFound();
-            if (wasMissing && isMailPage()) setConversationActive(true);
+            if (wasMissing && isMailPage()) {
+                setFullscreenMode(true);
+                setConversationActive(true);
+            }
         }
     }
 
@@ -831,6 +834,9 @@ function restructureNativeFilter() {
 
     $(document).on('ajaxComplete.mt2026Mail', function() {
         if (isMailPage()) {
+            if (!document.body.classList.contains('mt2026-mail-fullscreen')) {
+                setFullscreenMode(true);
+            }
             syncMissingConversationState();
             convertPreviewHeadings();
             ensureConversationSettingsMenuItem();
@@ -1052,8 +1058,7 @@ function restructureNativeFilter() {
                 }
             }
         });
-        var firstInput = drawer.querySelector('select, input');
-        if (firstInput) firstInput.focus();
+        closeBtn.focus();
     }
 
     function closeSettingsDrawer(restoreFocus) {
@@ -1063,8 +1068,16 @@ function restructureNativeFilter() {
         if (backdrop) backdrop.remove();
         var opener = settingsOpener;
         settingsOpener = null;
-        if (restoreFocus && opener && document.documentElement.contains(opener) && opener.getClientRects().length) {
-            try { opener.focus(); } catch (e) {}
+        if (!restoreFocus) return;
+        var target = opener;
+        if (!target || !document.documentElement.contains(target) || !target.getClientRects().length) {
+            target = document.getElementById('conversation-settings-button');
+            if (target && target.tagName !== 'BUTTON') {
+                target = target.closest('button') || target;
+            }
+        }
+        if (target && document.documentElement.contains(target) && target.getClientRects().length) {
+            try { target.focus(); } catch (e) {}
         }
     }
 

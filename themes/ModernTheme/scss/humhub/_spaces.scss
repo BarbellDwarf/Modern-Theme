@@ -348,22 +348,27 @@
         display: none !important;
     }
 
-    // Phones hide the banner, but the cover upload still needs a target. Place
-    // both upload buttons on the card's bottom row, clear of the initials.
-    .panel-profile .panel-profile-header .profile-banner-image-container > .image-upload-buttons {
-        display: block !important;
-    }
-
-    #layout-content .panel-profile .profile-banner-image-container .image-upload-buttons {
-        top: auto !important;
-        right: 12px !important;
-        bottom: 10px !important;
-    }
-
+    // Phones move upload actions into the Actions menu, so hide the floating
+    // controls that overlap the header and clip outside the avatar.
+    #layout-content .panel-profile .profile-banner-image-container .image-upload-buttons,
     #layout-content .panel-profile .profile-user-photo-container .image-upload-buttons {
-        top: auto !important;
-        right: 64px !important;
-        bottom: 10px !important;
+        display: none !important;
+    }
+
+    #layout-content .panel-profile .profile-banner-image-container .image-upload-buttons .fileinput-button,
+    #layout-content .panel-profile .profile-user-photo-container .image-upload-buttons .fileinput-button {
+        display: none !important;
+    }
+
+    // Give the profile tab strip breathing room below the card and align it
+    // with the card edges.
+    .profile-layout-container .row.profile-content {
+        margin-top: var(--space-3);
+    }
+
+    .profile-layout-container .row.profile-content > .layout-nav-container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
     }
 
     // Circular 56px avatar in the first row. Keeping it on row 1 (not spanning
