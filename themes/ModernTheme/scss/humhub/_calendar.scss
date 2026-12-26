@@ -143,6 +143,17 @@ html body #layout-content .fc {
       min-width: 0;
     }
 
+    > .field-calendarentry-color > label,
+    > .field-calendarentry-title > label,
+    > div > label {
+      display: block !important;
+      margin-bottom: 4px;
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
     input[type="color"] {
       width: 44px;
       min-width: 44px;

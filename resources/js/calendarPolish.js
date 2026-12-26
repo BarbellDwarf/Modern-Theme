@@ -410,6 +410,48 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         $newNotice.insertAfter($toolbar);
     };
 
+    // The core color-group wrapper hides its labels; keep every visible field
+    // named in the event form (UI-0109).
+    var ensureCalendarForm = function() {
+        var $modal = $('#globalModal.show');
+        var $form = $modal.find('#calendar-entry-form');
+        if (!$form.length) {
+            return;
+        }
+        $form.find('#calendarentry-color').attr('aria-label', 'Event color');
+        $form.find('#calendarentry-title').attr('aria-label', 'Event title');
+        $form.find('input, select, textarea').each(function() {
+            var el = this;
+            if (el.type === 'hidden') {
+                return;
+            }
+            if ($(el).closest('.d-none, [hidden]').length) {
+                return;
+            }
+            var cs = window.getComputedStyle(el);
+            var rect = el.getBoundingClientRect();
+            if (cs.display === 'none' || cs.visibility === 'hidden' || rect.width < 2 || rect.height < 2) {
+                return;
+            }
+            if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) {
+                return;
+            }
+            if (el.labels && el.labels.length) {
+                return;
+            }
+            var labelText = $.trim(el.getAttribute('placeholder') || '');
+            if (!labelText && el.id) {
+                var label = document.querySelector('label[for="' + el.id.replace(/"/g, '\\"') + '"]');
+                if (label) {
+                    labelText = $.trim($(label).text());
+                }
+            }
+            if (labelText) {
+                el.setAttribute('aria-label', labelText);
+            }
+        });
+    };
+
     var syncParticipationButtons = function() {
         var $groups = $('.event-participation-buttons');
         $groups.each(function() {
@@ -474,6 +516,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         relocateViewSwitch();
         syncEmptyNotice();
         syncParticipationButtons();
+        ensureCalendarForm();
     };
 
     var schedule = function() {
@@ -581,6 +624,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
             .on('shown.bs.modal.mt2026Calendar', '#globalModal', function() {
                 setupTargetModal();
                 syncParticipationButtons();
+                ensureCalendarForm();
             });
 
         syncParticipationButtons();
@@ -590,7 +634,10 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 if (modalObserver) {
                     modalObserver.disconnect();
                 }
-                modalObserver = new MutationObserver(syncParticipationButtons);
+                modalObserver = new MutationObserver(function() {
+                    syncParticipationButtons();
+                    ensureCalendarForm();
+                });
                 modalObserver.observe(modalEl, { childList: true, subtree: true });
             }
         }

@@ -5543,4 +5543,89 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0109',
+    route: '/calendar/global/index',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/calendar/global/index');
+      await openCalendarEventModal(page);
+      const r = await page.evaluate(() => {
+        const modal = document.querySelector('#globalModal.show');
+        if (!modal) return { missing: true };
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        };
+        const accessibleName = (el) => {
+          const aria = (el.getAttribute('aria-label') || '').trim();
+          if (aria) return aria;
+          const labelledby = el.getAttribute('aria-labelledby');
+          if (labelledby) {
+            const text = labelledby.split(/\s+/).map((id) => {
+              const ref = document.getElementById(id);
+              return ref ? (ref.textContent || '').trim() : '';
+            }).filter(Boolean).join(' ').trim();
+            if (text) return text;
+          }
+          if (el.labels && el.labels.length) {
+            for (const label of el.labels) {
+              if (visible(label) && (label.textContent || '').trim()) return label.textContent.trim();
+            }
+          }
+          const wrapping = el.closest('label');
+          if (wrapping && (wrapping.textContent || '').trim()) return wrapping.textContent.trim();
+          return '';
+        };
+        const title = modal.querySelector('#calendarentry-title');
+        const titleLabel = modal.querySelector('label[for="calendarentry-title"]');
+        const color = modal.querySelector('#calendarentry-color');
+        const colorLabel = modal.querySelector('label[for="calendarentry-color"]');
+        const controls = [...modal.querySelectorAll('input, select, textarea')].filter((el) => {
+          if (el.type === 'hidden') return false;
+          if (!visible(el)) return false;
+          if (el.closest('.d-none, [hidden]')) return false;
+          return true;
+        });
+        const missing = controls.filter((el) => !accessibleName(el)).map((el) => ({
+          id: el.id,
+          name: el.name,
+          type: el.type,
+          cls: String(el.className).slice(0, 60),
+        }));
+        const textInputs = controls.filter((el) => el.tagName === 'INPUT'
+          && ['text', 'search', 'email', 'number', 'date'].includes(el.type));
+        const placeholderOnly = textInputs.filter((el) => !accessibleName(el)).map((el) => ({ id: el.id, name: el.name }));
+        return {
+          labelsVisible: { title: visible(titleLabel), color: visible(colorLabel) },
+          associated: {
+            title: !!(title && titleLabel && titleLabel.htmlFor === title.id),
+            color: !!(color && colorLabel && colorLabel.htmlFor === color.id),
+          },
+          colorAria: color ? color.getAttribute('aria-label') : null,
+          missing,
+          placeholderOnly,
+          controlCount: controls.length,
+        };
+      });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      if (await page.locator('#globalModal.show').count()) {
+        const close = page.locator('#globalModal.show .btn-close, #globalModal.show [data-bs-dismiss="modal"]').first();
+        if (await close.count()) await close.click().catch(() => {});
+      }
+      const ok = Array.isArray(r.missing)
+        && r.labelsVisible.title === true
+        && r.labelsVisible.color === true
+        && r.associated.title === true
+        && r.associated.color === true
+        && !!r.colorAria
+        && r.missing.length === 0
+        && r.placeholderOnly.length === 0;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
