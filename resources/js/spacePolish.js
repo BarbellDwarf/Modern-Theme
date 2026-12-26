@@ -88,6 +88,77 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         }
     };
 
+    var syncSpaceSettingsNav = function() {
+        var path = window.location.pathname.replace(/\/+$/, '');
+        var match = path.match(/^\/s\/([^\/]+)\/space\/manage(?:\/|$)/);
+        var headers = document.querySelectorAll('.mt2026-space-settings-header');
+        if (!match) {
+            Array.prototype.forEach.call(headers, function(el) {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            });
+            return;
+        }
+        var guid = match[1];
+        var section = 'settings';
+        if (/\/space\/manage\/security(?:\/|$)/.test(path)) {
+            section = 'security';
+        } else if (/\/space\/manage\/member(?:\/|$)/.test(path)) {
+            section = 'members';
+        } else if (/\/space\/manage\/module(?:\/|$)/.test(path)) {
+            section = 'modules';
+        }
+        var titles = {
+            settings: 'Space settings',
+            security: 'Security settings',
+            members: 'Members',
+            modules: 'Modules'
+        };
+        var links = [
+            { key: 'settings', label: 'Settings', href: '/s/' + guid + '/space/manage' },
+            { key: 'security', label: 'Security', href: '/s/' + guid + '/space/manage/security' },
+            { key: 'members', label: 'Members', href: '/s/' + guid + '/space/manage/member' },
+            { key: 'modules', label: 'Modules', href: '/s/' + guid + '/space/manage/module' }
+        ];
+        var container = document.querySelector('.layout-content-container');
+        if (!container) return;
+        var header = container.querySelector('.mt2026-space-settings-header');
+        if (!header) {
+            header = document.createElement('div');
+            header.className = 'mt2026-space-settings-header';
+            var title = document.createElement('h2');
+            title.className = 'mt2026-space-settings-title';
+            header.appendChild(title);
+            var nav = document.createElement('nav');
+            nav.className = 'mt2026-space-settings-nav';
+            nav.setAttribute('aria-label', 'Space settings');
+            links.forEach(function(link) {
+                var a = document.createElement('a');
+                a.setAttribute('data-mt2026-settings-key', link.key);
+                a.textContent = link.label;
+                nav.appendChild(a);
+            });
+            header.appendChild(nav);
+            container.insertBefore(header, container.firstChild);
+        }
+        var titleEl = header.querySelector('.mt2026-space-settings-title');
+        if (titleEl) titleEl.textContent = titles[section];
+        var navEl = header.querySelector('.mt2026-space-settings-nav');
+        if (navEl) {
+            links.forEach(function(link) {
+                var a = navEl.querySelector('a[data-mt2026-settings-key="' + link.key + '"]');
+                if (!a) return;
+                a.setAttribute('href', link.href);
+                var active = link.key === section;
+                a.classList.toggle('active', active);
+                if (active) {
+                    a.setAttribute('aria-current', 'page');
+                } else {
+                    a.removeAttribute('aria-current');
+                }
+            });
+        }
+    };
+
     var syncMemberTable = function() {
         var path = window.location.pathname.replace(/\/+$/, '');
         if (!/^\/s\/[^\/]+\/space\/manage\/member/.test(path)) return;
@@ -147,6 +218,7 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
 
     var setLabels = function() {
         syncSpaceNav();
+        syncSpaceSettingsNav();
         enhanceSpaceAboutRoles();
         syncMemberTable();
 

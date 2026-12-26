@@ -4792,4 +4792,55 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0089',
+    route: '/s/gracebaptist/space/manage/member',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const inspect = async () => page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const nav = document.querySelector('.mt2026-space-settings-nav');
+        const title = document.querySelector('.mt2026-space-settings-title');
+        const links = nav ? Array.from(nav.querySelectorAll('a')).map((a) => ({
+          text: (a.textContent || '').replace(/\s+/g, ' ').trim(),
+          href: a.getAttribute('href') || '',
+          active: a.classList.contains('active'),
+          current: a.getAttribute('aria-current') || '',
+        })) : [];
+        return {
+          hasNav: visible(nav),
+          linkCount: links.length,
+          links,
+          title: title ? (title.textContent || '').replace(/\s+/g, ' ').trim() : '',
+          titleVisible: visible(title),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      await helpers.gotoRoute(page, '/s/gracebaptist/space/manage/member');
+      await page.waitForTimeout(900);
+      const member = await inspect();
+      const memberLink = member.links.find((l) => /^Members$/i.test(l.text));
+      const memberOk = member.hasNav && member.linkCount === 4
+        && !!memberLink && memberLink.active && memberLink.current === 'page'
+        && member.title === 'Members' && member.titleVisible && !member.overflow;
+      let module = null;
+      let moduleOk = true;
+      if ((page.viewportSize() || {}).width >= 1000) {
+        await helpers.gotoRoute(page, '/s/gracebaptist/space/manage/module');
+        await page.waitForTimeout(900);
+        module = await inspect();
+        const moduleLink = module.links.find((l) => /^Modules$/i.test(l.text));
+        moduleOk = module.hasNav && module.linkCount === 4
+          && !!moduleLink && moduleLink.active && moduleLink.current === 'page'
+          && module.title === 'Modules' && module.titleVisible && !module.overflow;
+      }
+      return { ok: memberOk && moduleOk, detail: JSON.stringify({ width: (page.viewportSize() || {}).width, member, module }) };
+    },
+  },
 ];
