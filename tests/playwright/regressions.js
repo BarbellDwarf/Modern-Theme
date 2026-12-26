@@ -7120,4 +7120,52 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0101',
+    route: '/mail/mail/index',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page) => {
+      await openMailComposeModal(page);
+      await page.waitForSelector('.modal.show form[action*="/mail/mail/create"]', { timeout: 10000 });
+      await page.waitForTimeout(500);
+      const sendState = () => page.evaluate(() => {
+        const modal = document.querySelector('.modal.show');
+        const form = modal ? modal.querySelector('form[action*="/mail/mail/create"]') : null;
+        const send = form ? [...form.querySelectorAll('button[type="submit"]')].find((b) => /send/i.test(b.textContent || '')) : null;
+        const recipientInput = form ? form.querySelector('input[name="CreateMessage[recipient]"]') : null;
+        const choices = form ? form.querySelectorAll('.select2-selection__choice').length : 0;
+        return {
+          hasForm: !!form,
+          hasSend: !!send,
+          disabled: send ? !!send.disabled : null,
+          recipientValue: recipientInput ? recipientInput.value : null,
+          choices,
+        };
+      });
+      const initial = await sendState();
+      const search = page.locator('.modal.show .select2-search__field').first();
+      await search.click({ timeout: 5000 }).catch(() => {});
+      await search.fill('rook').catch(async () => {
+        await page.locator('.modal.show .select2-selection').first().click();
+        await search.fill('rook');
+      });
+      await page.waitForSelector('.select2-results__option', { state: 'visible', timeout: 10000 });
+      const option = page.locator('.select2-results__option').filter({ hasNotText: /searching|no users|loading|please enter/i }).first();
+      await option.click({ timeout: 5000 });
+      await page.waitForTimeout(500);
+      const afterRecipient = await sendState();
+      const editor = page.locator('.modal.show .ProseMirror').first();
+      await editor.click();
+      await page.keyboard.type('Hello there');
+      await page.waitForTimeout(600);
+      const afterMessage = await sendState();
+      await page.locator('.modal.show .btn-close').first().click().catch(() => {});
+      await page.waitForTimeout(350);
+      const ok = initial.hasForm && initial.hasSend && initial.disabled === true
+        && afterRecipient.disabled === true
+        && afterMessage.hasForm && afterMessage.hasSend && afterMessage.disabled === false;
+      return { ok, detail: JSON.stringify({ initial, afterRecipient, afterMessage }) };
+    },
+  },
 ];

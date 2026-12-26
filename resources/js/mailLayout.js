@@ -618,6 +618,26 @@ function restructureNativeFilter() {
         document.querySelectorAll('.mail-message-form').forEach(updateReplyButton);
     }
 
+    function composeFormHasRecipient(form) {
+        var select = form.querySelector('#createmessage-recipient');
+        if (select && select.selectedOptions && select.selectedOptions.length > 0) return true;
+        if (form.querySelector('.select2-selection__choice')) return true;
+        var hidden = form.querySelector('input[name="CreateMessage[recipient]"]');
+        return !!hidden && String(hidden.value || '').trim() !== '';
+    }
+
+    function updateComposeModalSend(form) {
+        if (!form) return;
+        var sendBtn = form.querySelector('button[type="submit"][data-action-click="ui.modal.submit"], button[type="submit"]');
+        if (!sendBtn) return;
+        var hasAttachment = form.querySelector('.file-preview img, .file-preview .file-preview-item, .file-preview .file-preview-frame') !== null;
+        sendBtn.disabled = !(composeFormHasRecipient(form) && (formHasContent(form) || hasAttachment));
+    }
+
+    function updateComposeModalSends() {
+        document.querySelectorAll('.modal form[action*="/mail/mail/create"]').forEach(updateComposeModalSend);
+    }
+
     function syncReplyEditor(editorEl, form) {
         if (!editorEl || !form) return;
         try {
@@ -784,6 +804,12 @@ function restructureNativeFilter() {
                 var form = this.closest('.mail-message-form');
                 if (form) updateReplyButton(form);
             });
+        $(document).on('input.mt2026Mail keyup.mt2026Mail paste.mt2026Mail drop.mt2026Mail change.mt2026Mail select2:select.mt2026Mail select2:unselect.mt2026Mail select2:close.mt2026Mail',
+            '.modal form[action*="/mail/mail/create"] .ProseMirror, .modal form[action*="/mail/mail/create"] textarea, .modal form[action*="/mail/mail/create"] input, .modal form[action*="/mail/mail/create"] select',
+            function() {
+                var form = this.closest('form');
+                if (form) updateComposeModalSend(form);
+            });
 
         onMailEscapeKey = function(e) {
             if (e.key === 'Escape') {
@@ -811,6 +837,7 @@ function restructureNativeFilter() {
             ensureBackButton();
             labelComposeButton();
             updateReplyButtons();
+            updateComposeModalSends();
             var savedFont = getMailConfig('mailFontScale', '100');
             applyFontScale(parseInt(savedFont, 10) || 100);
             applyFormattingBarPreference();
@@ -851,7 +878,10 @@ function restructureNativeFilter() {
 
         $(document).on('humhub:ready.mt2026Mail pjax:end.mt2026Mail humhub:navigate.mt2026Mail', initMailDrawer);
         $(document).on('shown.bs.modal.mt2026Mail', '.modal', function() {
-            if (isMailPage()) applyFormattingBarPreference();
+            if (isMailPage()) {
+                applyFormattingBarPreference();
+                updateComposeModalSends();
+            }
         });
         $(document).on('focusin.mt2026Mail', '.modal .ProseMirror, .mail-message-form .ProseMirror', function() {
             if (isMailPage()) applyFormattingBarPreference();
@@ -1078,6 +1108,7 @@ function restructureNativeFilter() {
         setFullscreenMode(true);
         labelComposeButton();
         updateReplyButtons();
+        updateComposeModalSends();
 
         if (hasActiveConversation()) {
             setConversationActive(true);
