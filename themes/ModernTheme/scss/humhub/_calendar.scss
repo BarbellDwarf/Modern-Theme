@@ -831,3 +831,52 @@ html body #layout-content .fc {
     width: 100% !important;
   }
 }
+
+// Edit calendar settings modal (UI-0115): the base .input-color-group rule hides
+// field labels, so show Color and Title and keep the locked title explained.
+#event-type-color-field {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  background: transparent;
+
+  > .mb-3,
+  > [class*="field-"] {
+    margin-bottom: 0;
+  }
+
+  .field-calendarentrytypesetting-color {
+    flex: 0 0 64px;
+    max-width: 64px;
+  }
+
+  .field-calendarentrytypesetting-title {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  > div > label {
+    display: block !important;
+    margin-bottom: 4px;
+    color: var(--color-text-primary) !important;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  input[type="color"] {
+    width: 64px;
+    min-width: 64px;
+    height: 48px;
+  }
+}
+
+.mt2026-calendar-title-note,
+.mt2026-calendar-shared-color-note {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}

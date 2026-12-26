@@ -476,6 +476,96 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         });
     };
 
+    // Calendar settings modal: keep Color/Title labels visible, name the color
+    // control, and explain why a default calendar's title is locked (UI-0115).
+    var ensureEditCalendarModal = function() {
+        var $modal = $('#globalModal.show');
+        if (!$modal.length) {
+            return;
+        }
+        var $form = $modal.find('form').filter(function() {
+            return /edit-calendars/.test(this.getAttribute('action') || '') || this.querySelector('#calendarentrytypesetting-color');
+        }).first();
+        if (!$form.length) {
+            return;
+        }
+        $modal.addClass('mt2026-edit-calendar-modal');
+        $form.addClass('mt2026-edit-calendar-form');
+
+        var $color = $form.find('#calendarentrytypesetting-color');
+        if ($color.length) {
+            $color.attr('aria-label', 'Calendar color').attr('title', 'Calendar color');
+        }
+
+        var $title = $form.find('#calendarentrytypesetting-title');
+        if (!$title.length) {
+            return;
+        }
+        $title.attr('aria-label', 'Calendar title');
+        var noteId = 'mt2026-calendar-title-note';
+        var $note = $form.find('#' + noteId);
+        if ($title.is(':disabled')) {
+            if (!$note.length) {
+                $note = $('<p id="' + noteId + '" class="mt2026-calendar-title-note">This is a default calendar, so its title cannot be changed.</p>');
+                var $field = $title.closest('.field-calendarentrytypesetting-title');
+                if ($field.length) {
+                    $field.append($note);
+                } else {
+                    $title.after($note);
+                }
+            }
+            var ids = String($title.attr('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            if (ids.indexOf(noteId) === -1) {
+                ids.push(noteId);
+            }
+            $title.attr('aria-describedby', ids.join(' '));
+        } else {
+            $note.remove();
+            var remaining = String($title.attr('aria-describedby') || '').split(/\s+/).filter(function(id) {
+                return id && id !== noteId;
+            });
+            if (remaining.length) {
+                $title.attr('aria-describedby', remaining.join(' '));
+            } else {
+                $title.removeAttr('aria-describedby');
+            }
+        }
+    };
+
+    // Default calendars (Event and Birthday) can share the same swatch color;
+    // note that on the calendar settings list so the duplicate is explained.
+    var syncCalendarConfigNotes = function() {
+        var buttons = document.querySelectorAll('[data-action-click-url*="edit-calendars"]');
+        if (buttons.length < 2) {
+            return;
+        }
+        var rows = [];
+        var byColor = {};
+        buttons.forEach(function(button) {
+            var row = button.closest('.input-group');
+            if (!row) return;
+            var swatch = row.querySelector('i');
+            if (!swatch) return;
+            var color = window.getComputedStyle(swatch).backgroundColor;
+            rows.push({ row: row, color: color });
+            if (!byColor[color]) byColor[color] = [];
+            byColor[color].push(row);
+        });
+        var shared = Object.keys(byColor).filter(function(color) { return byColor[color].length > 1; });
+        var existing = document.querySelector('.mt2026-calendar-shared-color-note');
+        if (!shared.length) {
+            if (existing) existing.remove();
+            return;
+        }
+        if (existing) return;
+        var lastRow = rows.length ? rows[rows.length - 1].row : null;
+        if (!lastRow || !lastRow.parentElement) return;
+        var note = document.createElement('p');
+        note.className = 'mt2026-calendar-shared-color-note';
+        note.textContent = 'Some default calendars share the same color swatch. Change Color to tell them apart.';
+        lastRow.parentElement.insertBefore(note, lastRow.nextSibling);
+    };
+
     // Event detail modals have no heading; name the dialog from the event title (UI-0112).
     var syncDetailModalLabel = function() {
         var $modal = $('#globalModal.show');
@@ -705,6 +795,8 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         syncEmptyNotice();
         syncParticipationButtons();
         ensureCalendarForm();
+        ensureEditCalendarModal();
+        syncCalendarConfigNotes();
         syncDetailModalLabel();
         syncLegendColors();
     };
@@ -815,10 +907,13 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 setupTargetModal();
                 syncParticipationButtons();
                 ensureCalendarForm();
+                ensureEditCalendarModal();
                 syncDetailModalLabel();
             });
 
         syncParticipationButtons();
+        ensureEditCalendarModal();
+        syncCalendarConfigNotes();
         if (window.MutationObserver) {
             var modalEl = document.getElementById('globalModal');
             if (modalEl) {
@@ -828,6 +923,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 modalObserver = new MutationObserver(function() {
                     syncParticipationButtons();
                     ensureCalendarForm();
+                    ensureEditCalendarModal();
                     syncDetailModalLabel();
                 });
                 modalObserver.observe(modalEl, { childList: true, subtree: true });

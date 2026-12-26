@@ -7253,4 +7253,97 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0115',
+    route: '/u/rook-qa/calendar/container-config/calendars',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page) => {
+      const edit = page.locator('button[data-action-click-url*="edit-calendars"]:visible').first();
+      await edit.waitFor({ state: 'visible', timeout: 15000 });
+      await edit.click();
+      await page.waitForSelector('.modal.show #calendarentrytypesetting-color', { state: 'attached', timeout: 10000 });
+      await page.waitForTimeout(800);
+      const r = await page.evaluate(() => {
+        const modal = document.querySelector('.modal.show');
+        if (!modal) return { missing: true };
+        const color = modal.querySelector('#calendarentrytypesetting-color');
+        const title = modal.querySelector('#calendarentrytypesetting-title');
+        const colorLabel = modal.querySelector('label[for="calendarentrytypesetting-color"]');
+        const titleLabel = modal.querySelector('label[for="calendarentrytypesetting-title"]');
+        const info = (label) => {
+          if (!label) return null;
+          const cs = getComputedStyle(label);
+          const rect = label.getBoundingClientRect();
+          return {
+            text: (label.textContent || '').trim(),
+            display: cs.display,
+            visibility: cs.visibility,
+            width: rect.width,
+            height: rect.height,
+            offsetParent: !!label.offsetParent,
+          };
+        };
+        let note = null;
+        const described = title ? (title.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean) : [];
+        for (const id of described) {
+          const el = document.getElementById(id);
+          if (el) {
+            const cs = getComputedStyle(el);
+            const rect = el.getBoundingClientRect();
+            note = {
+              id,
+              text: (el.textContent || '').trim(),
+              visible: cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0,
+            };
+            break;
+          }
+        }
+        if (!note) {
+          const candidate = modal.querySelector('.mt2026-calendar-title-note');
+          if (candidate) {
+            const cs = getComputedStyle(candidate);
+            const rect = candidate.getBoundingClientRect();
+            note = {
+              id: candidate.id,
+              text: (candidate.textContent || '').trim(),
+              visible: cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0,
+            };
+          }
+        }
+        const colorName = color
+          ? (color.getAttribute('aria-label') || color.getAttribute('aria-labelledby') || (color.labels && color.labels[0] ? color.labels[0].textContent : '') || '').trim()
+          : '';
+        const mRect = modal.querySelector('.modal-content') ? modal.querySelector('.modal-content').getBoundingClientRect() : null;
+        return {
+          color: info(colorLabel),
+          title: info(titleLabel),
+          titleDisabled: title ? !!title.disabled : null,
+          titleAria: title ? (title.getAttribute('aria-label') || '') : '',
+          described,
+          note,
+          colorAria: color ? (color.getAttribute('aria-label') || '') : '',
+          colorName,
+          modalClass: modal.querySelector('.modal-dialog') ? modal.querySelector('.modal-dialog').className : '',
+          modalRect: mRect ? { left: mRect.left, right: mRect.right, width: mRect.width } : null,
+          innerWidth: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      await page.locator('.modal.show .btn-close').first().click().catch(() => {});
+      await page.waitForTimeout(400);
+      if (r.missing) return { ok: false, detail: JSON.stringify(r) };
+      const visibleLabel = (l) => !!l && l.display !== 'none' && l.visibility !== 'hidden' && l.width > 1 && l.height > 1 && l.offsetParent;
+      const titleNoteOk = !r.titleDisabled || (r.note && r.note.visible && /can't|cannot|default/i.test(r.note.text));
+      const ok = visibleLabel(r.color)
+        && visibleLabel(r.title)
+        && /color/i.test(r.color.text)
+        && /title/i.test(r.title.text)
+        && titleNoteOk
+        && /color/i.test(r.colorName)
+        && r.scrollWidth <= r.innerWidth + 1
+        && (!r.modalRect || (r.modalRect.left >= -1 && r.modalRect.right <= r.innerWidth + 1));
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
