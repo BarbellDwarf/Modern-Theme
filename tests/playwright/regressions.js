@@ -1407,21 +1407,21 @@ module.exports = [
       });
       if (width < 992) {
         if (!resetInfo || !resetInfo.visible || !/Reset/.test(resetInfo.text) || resetInfo.href !== '/people') failures.push('mobileReset');
-        await page.click('#mt2026-search-fab');
-        await page.waitForTimeout(250);
-        const first = await page.evaluate(() => ({
-          open: document.querySelector('#mt2026-search-overlay').classList.contains('open'),
-          value: document.querySelector('#mt2026-search-overlay input[name="keyword"]').value,
-        }));
-        if (!first.open || first.value !== 'zzzz-nope-987') failures.push('overlayPrefill');
-        await page.click('#mt2026-search-back');
-        await page.waitForTimeout(150);
-        await page.click('#mt2026-search-fab');
-        await page.waitForTimeout(150);
-        const retained = await page.evaluate(() => document.querySelector('#mt2026-search-overlay input[name="keyword"]').value);
-        if (retained !== 'zzzz-nope-987') failures.push('overlayRetain');
-        await page.click('#mt2026-search-back');
-        await page.waitForTimeout(150);
+        const inlineSearch = await page.evaluate(() => {
+          const input = document.querySelector('#peoplefilters-keyword') || document.querySelector('form.form-search input[name="keyword"]');
+          if (!input) return null;
+          const r = input.getBoundingClientRect();
+          const s = getComputedStyle(input);
+          const panel = input.closest('.mt2026-people-panel') || input.closest('.panel');
+          const pr = panel ? panel.getBoundingClientRect() : null;
+          const ps = panel ? getComputedStyle(panel) : null;
+          return {
+            value: input.value,
+            visible: r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden'
+              && !!panel && pr.width > 0 && pr.height > 0 && ps.display !== 'none' && ps.visibility !== 'hidden',
+          };
+        });
+        if (!inlineSearch || !inlineSearch.visible || inlineSearch.value !== 'zzzz-nope-987') failures.push('mobileSearchPrefill');
         await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('.mt2026-people-empty-reset')]);
         await page.waitForTimeout(900);
       } else {
@@ -4453,6 +4453,42 @@ module.exports = [
         && admin.count > 0 && admin.prefixed && admin.unique
         && config.count >= 10 && config.unique;
       return { ok, detail: JSON.stringify({ market, admin, config }) };
+    },
+  },
+  {
+    id: 'UI-0070',
+    route: '/people',
+    widths: [390, 320],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/people');
+      await page.waitForSelector('.mt2026-people-panel', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(350);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const panel = document.querySelector('.mt2026-people-panel');
+        const heading = panel ? panel.querySelector('.panel-heading') : null;
+        const input = document.querySelector('#peoplefilters-keyword');
+        const filters = Array.from(document.querySelectorAll(
+          '.mt2026-people-panel .select2-selection--single, .mt2026-people-panel .select2-container, .mt2026-people-panel .form-search-action-reset .btn, .mt2026-people-panel .form-search-action-toggle-more'
+        )).filter(visible);
+        return {
+          panelVisible: visible(panel),
+          panelDisplay: panel ? getComputedStyle(panel).display : null,
+          headingText: heading ? heading.innerText.replace(/\s+/g, ' ').trim() : '',
+          inputVisible: visible(input),
+          filters: filters.length,
+          fab: !!document.querySelector('#mt2026-search-fab'),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const ok = r.panelVisible && /People/i.test(r.headingText) && r.inputVisible && r.filters >= 1 && !r.fab && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
     },
   },
 ];

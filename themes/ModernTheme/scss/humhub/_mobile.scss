@@ -541,10 +541,9 @@ body.mt2026-keyboard-open {
 }
 
 
-// ─── People page: FAB search + mobile layout ─────────────────────────────────
+// ─── People page: mobile layout ──────────────────────────────────────────────
 
-// Ensure FAB and overlay are invisible at all times on non-mobile
-// (they're injected by JS only on mobile, but z-index safety net)
+// Safety net: old injected search FAB/overlay must never display.
 .mt2026-search-fab,
 .mt2026-search-overlay {
   display: none !important;
@@ -574,139 +573,117 @@ body.mt2026-keyboard-open {
     }
   }
 
-  // Hide the entire people panel (heading + search body) — FAB replaces it
+  // Compact inline panel: heading, search and filters all remain visible.
   .mt2026-people-panel {
-    display: none !important;
-  }
+    display: block !important;
+    margin: 0 0 12px !important;
+    overflow: visible !important;
 
-  // Hide invite button on mobile
-  .mt2026-people-invite-btn.mt2026-people-invite-hidden {
-    display: none !important;
-  }
-
-  // Floating search button (injected by peopleFocusGuard.js)
-  .mt2026-search-fab {
-    display: flex !important;
-    position: fixed;
-    bottom: calc(var(--mobile-nav-height, 56px) + var(--space-4) + env(safe-area-inset-bottom, 0px));
-    right: 16px;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: var(--color-primary-strong, #1e6ad6);
-    color: #fff;
-    border: none;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-    align-items: center;
-    justify-content: center;
-    font-size: var(--font-size-xl);
-    z-index: 950;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-
-    &:active {
-      transform: scale(0.93);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    }
-
-    [data-bs-theme="dark"] & {
-      background: var(--color-accent, #5a8eeb);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-    }
-  }
-
-  // Search overlay (injected by peopleFocusGuard.js, shown when FAB is tapped)
-  .mt2026-search-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    background: var(--color-bg-primary, #fff);
-    z-index: 1035;
-    padding: 10px 12px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-    display: none !important;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid var(--color-border, #e5e7eb);
-
-    &.open {
-      display: flex !important;
-    }
-
-    [data-bs-theme="dark"] & {
-      background: var(--color-bg-secondary, #1e293b);
-      border-bottom-color: var(--color-border, #334155);
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    .mt2026-search-overlay-back {
-      flex-shrink: 0;
-      width: 38px;
-      height: 38px;
-      border: none;
-      background: transparent;
-      color: var(--color-text-primary, #111827);
+    > .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px !important;
       font-size: var(--font-size-lg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      cursor: pointer;
-      padding: 0;
+      line-height: 1.3;
 
-      &:active {
-        background: var(--color-bg-secondary, #f3f4f6);
+      // Invite action lives in the mobile invite row below the panel.
+      .mt2026-people-invite-btn {
+        display: none !important;
       }
     }
 
-    input[type="text"],
-    input[type="search"] {
-      flex: 1;
-      height: 40px;
-      font-size: var(--font-size-base); // prevents iOS zoom
-      border: 1px solid var(--color-border, #e5e7eb);
-      border-radius: 20px;
-      padding: 0 14px;
-      background: var(--color-bg-secondary, #f8fafc);
-      color: var(--color-text-primary, #111827);
-      min-width: 0;
+    > .panel-body,
+    > .mt2026-people-search-panel {
+      padding: 12px 14px !important;
+    }
 
-      &:focus {
-        outline: none;
-        border-color: var(--color-primary, #1e6ad6);
-        box-shadow: 0 0 0 3px rgba(30, 106, 214, 0.15);
-      }
+    form.form-search {
+      margin: 0 !important;
+      width: 100%;
+      max-width: 100%;
 
-      [data-bs-theme="dark"] & {
-        background: var(--color-bg-tertiary, #0f172a);
-        border-color: var(--color-border, #334155);
-        color: var(--color-text-primary, #f1f5f9);
+      > .d-flex {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        width: 100%;
       }
     }
 
-    button[type="submit"] {
-      flex-shrink: 0;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--color-primary-strong, #1e6ad6);
-      color: #fff;
-      border: none;
+    .form-search-filter-keyword {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      position: relative;
+
+      .form-search-field-info {
+        display: none !important;
+      }
+
+      input {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 44px;
+      }
+
+      .form-button-search {
+        position: absolute;
+        right: 0;
+        top: 0;
+        min-width: 44px;
+      }
+    }
+
+    .form-search-action-toggle-more {
+      display: none !important;
+    }
+
+    .form-search-action-reset {
+      flex: 0 0 auto;
+
+      .btn {
+        min-width: 44px !important;
+        min-height: 44px !important;
+      }
+    }
+
+    // Keep filter controls expanded in a compact wrapped row.
+    .flex-fill.collapse,
+    [class*="card-filter-"] {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+      flex: 1 1 100% !important;
+      min-width: 0 !important;
+
+      > label,
+      > .form-search-field-info {
+        display: none !important;
+      }
+    }
+
+    .select2-container {
+      flex: 1 1 140px !important;
+      width: auto !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    .select2-selection--single {
+      min-height: 44px !important;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: var(--font-size-base);
-      cursor: pointer;
+    }
 
-      &:active {
-        background: var(--color-primary-strong-hover, #1a5dbc);
-      }
+    .select2-selection__rendered {
+      line-height: 42px !important;
     }
   }
-
-  // Invite button is hidden on mobile via JS (.mt2026-people-invite-hidden) —
-  // no need for partial text-hiding here.
 }
 
 // -----------------------------------------------------------------------

@@ -2,8 +2,8 @@
 /**
  * Modern Theme — People page override
  *
- * Adds `mt2026-people-page` class to the filter panel-body so CSS can reliably
- * hide it on mobile WITHOUT needing a JS-added body class (which causes a flash).
+ * Marks the filter panel and search body so mobile CSS can lay out the heading,
+ * search and filters compactly without JS-added classes (which cause a flash).
  */
 
 use humhub\assets\CardsAsset;
