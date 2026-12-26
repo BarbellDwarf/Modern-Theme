@@ -4688,4 +4688,46 @@ module.exports = [
       return { ok: peopleOk && spacesOk, detail: JSON.stringify({ width, people, peopleOk, spacesOk }) };
     },
   },
+  {
+    id: 'UI-0092',
+    route: '/spaces',
+    widths: [1440, 390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/spaces');
+      await page.waitForSelector('#spacedirectoryfilters-sort', { state: 'attached', timeout: 15000 });
+      await page.waitForTimeout(900);
+      const r = await page.evaluate(() => {
+        const info = (select) => {
+          if (!select) return null;
+          let container = select.nextElementSibling && select.nextElementSibling.classList.contains('select2-container')
+            ? select.nextElementSibling
+            : select.parentElement.querySelector('.select2-container');
+          const rendered = container ? container.querySelector('.select2-selection__rendered') : null;
+          const choice = container ? container.querySelector('.select2-selection__choice') : null;
+          const selected = select.querySelector('option:selected');
+          return {
+            value: select.value,
+            label: rendered ? rendered.textContent.replace(/\s+/g, ' ').trim() : '',
+            choice: choice ? choice.textContent.replace(/\s+/g, ' ').trim() : '',
+            selectedText: selected ? selected.textContent.replace(/\s+/g, ' ').trim() : '',
+          };
+        };
+        const sortSelect = document.querySelector('#spacedirectoryfilters-sort');
+        const statusSelect = document.querySelector('#spacedirectoryfilters-connection') || document.querySelector('#spacedirectoryfilters-status');
+        return {
+          sort: info(sortSelect),
+          status: info(statusSelect),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const sortLabel = r.sort ? (r.sort.label || r.sort.choice) : '';
+      const statusLabel = r.status ? (r.status.label || r.status.choice) : '';
+      const ok = !!r.sort && !!r.status
+        && sortLabel !== '' && sortLabel !== 'Select' && /By Name/i.test(sortLabel)
+        && statusLabel !== '' && statusLabel !== 'Select'
+        && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

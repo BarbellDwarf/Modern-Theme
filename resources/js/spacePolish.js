@@ -209,6 +209,75 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         });
     };
 
+    var filterTimers = [];
+
+    var syncDirectoryFilters = function() {
+        var $selects = $('#spacedirectoryfilters-sort, #spacedirectoryfilters-connection');
+        if (!$selects.length) {
+            return;
+        }
+
+        $selects.each(function() {
+            var $select = $(this);
+            var field = $select.attr('name') || '';
+            var $selected = $select.find('option:selected').first();
+            var selectedText = $.trim($selected.text());
+            var $target = $selected;
+
+            if (!$select.val() || !selectedText) {
+                if (field === 'sort') {
+                    $target = $select.find('option').filter(function() {
+                        return $(this).val() === 'name' && $.trim($(this).text()) !== '';
+                    }).first();
+                }
+                if (!$target.length || !$.trim($target.text())) {
+                    $target = $select.find('option').filter(function() {
+                        return $.trim($(this).text()) !== '';
+                    }).first();
+                }
+            }
+
+            var label = $target.length ? $.trim($target.text()) : selectedText;
+            if (!label) {
+                return;
+            }
+
+            if ($target.length && $select.val() !== $target.val()) {
+                $select.val($target.val());
+            }
+
+            var $container = $select.next('.select2-container');
+            if (!$container.length) {
+                $container = $select.siblings('.select2-container').first();
+            }
+            if (!$container.length && $select.data('select2') && $select.data('select2').$container) {
+                $container = $select.data('select2').$container;
+            }
+            if (!$container.length) {
+                return;
+            }
+
+            var $rendered = $container.find('.select2-selection__rendered').first();
+            if (!$rendered.length) {
+                $rendered = $container.find('.select2-selection__choice').first();
+            }
+            if (!$rendered.length) {
+                return;
+            }
+
+            var current = $.trim($rendered.text());
+            if (current !== label || $rendered.find('.select2-selection__placeholder').length) {
+                $rendered.text(label).attr('title', label);
+            }
+        });
+    };
+
+    var scheduleDirectoryFilters = function() {
+        [0, 150, 500].forEach(function(ms) {
+            filterTimers.push(window.setTimeout(syncDirectoryFilters, ms));
+        });
+    };
+
     var joinSpace = function(event) {
         var link = event.target && event.target.closest
             ? event.target.closest('a.mt2026-space-join-btn[data-method]')
@@ -240,6 +309,19 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
         document.addEventListener('click', joinSpace, true);
         $(document).off(EVENT_NS).on('humhub:content:newEntry' + EVENT_NS + ' humhub:stream:afterLoad' + EVENT_NS, scheduleSync);
 
+        $(document)
+            .off('select2:ready.mt2026SpaceFilters select2:updated.mt2026SpaceFilters change.mt2026SpaceFilters', '#spacedirectoryfilters-sort, #spacedirectoryfilters-connection')
+            .on('select2:ready.mt2026SpaceFilters select2:updated.mt2026SpaceFilters change.mt2026SpaceFilters', '#spacedirectoryfilters-sort, #spacedirectoryfilters-connection', function() {
+                window.setTimeout(syncDirectoryFilters, 0);
+            })
+            .off('click.mt2026SpaceFilters', '.form-search-action-reset a, a[aria-label="Reset filters"]')
+            .on('click.mt2026SpaceFilters', '.form-search-action-reset a, a[aria-label="Reset filters"]', function() {
+                window.setTimeout(syncDirectoryFilters, 0);
+                window.setTimeout(syncDirectoryFilters, 300);
+            });
+        $(window).off('load.mt2026SpaceFilters').on('load.mt2026SpaceFilters', scheduleDirectoryFilters);
+        scheduleDirectoryFilters();
+
         var stream = document.getElementById('wallStream');
         if (stream && window.MutationObserver) {
             observer = new MutationObserver(scheduleSync);
@@ -258,6 +340,10 @@ humhub.module('modernTheme.spacePolish', function(module, require, $) {
             observer = null;
         }
         window.clearTimeout(syncTimer);
+        filterTimers.forEach(function(t) { window.clearTimeout(t); });
+        filterTimers = [];
+        $(window).off('load.mt2026SpaceFilters');
+        $(document).off('.mt2026SpaceFilters');
     };
 
     module.initOnPjaxLoad = true;
