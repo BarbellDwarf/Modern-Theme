@@ -360,6 +360,17 @@
         display: none !important;
     }
 
+    // Give the profile tab strip breathing room below the card and align it
+    // with the card edges.
+    .profile-layout-container .row.profile-content {
+        margin-top: var(--space-3);
+    }
+
+    .profile-layout-container .row.profile-content > .layout-nav-container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
     // Circular 56px avatar in the first row. Keeping it on row 1 (not spanning
     // row 2) is what pins the header to ~104px: the avatar sets that row's
     // height, and stats hang below it. Core writes width, height and radius

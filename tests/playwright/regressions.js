@@ -7800,4 +7800,31 @@ module.exports = [
       return { ok, detail: JSON.stringify({ header, menu }) };
     },
   },
+  {
+    id: 'UI-0181',
+    route: '/u/rook-qa/',
+    widths: [320, 390],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/');
+      await page.waitForSelector('.panel-profile', { timeout: 10000 });
+      await page.waitForSelector('.profile-content .layout-nav-container', { timeout: 10000 });
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const card = document.querySelector('.panel-profile');
+        const nav = document.querySelector('.profile-content .layout-nav-container');
+        if (!card || !nav) return { missing: true, card: !!card, nav: !!nav };
+        const c = card.getBoundingClientRect();
+        const n = nav.getBoundingClientRect();
+        return {
+          card: { left: +c.left.toFixed(2), right: +c.right.toFixed(2), top: +c.top.toFixed(2), bottom: +c.bottom.toFixed(2) },
+          nav: { left: +n.left.toFixed(2), right: +n.right.toFixed(2), top: +n.top.toFixed(2), bottom: +n.bottom.toFixed(2) },
+          gap: +(n.top - c.bottom).toFixed(2),
+          leftDiff: +Math.abs(n.left - c.left).toFixed(2),
+          rightDiff: +Math.abs(n.right - c.right).toFixed(2),
+        };
+      });
+      const ok = !r.missing && r.gap >= 8 && r.gap <= 16 && r.leftDiff <= 2 && r.rightDiff <= 2;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
