@@ -4578,4 +4578,71 @@ module.exports = [
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, items: r.items, defaultImgs: r.defaultImgs }) };
     },
   },
+  {
+    id: 'UI-0073',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForSelector('#topbar .dropdown.account .dropdown-toggle', { state: 'visible', timeout: 15000 });
+      await page.click('#topbar .dropdown.account .dropdown-toggle');
+      await page.waitForSelector('#topbar .dropdown.account .dropdown-menu.show', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(350);
+      const width = page.viewportSize().width;
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const menu = document.querySelector('#topbar .dropdown.account .dropdown-menu');
+        const links = Array.from(menu.querySelectorAll('a.dropdown-item')).filter(visible).map((a) => ({
+          text: (a.innerText || '').replace(/\s+/g, ' ').trim(),
+          role: a.getAttribute('role'),
+          ariaChecked: a.getAttribute('aria-checked'),
+          mode: a.getAttribute('data-mode'),
+        }));
+        const children = Array.from(menu.children).filter(visible);
+        const headingIdx = children.findIndex((li) => li.classList.contains('mt2026-account-appearance-heading'));
+        const afterHeading = headingIdx >= 0 ? children.slice(headingIdx + 1, headingIdx + 4).map((li) => {
+          const a = li.querySelector('a.dropdown-item');
+          return a ? {
+            mode: a.getAttribute('data-mode'),
+            role: a.getAttribute('role'),
+            ariaChecked: a.getAttribute('aria-checked'),
+            visible: visible(a),
+          } : null;
+        }) : [];
+        const logoutLinkIdx = links.findIndex((l) => /^Logout$/i.test(l.text));
+        return {
+          hasMenu: !!menu,
+          links,
+          headingText: headingIdx >= 0 ? (children[headingIdx].innerText || '').trim() : '',
+          afterHeading,
+          logoutLinkIdx,
+          hasLogoutLi: logoutLinkIdx >= 0,
+          messages: links.filter((l) => /^Messages$/i.test(l.text)),
+        };
+      });
+      const failures = [];
+      if (!r.hasMenu) failures.push('noMenu');
+      if (!r.links.length) failures.push('noLinks');
+      if (r.links.length && !/^Logout$/i.test(r.links[r.links.length - 1].text)) failures.push('logoutNotLast');
+      if (r.headingText !== 'Appearance') failures.push('appearanceHeading');
+      if (r.afterHeading.length !== 3 || r.afterHeading.some((m) => !m || !m.visible || m.role !== 'menuitemradio' || !/^(true|false)$/.test(m.ariaChecked || ''))) {
+        failures.push('appearanceModes');
+      }
+      const checked = r.afterHeading.filter((m) => m && m.ariaChecked === 'true');
+      if (checked.length !== 1) failures.push('appearanceChecked');
+      if (width >= 992) {
+        if (r.messages.length !== 1) failures.push('desktopMessages');
+        if (r.messages.length && r.logoutLinkIdx >= 0 && r.links.indexOf(r.messages[0]) > r.logoutLinkIdx) failures.push('messagesAfterLogout');
+      } else if (r.messages.length !== 0) {
+        failures.push('mobileMessages');
+      }
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, width, links: r.links.map((l) => l.text), heading: r.headingText, afterHeading: r.afterHeading }) };
+    },
+  },
 ];

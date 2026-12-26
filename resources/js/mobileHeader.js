@@ -35,28 +35,33 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
             return;
         }
 
-        var $items = $();
+        var $messageItems = $();
+        if (window.innerWidth >= 992) {
+            var mailHref = extras.mail.find('#dropdown-messages a[href]').last().attr('href');
+            if (!mailHref || mailHref === '#') {
+                mailHref = extras.mail.find('a[href*="/mail"]').last().attr('href');
+            }
 
-        var mailHref = extras.mail.find('#dropdown-messages a[href]').last().attr('href');
-        if (!mailHref || mailHref === '#') {
-            mailHref = extras.mail.find('a[href*="/mail"]').last().attr('href');
+            if (mailHref && mailHref !== '#') {
+                var mailLabel = $.trim(extras.mail.find('#icon-messages').attr('aria-label') || 'Messages');
+                $messageItems = $messageItems.add(
+                    $('<li class="mt2026-account-extra"></li>').append(
+                        $('<a class="dropdown-item" href=""></a>')
+                            .attr('href', mailHref)
+                            .append($('<i class="fa fa-envelope" aria-hidden="true"></i>'))
+                            .append(document.createTextNode(' ' + mailLabel))
+                    )
+                );
+            }
         }
 
-        if (mailHref && mailHref !== '#') {
-            var mailLabel = $.trim(extras.mail.find('#icon-messages').attr('aria-label') || 'Messages');
-            $items = $items.add(
-                $('<li class="mt2026-account-extra"></li>').append(
-                    $('<a class="dropdown-item" href=""></a>')
-                        .attr('href', mailHref)
-                        .append($('<i class="fa fa-envelope" aria-hidden="true"></i>'))
-                        .append(document.createTextNode(' ' + mailLabel))
-                )
-            );
-        }
-
+        var $appearanceItems = $();
         var $darkLinks = extras.dark.find('.dropdown-menu a[data-action-click]');
         if ($darkLinks.length) {
-            $items = $items.add('<li class="mt2026-account-extra"><hr class="dropdown-divider"></li>');
+            $appearanceItems = $appearanceItems.add('<li class="mt2026-account-extra"><hr class="dropdown-divider"></li>');
+            $appearanceItems = $appearanceItems.add(
+                '<li class="dropdown-header mt2026-account-appearance-heading" role="presentation">Appearance</li>'
+            );
 
             $darkLinks.each(function() {
                 var $source = $(this);
@@ -65,23 +70,48 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
 
                 $clone.removeClass('active');
                 $clone.addClass('mt2026-account-extra');
+                $clone.attr('role', 'menuitemradio').attr('aria-checked', 'false');
                 if (!$clone.find('i').length) {
                     var icon = mode === 'light' ? 'fa-sun-o' : (mode === 'dark' ? 'fa-moon-o' : 'fa-adjust');
                     $clone.prepend($('<i class="fa ' + icon + '" aria-hidden="true"></i>'));
                 }
-                $items = $items.add($('<li class="mt2026-account-extra-item"></li>').append($clone));
+                $appearanceItems = $appearanceItems.add(
+                    $('<li class="mt2026-account-extra-item"></li>').append($clone)
+                );
             });
         }
 
-        if (!$items.length) {
+        if (!$messageItems.length && !$appearanceItems.length) {
             return;
         }
 
-        var $firstDivider = $menu.children('.dropdown-divider').first();
-        if ($firstDivider.length) {
-            $firstDivider.before($items);
-        } else {
-            $menu.append($items);
+        var $logout = $menu.find('a.dropdown-item[href*="/user/auth/logout"], a[data-menu-id="account-logout"]').first().closest('li');
+
+        if ($messageItems.length) {
+            var $firstDividerLi = $menu.find('.dropdown-divider').first().closest('li');
+            if (!$firstDividerLi.length) {
+                $firstDividerLi = $menu.find('.dropdown-divider').first();
+            }
+            if ($firstDividerLi.length) {
+                $firstDividerLi.before($messageItems);
+            } else if ($logout.length) {
+                $logout.before($messageItems);
+            } else {
+                $menu.prepend($messageItems);
+            }
+        }
+
+        if ($appearanceItems.length) {
+            if ($logout.length) {
+                var $beforeLogout = $logout;
+                var $prev = $logout.prev('li');
+                if ($prev.length && $prev.find('.dropdown-divider').length) {
+                    $beforeLogout = $prev;
+                }
+                $beforeLogout.before($appearanceItems);
+            } else {
+                $menu.append($appearanceItems);
+            }
         }
 
         $menu.data('mt2026Extras', true);
@@ -92,7 +122,8 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
         var activeMode = theme === 'dark' ? 'dark' : (theme === 'light' ? 'light' : 'default');
 
         $('.mt2026-account-extra[data-mode]').each(function() {
-            $(this).toggleClass('active', $(this).attr('data-mode') === activeMode);
+            var checked = $(this).attr('data-mode') === activeMode;
+            $(this).toggleClass('active', checked).attr('aria-checked', checked ? 'true' : 'false');
         });
     };
 
@@ -169,8 +200,8 @@ humhub.module('modernTheme.mobileHeader', function(module, require, $) {
             .on('click.mt2026MobileHeader', '.mt2026-account-extra[data-mode]', function() {
                 var mode = $(this).attr('data-mode');
 
-                $('.mt2026-account-extra[data-mode]').removeClass('active');
-                $(this).addClass('active');
+                $('.mt2026-account-extra[data-mode]').removeClass('active').attr('aria-checked', 'false');
+                $(this).addClass('active').attr('aria-checked', 'true');
 
                 // The dark-mode module updates <html data-bs-theme>; mirror it once
                 // its handler has run.

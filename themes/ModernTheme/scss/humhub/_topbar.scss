@@ -745,8 +745,14 @@ body[data-bs-theme="light"] {
 
 // ── Narrow phones: declutter the top bar ────────────────────────────────────
 // Keep brand + search + avatar. The avatar loses its caret.
-.mt2026-account-extra {
-    display: none;
+#topbar .dropdown.account .dropdown-menu .mt2026-account-appearance-heading {
+    display: block;
+    padding: var(--space-2) var(--space-3) !important;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: $letter-spacing-wide;
 }
 
 @media (max-width: 600px) {
