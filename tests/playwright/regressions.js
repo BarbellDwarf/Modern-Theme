@@ -5377,4 +5377,54 @@ module.exports = [
       return { ok, detail: JSON.stringify({ previousOn, onReply, onBoth, offReply, offBoth }) };
     },
   },
+  {
+    id: 'UI-0145',
+    route: '/mail/mail/index',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForSelector('#mail-conversation-header', { timeout: 10000 });
+      await page.waitForTimeout(1000);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const headings = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')]
+          .filter((el) => visible(el))
+          .map((el) => {
+            const tagLevel = /^H[1-6]$/.test(el.tagName) ? parseInt(el.tagName.slice(1), 10) : null;
+            const aria = parseInt(el.getAttribute('aria-level') || '', 10);
+            return {
+              tag: el.tagName,
+              level: !Number.isNaN(aria) ? aria : tagLevel,
+              text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+              inPreview: !!el.closest('.messagePreviewEntry'),
+              cls: String(el.className || '').slice(0, 80),
+            };
+          });
+        const jumps = [];
+        for (let i = 1; i < headings.length; i++) {
+          if (Math.abs(headings[i].level - headings[i - 1].level) > 1) {
+            jumps.push({ from: headings[i - 1], to: headings[i] });
+          }
+        }
+        return {
+          total: headings.length,
+          previewHeadings: headings.filter((h) => h.inPreview).length,
+          first: headings[0] || null,
+          jumps,
+          first10: headings.slice(0, 10),
+        };
+      });
+      const ok = r.total > 0
+        && r.first && r.first.level === 1
+        && r.previewHeadings === 0
+        && r.jumps.length === 0;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

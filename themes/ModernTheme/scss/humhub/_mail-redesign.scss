@@ -357,7 +357,8 @@ body.mt2026-mail-page .messagePreviewEntry.active {
 .messagePreviewEntry .flex-shrink-0 .img-size-medium { position: relative; display: inline-flex; }
 .messagePreviewEntry .flex-shrink-0 img { border: 0 !important; }
 .messagePreviewEntry .text-break { min-width: 0 !important; flex: 1 1 auto !important; overflow: hidden; }
-.messagePreviewEntry h4 {
+.messagePreviewEntry h4,
+.messagePreviewEntry .mt2026-mail-preview-sender {
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -371,7 +372,8 @@ body.mt2026-mail-page .messagePreviewEntry.active {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.messagePreviewEntry h4 time {
+.messagePreviewEntry h4 time,
+.messagePreviewEntry .mt2026-mail-preview-sender time {
   margin-left: auto;
   font-size: var(--font-size-xs) !important;
   font-weight: 500 !important;
@@ -379,7 +381,8 @@ body.mt2026-mail-page .messagePreviewEntry.active {
   white-space: nowrap;
   flex: 0 0 auto;
 }
-.messagePreviewEntry h5 {
+.messagePreviewEntry h5,
+.messagePreviewEntry .mt2026-mail-preview-subject {
   margin: 0 0 2px !important;
   padding: 0 !important;
   font-size: var(--font-size-sm) !important;

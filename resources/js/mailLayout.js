@@ -88,6 +88,24 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         });
     }
 
+    function convertPreviewHeadings() {
+        document.querySelectorAll('.messagePreviewEntry h1, .messagePreviewEntry h2, .messagePreviewEntry h3, .messagePreviewEntry h4, .messagePreviewEntry h5, .messagePreviewEntry h6, .messagePreviewEntry [role="heading"]').forEach(function(el) {
+            if (!el.parentNode) return;
+            var tagName = el.tagName.toLowerCase();
+            var isTagHeading = /^h[1-6]$/.test(tagName);
+            var replacement = document.createElement(isTagHeading ? 'div' : tagName);
+            Array.prototype.forEach.call(el.attributes, function(attr) {
+                if (attr.name === 'role' || attr.name === 'aria-level' || attr.name === 'data-mt2026-heading-level') return;
+                replacement.setAttribute(attr.name, attr.value);
+            });
+            if (tagName === 'h4') replacement.classList.add('mt2026-mail-preview-sender');
+            else if (tagName === 'h5') replacement.classList.add('mt2026-mail-preview-subject');
+            else if (isTagHeading) replacement.classList.add('mt2026-mail-preview-text');
+            while (el.firstChild) replacement.appendChild(el.firstChild);
+            el.parentNode.replaceChild(replacement, el);
+        });
+    }
+
     function openMailList() {
         revealInboxWrappers();
         document.body.classList.add('mail-list-open');
@@ -788,6 +806,7 @@ function restructureNativeFilter() {
     $(document).on('ajaxComplete.mt2026Mail', function() {
         if (isMailPage()) {
             syncMissingConversationState();
+            convertPreviewHeadings();
             ensureConversationSettingsMenuItem();
             ensureBackButton();
             labelComposeButton();
@@ -1055,6 +1074,7 @@ function restructureNativeFilter() {
             setFullscreenMode(false);
             return;
         }
+        convertPreviewHeadings();
         setFullscreenMode(true);
         labelComposeButton();
         updateReplyButtons();
