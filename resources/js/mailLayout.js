@@ -794,8 +794,7 @@ function restructureNativeFilter() {
             updateReplyButtons();
             var savedFont = getMailConfig('mailFontScale', '100');
             applyFontScale(parseInt(savedFont, 10) || 100);
-            var savedFmt = getMailConfig('mailFormattingBar', '0');
-            toggleFormattingBar(savedFmt === '1' || savedFmt === true);
+            applyFormattingBarPreference();
             if (hasActiveConversation()) {
                 if (isMobileWidth() && !document.body.classList.contains('mt2026-mail-fullscreen')) {
                     sizeMobileConversationList();
@@ -832,6 +831,12 @@ function restructureNativeFilter() {
         });
 
         $(document).on('humhub:ready.mt2026Mail pjax:end.mt2026Mail humhub:navigate.mt2026Mail', initMailDrawer);
+        $(document).on('shown.bs.modal.mt2026Mail', '.modal', function() {
+            if (isMailPage()) applyFormattingBarPreference();
+        });
+        $(document).on('focusin.mt2026Mail', '.modal .ProseMirror, .mail-message-form .ProseMirror', function() {
+            if (isMailPage()) applyFormattingBarPreference();
+        });
     }
 
     // ── SETTINGS DRAWER ──────────────────────────────────────────────────────
@@ -1022,11 +1027,18 @@ function restructureNativeFilter() {
     }
 
     function toggleFormattingBar(visible) {
-        var menubars = document.querySelectorAll('.mail-message-form .ProseMirror-menubar, #mail-conversation-root .mail-message-form .ProseMirror-menubar');
+        var menubars = document.querySelectorAll('.mail-message-form .ProseMirror-menubar, .modal .ProseMirror-menubar');
         menubars.forEach(function(bar) {
             bar.classList.toggle('mt2026-formatting-bar-visible', visible);
             bar.classList.toggle('d-none', !visible);
         });
+    }
+
+    function applyFormattingBarPreference() {
+        var savedFmt = getMailConfig('mailFormattingBar', '0');
+        var visible = savedFmt === '1' || savedFmt === true;
+        toggleFormattingBar(visible);
+        return visible;
     }
 
     // ── INIT ─────────────────────────────────────────────────────────────────
@@ -1076,8 +1088,7 @@ function restructureNativeFilter() {
         // Apply saved font scale and formatting bar
         var savedFont = getMailConfig('mailFontScale', '100');
         applyFontScale(parseInt(savedFont, 10) || 100);
-        var savedFmt = getMailConfig('mailFormattingBar', '0');
-        toggleFormattingBar(savedFmt === '1' || savedFmt === true);
+        applyFormattingBarPreference();
 
         if (!sidebar) return;
 

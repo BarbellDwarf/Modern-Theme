@@ -72,6 +72,41 @@ async function openMailComposeModal(page) {
   await page.waitForTimeout(450);
 }
 
+async function setMailFormattingBarPreference(page, enabled) {
+  await page.evaluate((on) => {
+    const key = 'mt2026-mail-settings';
+    let stored = {};
+    try {
+      const raw = localStorage.getItem(key);
+      stored = raw ? JSON.parse(raw) : {};
+      if (!stored || typeof stored !== 'object') stored = {};
+    } catch (e) {
+      stored = {};
+    }
+    let server = '0';
+    try {
+      if (window.humhub && humhub.config && typeof humhub.config.get === 'function') {
+        const val = humhub.config.get('modernTheme.mailLayout', 'mailFormattingBar', '0');
+        if (val !== undefined && val !== null) server = String(val);
+      }
+    } catch (e) {}
+    stored.mailFormattingBar = { value: on ? '1' : '0', server };
+    localStorage.setItem(key, JSON.stringify(stored));
+    try {
+      if (window.humhub && humhub.config && typeof humhub.config.set === 'function') {
+        humhub.config.set('modernTheme.mailLayout', 'mailFormattingBar', on ? '1' : '0');
+      }
+    } catch (e) {}
+  }, enabled);
+}
+
+async function openMailSettingsDrawer(page) {
+  await page.locator('#conversation-settings-button:visible').first().click();
+  await page.waitForTimeout(350);
+  await page.locator('.dropdown-menu.show .mt2026-mail-settings-item:visible').first().click();
+  await page.waitForSelector('.mt2026-drawer-settings .mt2026-setting-formatting-bar', { timeout: 5000 });
+}
+
 async function openDashboardComments(page) {
   const toggle = page.locator('.stream-entry-addons a[data-action-click="comment.toggleComment"]:visible').first();
   await toggle.waitFor({ state: 'visible', timeout: 15000 });
@@ -419,6 +454,9 @@ module.exports = [
     route: '/mail/mail/index',
     widths: [320],
     check: async (page) => {
+      await setMailFormattingBarPreference(page, true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('#mail-conversation-create-button', { timeout: 15000 });
       await openMailComposeModal(page);
       await page.locator('.modal.show .ProseMirror').first().click();
       await page.waitForTimeout(500);
@@ -2277,6 +2315,10 @@ module.exports = [
     route: '/mail/mail/index',
     widths: [390],
     check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await setMailFormattingBarPreference(page, true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
       await page.locator('.messagePreviewEntry').first().click();
       await page.waitForTimeout(1500);
       await page.locator('.mail-conversation-entry .conversation-entry-content').first().click();
@@ -5244,6 +5286,95 @@ module.exports = [
         && r.delta > -20
         && cleared;
       return { ok, detail: JSON.stringify({ ...r, cleared }) };
+    },
+  },
+  {
+    id: 'UI-0098',
+    route: '/mail/mail/index',
+    widths: [1440],
+    themes: ['light'],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      if (await page.locator('.mt2026-mail-composer-dock .ProseMirror:visible').count() === 0) {
+        await page.locator('.messagePreviewEntry').first().click();
+        await page.waitForSelector('.mt2026-mail-composer-dock .ProseMirror', { state: 'visible', timeout: 15000 });
+        await page.waitForTimeout(900);
+      }
+      const replyEditor = page.locator('.mt2026-mail-composer-dock .ProseMirror:visible').first();
+      await replyEditor.click();
+      await page.waitForTimeout(250);
+      const measure = () => page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 1 && b.height > 1;
+        };
+        const info = (el) => el ? {
+          display: getComputedStyle(el).display,
+          visible: visible(el),
+          height: Math.round(el.getBoundingClientRect().height),
+          cls: el.className,
+        } : null;
+        return {
+          reply: info(document.querySelector('.mt2026-mail-composer-dock .ProseMirror-menubar')),
+          modal: info(document.querySelector('.modal.show .ProseMirror-menubar')),
+        };
+      });
+      const openModalAndFocus = async () => {
+        await page.locator('#mail-conversation-create-button:visible').first().click();
+        await page.waitForSelector('.modal.show .ProseMirror', { timeout: 10000 });
+        await page.waitForTimeout(300);
+        await page.locator('.modal.show .ProseMirror').first().click();
+        await page.waitForTimeout(500);
+      };
+      const closeModal = async () => {
+        await page.locator('.modal.show .btn-close').first().click();
+        await page.waitForTimeout(500);
+      };
+      const toggleInDrawer = async (wantOn) => {
+        await openMailSettingsDrawer(page);
+        const box = page.locator('.mt2026-drawer-settings .mt2026-setting-formatting-bar');
+        const checked = await box.isChecked();
+        if (checked !== wantOn) await box.click();
+        await page.waitForTimeout(250);
+        await page.locator('.mt2026-drawer-close').click();
+        await page.waitForTimeout(250);
+      };
+
+      await openMailSettingsDrawer(page);
+      const firstBox = page.locator('.mt2026-drawer-settings .mt2026-setting-formatting-bar');
+      const previousOn = await firstBox.isChecked();
+      if (!previousOn) await firstBox.click();
+      await page.waitForTimeout(250);
+      await page.locator('.mt2026-drawer-close').click();
+      await page.waitForTimeout(250);
+
+      await replyEditor.focus();
+      await page.waitForTimeout(200);
+      const onReply = await measure();
+      await openModalAndFocus();
+      const onBoth = await measure();
+      await closeModal();
+
+      await toggleInDrawer(false);
+      await replyEditor.focus();
+      await page.waitForTimeout(200);
+      const offReply = await measure();
+      await openModalAndFocus();
+      const offBoth = await measure();
+      await closeModal();
+
+      if (previousOn) await toggleInDrawer(true);
+
+      const replyOn = onReply.reply && onReply.reply.display !== 'none' && onReply.reply.visible;
+      const modalOn = onBoth.reply && onBoth.reply.display !== 'none' && onBoth.reply.visible
+        && onBoth.modal && onBoth.modal.display !== 'none' && onBoth.modal.visible;
+      const replyOff = offReply.reply && offReply.reply.display === 'none' && !offReply.reply.visible;
+      const modalOff = offBoth.reply && offBoth.reply.display === 'none' && !offBoth.reply.visible
+        && offBoth.modal && offBoth.modal.display === 'none' && !offBoth.modal.visible;
+      const ok = !!replyOn && !!modalOn && !!replyOff && !!modalOff;
+      return { ok, detail: JSON.stringify({ previousOn, onReply, onBoth, offReply, offBoth }) };
     },
   },
 ];

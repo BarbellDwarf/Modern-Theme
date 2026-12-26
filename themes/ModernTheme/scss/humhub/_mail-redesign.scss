@@ -1745,3 +1745,11 @@ body.mt2026-mail-page.mt2026-mail-missing-conversation .mt2026-mail-index > .row
     min-height: 200px !important;
   }
 }
+
+/* Formatting toolbar preference applies to reply composer and mail modals (UI-0098) */
+.modal.show:has(form[action*="/mail/"]) .ProseMirror-menubar {
+  display: none !important;
+}
+.modal.show:has(form[action*="/mail/"]) .ProseMirror-menubar.mt2026-formatting-bar-visible {
+  display: flex !important;
+}
