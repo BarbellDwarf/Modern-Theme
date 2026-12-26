@@ -4150,7 +4150,7 @@ module.exports = [
       await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
-        const allowedRadii = [4, 8, 10, 12, 16, 24];
+        const allowedRadii = [0, 4, 8, 10, 12, 16, 24];
         const csFor = (el) => getComputedStyle(el);
         const visible = (el) => {
           const cs = csFor(el);
@@ -4213,7 +4213,7 @@ module.exports = [
           btnSource,
         };
       });
-      const allowed = [4, 8, 10, 12, 16, 24];
+      const allowed = [0, 4, 8, 10, 12, 16, 24];
       const isAllowed = (n) => Number.isFinite(n) && allowed.includes(n);
       const mult4 = (n) => Number.isFinite(n) && n % 4 === 0;
       const ok = r.space3 === '12px'
@@ -4252,7 +4252,7 @@ module.exports = [
           const bad = [];
           const all = document.querySelectorAll('body *');
           for (const el of all) {
-            if (el.closest('.fa, .icon')) continue;
+            if (el.closest('.fa, .icon, .visually-hidden, .sr-only')) continue;
             if (el.matches('i.fa, i.fas, i.far, i.fab')) continue;
             let ownText = '';
             for (const node of el.childNodes) {

@@ -305,8 +305,10 @@ body.mt2026-keyboard-open {
 @media (max-width: 576px) {
     // Reduce spacing on very small screens
     .panel-body,
-    .card-body {
-        padding: space(3);
+    .card-body,
+    .panel .panel-body,
+    .card .card-body {
+        padding: 12px;
     }
     
     // Base body text at 17px on phones for readability without iOS zoom.
