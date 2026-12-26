@@ -240,6 +240,50 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         }
     };
 
+    // On phones FullCalendar renders the view switcher in a footer below the
+    // grid; move it into the header toolbar above the grid (UI-0108).
+    var relocateViewSwitch = function() {
+        var $calendar = $('#calendar');
+        if (!$calendar.length) {
+            return;
+        }
+        var $header = $calendar.find('.fc-header-toolbar').first();
+        if (!$header.length) {
+            return;
+        }
+        var $group = $calendar.find(VIEW_BUTTONS).first().closest('.btn-group');
+        if (!$group.length) {
+            return;
+        }
+        var isPhone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+        if (isPhone) {
+            var $wrapper = $header.children('.mt2026-view-switch').first();
+            if (!$wrapper.length) {
+                $wrapper = $('<div class="mt2026-view-switch"></div>');
+                $header.append($wrapper);
+            }
+            if (!$group.parent().is($wrapper)) {
+                $wrapper.append($group);
+            }
+            return;
+        }
+        var $moved = $calendar.find('.mt2026-view-switch').first();
+        if ($moved.length) {
+            var $footerCenter = $calendar.find('.fc-footer-toolbar .fc-center').first();
+            if ($footerCenter.length) {
+                $footerCenter.append($group);
+            } else {
+                var $right = $header.find('.fc-right').first();
+                if ($right.length) {
+                    $right.append($group);
+                } else {
+                    $header.append($group);
+                }
+            }
+            $moved.remove();
+        }
+    };
+
     var setPressed = function() {
         $('#calendar').find(VIEW_BUTTONS).each(function() {
             var $button = $(this);
@@ -427,6 +471,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         setPressed();
         setupFilters();
         relocateCreateButton();
+        relocateViewSwitch();
         syncEmptyNotice();
         syncParticipationButtons();
     };

@@ -5499,4 +5499,48 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0108',
+    route: '/s/gracebaptist/calendar',
+    widths: [390, 320],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/s/gracebaptist/calendar');
+      await page.waitForSelector('#calendar .fc-toolbar', { timeout: 15000 });
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const buttons = [...document.querySelectorAll(
+          '#calendar .fc-dayGridMonth-button, #calendar .fc-timeGridWeek-button, #calendar .fc-timeGridDay-button, #calendar .fc-listWeek-button'
+        )];
+        const grid = document.querySelector('#calendar .fc-view-container, #calendar .fc-view-harness, #calendar .fc-scrollgrid, #calendar table');
+        const gridRect = grid ? grid.getBoundingClientRect() : null;
+        const items = buttons.map((b) => {
+          const rect = b.getBoundingClientRect();
+          const cs = getComputedStyle(b);
+          return {
+            text: (b.textContent || '').trim(),
+            visible: cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0,
+            left: rect.left,
+            right: rect.right,
+            bottom: rect.bottom,
+            width: rect.width,
+            height: rect.height,
+          };
+        });
+        return {
+          items,
+          gridTop: gridRect ? gridRect.top : null,
+          innerWidth: window.innerWidth,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      const allVisibleAbove = r.gridTop !== null
+        && r.items.length >= 4
+        && r.items.every((i) => i.visible && i.text && i.bottom <= r.gridTop + 1);
+      const sized = r.items.every((i) => i.width >= 36 && i.height >= 36);
+      const inside = r.items.every((i) => i.left >= -1 && i.right <= r.innerWidth + 1);
+      const ok = allVisibleAbove && sized && inside && !r.overflow;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

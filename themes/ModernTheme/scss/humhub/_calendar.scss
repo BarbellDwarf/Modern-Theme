@@ -722,6 +722,32 @@ html body #layout-content .fc {
     align-items: center;
     gap: var(--space-1);
   }
+
+  // View switcher sits below the header row but above the grid (UI-0108).
+  .fc-header-toolbar .mt2026-view-switch {
+    flex: 0 0 100%;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    margin-top: var(--space-1, 4px);
+  }
+
+  .fc-header-toolbar .mt2026-view-switch .btn-group {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .fc-header-toolbar .mt2026-view-switch .btn {
+    flex: 1 1 auto;
+    min-width: 36px;
+    min-height: 44px;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: var(--font-size-xs);
+  }
 }
 
 // Keep the time picker clear of its field and the meridian input readable (UI-0107).
