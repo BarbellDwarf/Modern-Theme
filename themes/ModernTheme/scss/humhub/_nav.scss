@@ -110,6 +110,39 @@
       min-height: 44px;
     }
   }
+
+  // Account settings has too many labelled tabs for one row; wrap them so
+  // every tab stays visible without a hidden horizontal scroll.
+  #layout-content .tab-menu:has(.nav-tabs a[href^="/user/account/"]) {
+    max-width: 100% !important;
+    overflow: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+
+    > .nav-tabs {
+      flex-wrap: wrap !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      row-gap: 4px;
+      overflow: visible !important;
+      scroll-snap-type: none;
+
+      .nav-item {
+        flex: 0 1 auto !important;
+        white-space: normal !important;
+        scroll-snap-align: none;
+      }
+
+      .nav-link {
+        min-height: 44px;
+      }
+
+      .nav-link[href$="/user/account/delete"] {
+        margin-left: 0 !important;
+      }
+    }
+  }
 }
 
 // Destructive account action reads as destructive without a filled red block

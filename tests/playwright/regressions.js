@@ -6162,4 +6162,63 @@ module.exports = [
       return { ok, detail: JSON.stringify({ message, gear, own }) };
     },
   },
+  {
+    id: 'UI-0120',
+    route: '/user/account/edit',
+    widths: [390, 320],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/user/account/edit');
+      await page.waitForSelector('.tab-menu a[href^="/user/account/"]', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const links = [...document.querySelectorAll('.tab-menu a[href^="/user/account/"]')];
+        const strip = links.length ? links[0].closest('.tab-menu') : null;
+        if (!strip) return { missing: true };
+        const sr = strip.getBoundingClientRect();
+        const tabs = links.map((a) => {
+          const rect = a.getBoundingClientRect();
+          const cs = getComputedStyle(a);
+          return {
+            text: (a.textContent || '').replace(/\s+/g, ' ').trim(),
+            href: a.getAttribute('href') || '',
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+            width: rect.width,
+            height: rect.height,
+            display: cs.display,
+            visibility: cs.visibility,
+          };
+        });
+        return {
+          innerWidth: window.innerWidth,
+          strip: { left: sr.left, right: sr.right, top: sr.top, bottom: sr.bottom, width: sr.width, height: sr.height },
+          stripClientWidth: strip.clientWidth,
+          stripScrollWidth: strip.scrollWidth,
+          stripOverflowX: getComputedStyle(strip).overflowX,
+          tabs,
+        };
+      });
+      const expected = ['Profile', 'Change Username', 'Change Email', 'Change Password', 'Delete Account'];
+      const labels = (r.tabs || []).map((t) => t.text);
+      const allInside = (r.tabs || []).length > 0 && r.tabs.every((t) => t.width > 0
+        && t.height >= 44
+        && t.display !== 'none'
+        && t.visibility !== 'hidden'
+        && t.left >= 0
+        && t.right <= r.innerWidth + 1
+        && t.left >= r.strip.left - 1
+        && t.right <= r.strip.right + 1
+        && t.top >= r.strip.top - 1
+        && t.bottom <= r.strip.bottom + 1);
+      const ok = !r.missing
+        && expected.every((label) => labels.includes(label))
+        && allInside
+        && r.stripScrollWidth <= r.stripClientWidth + 1
+        && r.stripOverflowX !== 'hidden';
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
