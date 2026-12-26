@@ -1,6 +1,6 @@
 # Modern Theme UI Findings Ledger
 
-Last updated: 2026-12-26 (fresh v1.2.9 audit adds 32 open findings UI-0148–UI-0179, see `docs/ui-review-2026-12-26.md`; v1.2.9 fixed all prior deep-dive findings UI-0066–UI-0146; comprehensive audit 2026-12-23 fixed UI-0001–UI-0065).
+Last updated: 2026-12-26 (v1.2.10 fixes UI-0155 and UI-0162 and adds UI-0180–UI-0181; 30 open findings remain from the fresh v1.2.9 audit UI-0148–UI-0179, see `docs/ui-review-2026-12-26.md`; v1.2.9 fixed all prior deep-dive findings UI-0066–UI-0146; comprehensive audit 2026-12-23 fixed UI-0001–UI-0065).
 
 This is the single list of open, accepted, and fixed UI findings for the Modern Theme. Review passes add new rows here before touching code. New reviews do not re-discover items already in this ledger unless a regression test fails.
 
@@ -10,7 +10,7 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-32 open findings from the 2026-12-26 fresh v1.2.9 audit — 3 High, 12 Medium, 17 Low. Detail and method: `docs/ui-review-2026-12-26.md`.
+30 open findings from the 2026-12-26 fresh v1.2.9 audit remain — 0 Critical, 3 High, 10 Medium, 17 Low. Detail and method: `docs/ui-review-2026-12-26.md`.
 
 | ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
 |---|---|---|---|---|---|---|---|
@@ -21,14 +21,12 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 | UI-0152 | Medium | open | Dark mode Marketplace warning banner full-brightness yellow slab | dark all widths | `.directory-filters-footer-warning` `rgb(255,193,7)` full width (1058×79 desktop, 322×133 phone) on dark page | — | — |
 | UI-0153 | Medium | open | Module rows clip action buttons at tablet widths | 768×1024, 1024×768 | Space modules Enabled clipped 45px at 768 / 39px at 1024; admin modules action clipped 8px at 768; wrap only ≤767px | — | — |
 | UI-0154 | Medium | open | Theme config tab bar hides Composer on phones | 320/390 | Nav scrollWidth 497 vs 292–362; Composer 5px visible at 390 and 0px at 320; no scroll cue | — | — |
-| UI-0155 | Medium | open | Mail conversation direct load/reload loses fullscreen | 320/390/1440 | Direct `?id=6` misses `mt2026-mail-fullscreen`; composer bottom 902 at 390 (viewport 844), 262px below at 320 | — | — |
 | UI-0156 | Medium | open | Messages phone inbox no accessible H1 | 390 × both | Only H1 `QA 1193 mail` inside hidden `.mt2026-mail-main-col`; visible inbox has no heading | — | — |
 | UI-0157 | Medium | open | Space About desktop duplicate “Sidebar” landmarks | 1440 × both | Two visible `aside[aria-label="Sidebar"]` (space nav + right sidebar) fail `landmark-unique` | — | — |
 | UI-0158 | Medium | open | E-Mail Summaries at Never leaves space picker active | `/activity/user` | `select[name="MailSummaryForm[limitSpaces][]"]` and select2 search enabled/aria-disabled=false while 14 other controls disabled | — | — |
 | UI-0159 | Medium | open | Messenger “Subject” label not associated with radiogroup | `/mail/config` | `#config-titlestatus[role=radiogroup]` has no aria-label/labelledby; label has no for/id | — | — |
 | UI-0160 | Medium | open | Space member Role select2 named “Group id” and clips label on phone | 390/1440 | All 14 role comboboxes `aria-label="Group id"`; selected labels Administrators/Moderators clip 34px at 390 | — | — |
 | UI-0161 | Medium | open | New message modal Escape closes open attachment dropdown and modal | 1440 both, 390 | One Escape runs Dropdown.hide then Modal.hide; draft lost; expected first Escape closes dropdown only | — | — |
-| UI-0162 | Medium | open | Message settings drawer focus not moved inside phone; close drops to body | 390/1440 | Phone activeElement BODY on open (hidden checkbox focus target); Escape/× leaves BODY, not settings trigger | — | — |
 | UI-0163 | Low | open | Calendar empty-month hint truncated at 320 | 320×640 | `.mt2026-calendar-empty` clientWidth 254 / scrollWidth 302; “Add one with th…” clipped by nowrap+ellipsis | — | — |
 | UI-0164 | Low | open | Marketplace card footer Install overhangs card panel 8px | all widths | `.card-footer` negative -24px margins inside `.card-panel` overflow hidden; Install right +8px past panel on 23 cards | — | — |
 | UI-0165 | Low | open | Dashboard composer placeholder ellipsized at 320 | 320×640 | Placeholder clientWidth 98 / scrollWidth 137; renders “Share som…” | — | — |
@@ -212,6 +210,10 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 | UI-0145 | 2026-12-25 | `UI-0145` in `tests/playwright/regressions.js` | `bfc210c` |
 | UI-0146 | 2026-12-25 | `UI-0146` in `tests/playwright/regressions.js` | `9843909` |
 | UI-0147 | 2026-12-26 | `UI-0147` in `tests/playwright/regressions.js` | `e807df7` |
+| UI-0155 | 2026-12-26 | `UI-0155` in `tests/playwright/regressions.js` | `19fa913` |
+| UI-0162 | 2026-12-26 | `UI-0162` in `tests/playwright/regressions.js` | `f4a90b8`, `6976db3` |
+| UI-0180 | 2026-12-26 | `UI-0180` in `tests/playwright/regressions.js` | `7fc1e83` |
+| UI-0181 | 2026-12-26 | `UI-0181` in `tests/playwright/regressions.js` | `36b9cee` |
 
 - UI-0001 (High, Mail — New message modal, 320×640, both themes): root cause was HumHub's `<form>` wrapper between `.modal-content` and the modal body, which stopped the column flex layout so the footer was clipped below the dialog. After the fix at 320×640 the body scrolls internally (461px visible, 573px content), the footer ends at 616px inside the 616px dialog, Cancel and Send are in the viewport and hit-testable, Attach Files is reachable by scrolling the body, and Escape closes the modal and returns focus to the opener. 390×844 and 1440×900 unchanged.
 - UI-0005 (Low, Stream reply avatar link, 390×844): reply avatar stays 28×28 visual; an `::after` hit area at -8px gives 44×44 hit coverage with no overlap against visible comment actions. Live: all 9 sampled hit points resolve to the avatar link, no overflow. Regression `UI-0005`.
@@ -352,3 +354,7 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 - UI-0145 (Medium, fixed 2026-12-25 in v1.2.9): Messages — heading order on desktop — fixed; regression `UI-0145` (bfc210c).
 - UI-0146 (Low, fixed 2026-12-25 in v1.2.9): Checkboxes — 24px tap targets — fixed; regression `UI-0146` (9843909).
 - UI-0147 (High, fixed 2026-12-26 in v1.2.10): Comment and reply avatars sat against the author name (0px phone gap; 8–10px desktop) because the mobile avatar column shrank to 32px while its link kept a 44px touch target; the column now owns 44px and centers the 32px photo, replies center 28px in 32px, and the post header gap is 16px — fixed; regression `UI-0147` (e807df7).
+- UI-0155 (Medium, fixed 2026-12-26 in v1.2.10): Direct load/reload of a conversation lost `mt2026-mail-fullscreen` after the initial missing-state pass, leaving the composer below the viewport and the bottom nav over the thread; fullscreen is now restored when the conversation renders and enforced on mail ajax completion; regression `UI-0155` (19fa913).
+- UI-0162 (Medium, fixed 2026-12-26 in v1.2.10): Message settings drawer focus stayed on the page body because the first input was a hidden checkbox; opening now focuses the visible close button and close/Escape/backdrop restores focus to the conversation actions trigger (including the chevron icon trigger), not body; regression `UI-0162` (f4a90b8, 6976db3).
+- UI-0180 (High, fixed 2026-12-26 in v1.2.10): On phone profiles the floating Change cover image button overlapped the Actions button at 320px and Change profile photo sat offscreen at x=-30 (clipped, invisible, still a Tab stop); phone upload actions now live in the profile Actions menu and the floating wrappers are hidden, with desktop buttons unchanged; regression `UI-0180` (7fc1e83), `UI-0116` updated.
+- UI-0181 (Medium, fixed 2026-12-26 in v1.2.10): The phone profile tab strip touched the profile card (0px gap) and was inset 12px on each side; the tabs now start 12px below the card and align with the card edges; regression `UI-0181` (36b9cee).
