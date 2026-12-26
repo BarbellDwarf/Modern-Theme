@@ -4224,4 +4224,71 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0140',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const routes = [
+        '/dashboard',
+        '/spaces',
+        '/people',
+        '/mail/mail/index',
+        '/calendar',
+        '/marketplace/browse',
+        '/admin/user/list',
+        '/modern-theme/config',
+      ];
+      const perRoute = {};
+      const samples = [];
+      let total = 0;
+      for (const route of routes) {
+        await helpers.gotoRoute(page, route);
+        await page.waitForTimeout(500);
+        const r = await page.evaluate(() => {
+          const allowed = [12, 14, 16, 18, 20, 24, 30, 36, 48];
+          let count = 0;
+          const bad = [];
+          const all = document.querySelectorAll('body *');
+          for (const el of all) {
+            if (el.closest('.fa, .icon')) continue;
+            if (el.matches('i.fa, i.fas, i.far, i.fab')) continue;
+            let ownText = '';
+            for (const node of el.childNodes) {
+              if (node.nodeType === 3 && node.textContent.trim()) ownText += node.textContent.trim() + ' ';
+            }
+            if (!ownText.trim()) continue;
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') === 0) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) continue;
+            const fs = parseFloat(cs.fontSize);
+            if (!fs) continue;
+            if (allowed.some((a) => Math.abs(a - fs) < 0.05)) continue;
+            count += 1;
+            if (bad.length < 3) {
+              const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 2).join('.') : '';
+              bad.push({
+                tag: el.tagName.toLowerCase(),
+                cls,
+                fs: Number(fs.toFixed(2)),
+                text: ownText.trim().replace(/\s+/g, ' ').slice(0, 40),
+              });
+            }
+          }
+          return { count, bad };
+        });
+        perRoute[route] = r.count;
+        total += r.count;
+        for (const b of r.bad) {
+          if (samples.length < 10) samples.push({ route, ...b });
+        }
+      }
+      return {
+        ok: total <= 5,
+        detail: JSON.stringify({ total, perRoute, samples }),
+      };
+    },
+  },
 ];

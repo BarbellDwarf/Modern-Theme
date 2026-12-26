@@ -92,7 +92,7 @@
 
 .panel-profile-header {
     .profile-header-title {
-        font-size: 1.25rem;
+        font-size: var(--font-size-lg);
         font-weight: 600;
     }
 
@@ -557,6 +557,15 @@
 .space-acronym {
   color: #111827 !important;
   text-shadow: none !important;
+}
+
+// Core sizes acronyms with container queries (10/15/45px computed); pin to the scale.
+.space-acronym span {
+  font-size: var(--font-size-xs);
+}
+
+.card-space .card-header .space-acronym span {
+  font-size: var(--font-size-3xl);
 }
 .panel-profile-header .img-profile-data h1,
 .panel-profile-header .img-profile-data h1 a {

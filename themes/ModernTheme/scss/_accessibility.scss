@@ -126,7 +126,7 @@ label {
 .mt2026-field-label {
     display: block;
     margin: 0 0 space(1);
-    font-size: $font-size-sm;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     line-height: 1.3;
     color: var(--color-text-primary, #111827);
@@ -144,7 +144,7 @@ label {
     color: var(--color-danger, #ef4444);
     font-weight: 500;
     margin-top: space(1);
-    font-size: $font-size-sm;
+    font-size: var(--font-size-sm);
     
     // Ensure sufficient contrast
     [data-bs-theme="dark"] & {
@@ -158,7 +158,7 @@ label {
     color: var(--color-success);
     font-weight: 500;
     margin-top: space(1);
-    font-size: $font-size-sm;
+    font-size: var(--font-size-sm);
     
     [data-bs-theme="dark"] & {
         color: #34d399; // Lighter green for dark mode
@@ -177,6 +177,7 @@ label {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+    font-size: var(--font-size-xs);
 }
 
 // Focusable when navigated to via keyboard
@@ -284,7 +285,7 @@ table {
     .tooltip-inner {
         padding: space(2) space(3);
         text-align: left;
-        font-size: $font-size-sm;
+        font-size: var(--font-size-sm);
         line-height: 1.5;
         max-width: 300px;
     }

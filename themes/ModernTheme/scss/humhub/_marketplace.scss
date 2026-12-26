@@ -1,0 +1,10 @@
+// Modern Theme - Marketplace cards
+// HumHub base theme fixes card text at 13px; keep it on the DESIGN.md scale.
+
+.container-modules .card-module .card-body {
+  font-size: var(--font-size-sm);
+}
+
+.container-cards .card .card-status {
+  font-size: var(--font-size-xs);
+}

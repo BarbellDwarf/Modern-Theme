@@ -1,6 +1,18 @@
 // Modern Theme - Forms
 // Modern form inputs with better focus states
 
+// HumHub base theme leaves these at 13px / 0.875em; pin to the 14px scale.
+.form-text,
+.text-body-secondary,
+.help-block,
+.form-search-field-info,
+.form-check-label,
+.form-label,
+.col-form-label,
+.control-label {
+  font-size: var(--font-size-sm);
+}
+
 // Exclude input[type="color"] — kartik ColorInput renders as type="text" with
 // a colored background swatch; our background-color override makes all swatches
 // appear the same color. Exclude by the kartik wrapper class and the native type.

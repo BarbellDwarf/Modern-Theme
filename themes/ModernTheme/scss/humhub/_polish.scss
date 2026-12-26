@@ -1,6 +1,12 @@
 // Modern Theme - State clarity and copy polish
 // Join cards, empty states, initials avatar and calendar notice.
 
+// HumHub base theme sets 13px on activity rows.
+.hh-list > div:not(.stream-end) .flex-grow-1,
+.hh-list > a:not(.stream-end) .flex-grow-1 {
+  font-size: var(--font-size-sm);
+}
+
 .mt2026-join-card {
   padding: var(--space-6);
   text-align: center;
@@ -100,7 +106,7 @@
 
   // Phone header shrinks the avatar to 60px.
   @media (max-width: 767px) {
-    font-size: 1.25rem;
+    font-size: var(--font-size-xl);
   }
 }
 

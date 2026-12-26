@@ -3,6 +3,14 @@
 
 .mt2026-admin-content {
 
+  // Core sets 13px !important on GridView cells; keep tables on the type scale.
+  .grid-view table th,
+  .gridview table th,
+  .grid-view table tr,
+  .gridview table tr {
+    font-size: var(--font-size-sm) !important;
+  }
+
   // GridView tables inside admin panels — ensure horizontal scroll, not overflow
   .grid-view,
   .gridview {

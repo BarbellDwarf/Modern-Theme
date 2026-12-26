@@ -360,7 +360,7 @@
     }
 
     .mobile-sheet-title {
-        font-size: 1rem;
+        font-size: var(--font-size-sm);
         font-weight: 600;
         margin: 0;
         color: var(--color-text-primary, #111827);
@@ -369,7 +369,7 @@
     .mobile-sheet-close {
         background: none;
         border: none;
-        font-size: 1.5rem;
+        font-size: var(--font-size-xl);
         line-height: 1;
         color: var(--color-text-muted, #6b7280);
         cursor: pointer;
@@ -450,7 +450,7 @@
     padding: 24px 20px;
     color: var(--color-text-muted, #6b7280);
     text-align: center;
-    font-size: 0.875rem;
+    font-size: var(--font-size-xs);
 }
 
 @keyframes slideUpSheet {

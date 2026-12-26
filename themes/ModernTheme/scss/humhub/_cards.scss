@@ -14,6 +14,11 @@
   @include card;
   margin-bottom: var(--space-6);
 
+  // HumHub's base theme sets 13px on .panel .panel-body.
+  .panel-body, .card-body {
+    font-size: var(--font-size-sm);
+  }
+
   // Narrow sidebar cards split "important" into "impor-tant". Body copy should
   // never hyphenate; long URLs still wrap inside the box.
   p, li, .media-body {
@@ -120,6 +125,7 @@
   .media-body {
     flex: 1;
     min-width: 0; // Allows text truncation
+    font-size: var(--font-size-sm);
   }
 }
 
