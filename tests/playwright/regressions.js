@@ -5049,4 +5049,54 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0079',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForTimeout(1500);
+      let usedRoute = '/dashboard';
+      if (await page.locator('.wall-stream-filter-toggle:visible').count() === 0) {
+        usedRoute = '/s/gracebaptist/home';
+        await page.goto(helpers.baseUrl + usedRoute, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.waitForTimeout(1800);
+      }
+      const toggle = page.locator('.wall-stream-filter-toggle:visible').first();
+      await toggle.waitFor({ state: 'visible', timeout: 10000 });
+      await toggle.click();
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const panel = document.querySelector('.wallFilterPanel');
+        if (!panel) return { missing: true };
+        const b = panel.getBoundingClientRect();
+        const cs = getComputedStyle(panel);
+        const option = Array.from(panel.querySelectorAll('.filterInput'))
+          .find((el) => /I'm involved/i.test(el.textContent || ''))
+          || panel.querySelector('.filterInput');
+        const ob = option ? option.getBoundingClientRect() : null;
+        const row = option ? (option.closest('li') || option) : null;
+        const rb = row ? row.getBoundingClientRect() : null;
+        return {
+          rect: { x: b.x, y: b.y, width: b.width, height: b.height, right: b.right, bottom: b.bottom },
+          viewport: { width: innerWidth, height: innerHeight },
+          maxHeight: cs.maxHeight,
+          overflowY: cs.overflowY,
+          scrollHeight: panel.scrollHeight,
+          clientHeight: panel.clientHeight,
+          optionHeight: ob ? ob.height : 0,
+          rowHeight: rb ? rb.height : 0,
+          overflowX: document.documentElement.scrollWidth > innerWidth + 1,
+        };
+      });
+      if (r.missing) return { ok: false, detail: JSON.stringify({ usedRoute, r }) };
+      const withinHorizontal = r.rect.x >= -1 && r.rect.right <= r.viewport.width + 1;
+      const bounded = r.rect.bottom <= r.viewport.height + 1
+        && r.maxHeight !== 'none' && /auto|scroll/.test(r.overflowY);
+      const optionsOk = r.optionHeight >= 40 && r.rowHeight >= 40;
+      const ok = withinHorizontal && bounded && optionsOk && !r.overflowX;
+      return { ok, detail: JSON.stringify({ usedRoute, r }) };
+    },
+  },
 ];
