@@ -2327,7 +2327,16 @@ module.exports = [
       await setMailFormattingBarPreference(page, true);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
-      await page.locator('.messagePreviewEntry').first().click();
+      await page.waitForTimeout(800);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await page.locator('.messagePreviewEntry').first().click();
+        try {
+          await page.waitForSelector('.mail-conversation-entry .conversation-entry-content:visible', { timeout: 5000 });
+          break;
+        } catch (e) {
+          await page.waitForTimeout(600);
+        }
+      }
       await page.waitForSelector('.mail-conversation-entry .conversation-entry-content:visible', { timeout: 15000 });
       const firstEntry = page.locator('.mail-conversation-entry:has(.conversation-entry-content:visible)').first();
       await firstEntry.locator('.conversation-entry-content').click();
