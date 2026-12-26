@@ -516,6 +516,9 @@
     .comment-count {
       color: var(--color-primary, #1e6ad6);
       font-size: var(--font-size-xs) !important;
+      // The flex pill blockifies the count span and collapses its leading
+      // space; the margin carries the gap between "Comments" and "(2)".
+      margin-left: 4px;
     }
   }
 

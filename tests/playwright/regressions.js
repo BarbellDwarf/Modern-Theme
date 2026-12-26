@@ -6747,10 +6747,52 @@ module.exports = [
         && layout.submitDisabledAfterClear === true
         && layout.containerDisplay === 'flex'
         && layout.flexWrap === 'nowrap'
-        && (width > 320 || layout.rowSpread <= 2)
+        && layout.rowSpread <= 2
         && layout.scrollWidth <= layout.innerWidth + 1
         && layout.rects.every((r) => r.right <= layout.innerWidth + 1 && r.height >= 43);
       return { ok, detail: JSON.stringify({ empty, enabledAfterType, layout, togglesOk }) };
+    },
+  },
+  {
+    id: 'UI-0083',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      await page.waitForSelector('.stream-entry-addons a[data-action-click="comment.toggleComment"] .comment-count', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(350);
+      const r = await page.evaluate(() => {
+        const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+        const links = [...document.querySelectorAll('.stream-entry-addons a[data-action-click="comment.toggleComment"], .stream-entry-addons a.comment-link')];
+        for (const link of links) {
+          const count = link.querySelector('.comment-count');
+          if (!count) continue;
+          const cs = getComputedStyle(count);
+          const cr = count.getBoundingClientRect();
+          if (cs.display === 'none' || cr.width <= 0) continue;
+          let rangeRight = null;
+          const range = document.createRange();
+          const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT, null);
+          let node;
+          while ((node = walker.nextNode())) {
+            if (count.contains(node)) continue;
+            if (!clean(node.nodeValue)) continue;
+            if (node.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING) {
+              range.selectNodeContents(node);
+              const rr = range.getBoundingClientRect();
+              if (rr.width > 0) rangeRight = rr.right;
+            }
+          }
+          const gap = rangeRight === null ? null : Math.round((cr.left - rangeRight) * 10) / 10;
+          const text = clean(link.innerText || link.textContent);
+          return { found: true, gap, text, countText: clean(count.textContent), label: clean([...link.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(' ')) };
+        }
+        return { found: false };
+      });
+      const textOk = /\S\s+\(\d+\)/.test(r.text || '') || (r.gap !== null && r.gap >= 3);
+      const noTouching = !/\S\(\d+\)/.test(r.text || '');
+      const ok = r.found && r.gap !== null && r.gap >= 3 && textOk && noTouching;
+      return { ok, detail: JSON.stringify(r) };
     },
   },
 ];
