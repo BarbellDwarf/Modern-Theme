@@ -78,7 +78,7 @@
 .mt2026-config-page-title {
   margin: 0 0 var(--space-4);
   color: var(--color-text-primary);
-  font-size: 1.5rem;
+  font-size: var(--font-size-2xl);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -89,6 +89,71 @@
   }
 }
 
+// Config tab navigation (views/config/index.php)
+.mt2026-config-tabs-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0 0 var(--space-4);
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-primary);
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  > .nav-item {
+    flex: 0 0 auto;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    background: transparent;
+
+    &:hover {
+      color: var(--color-primary);
+      background: var(--color-bg-secondary);
+    }
+
+    &.active {
+      color: #fff;
+      background: var(--color-primary-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.mt2026-config-tab-content > .tab-pane > .panel:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 767px) {
+  .mt2026-config-tabs-nav {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+
+    .nav-link {
+      min-height: 44px;
+      padding: 10px 14px;
+    }
+  }
+}
+
 // Config section panel (palette grid, mobile nav, mail, nav labels)
 .mt2026-config-section {
   margin-top: var(--space-6);
@@ -96,6 +161,17 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-primary);
+}
+
+.mt2026-config-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 // Color swatch dot
@@ -141,6 +217,14 @@
   font-size: var(--font-size-sm);
 }
 
+.mt2026-config-active-badge {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
 .mt2026-config-swatches-row {
   display: flex;
   gap: 6px;
@@ -170,8 +254,42 @@
   margin-bottom: 20px;
 }
 
+.mt2026-config-current-well-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.mt2026-config-active-palette {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
 .mt2026-config-current-colors {
-  margin-left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.mt2026-config-current-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mt2026-config-current-color-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.mt2026-config-current-color-label code {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
 }
 
 .mt2026-config-meta-text {

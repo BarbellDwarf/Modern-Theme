@@ -134,6 +134,82 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         }
     };
 
+    // Time pickers render above their field and cover it; open on field
+    // focus/click and position the widget just below (or above) the input.
+    var positionTimePicker = function($input, $widget) {
+        if (!$input.length || !$widget.length || !$widget.hasClass('open')) {
+            return;
+        }
+        var widgetRect = $widget[0].getBoundingClientRect();
+        if (!widgetRect.width || !widgetRect.height) {
+            return;
+        }
+        var inputRect = $input[0].getBoundingClientRect();
+        var gap = 4;
+        var viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+        var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+        var top = inputRect.bottom + gap;
+        if (viewportHeight && top + widgetRect.height > viewportHeight - gap) {
+            var above = inputRect.top - gap - widgetRect.height;
+            if (above >= gap) {
+                top = above;
+            } else {
+                top = Math.max(gap, viewportHeight - widgetRect.height - gap);
+            }
+        }
+        var left = inputRect.left;
+        if (viewportWidth) {
+            left = Math.max(gap, Math.min(left, viewportWidth - widgetRect.width - gap));
+        }
+        var $offsetParent = $widget.offsetParent();
+        var parentEl = $offsetParent.length ? $offsetParent[0] : $widget.parent()[0];
+        var parentRect = parentEl ? parentEl.getBoundingClientRect() : { top: 0, left: 0 };
+        var relTop = top - parentRect.top + (parentEl ? parentEl.scrollTop || 0 : 0);
+        var relLeft = left - parentRect.left + (parentEl ? parentEl.scrollLeft || 0 : 0);
+        $widget.css({
+            position: 'absolute',
+            top: relTop + 'px',
+            left: relLeft + 'px',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'none'
+        });
+    };
+
+    var openTimePicker = function($input) {
+        var $wrap = $input.closest('.bootstrap-timepicker');
+        if (!$wrap.length) {
+            return;
+        }
+        var $widget = $wrap.find('.bootstrap-timepicker-widget').first();
+        if (!$widget.length) {
+            return;
+        }
+        if (!$widget.hasClass('open')) {
+            var $toggle = $wrap.find('.input-group-text.picker, .addon').first();
+            if ($toggle.length) {
+                $toggle.triggerHandler('click');
+            }
+        }
+        if ($widget.hasClass('open')) {
+            positionTimePicker($input, $widget);
+            window.setTimeout(function() {
+                positionTimePicker($input, $widget);
+            }, 0);
+        }
+    };
+
+    var repositionOpenTimePickers = function() {
+        $('.bootstrap-timepicker').each(function() {
+            var $wrap = $(this);
+            var $widget = $wrap.find('.bootstrap-timepicker-widget.open').first();
+            if (!$widget.length) {
+                return;
+            }
+            positionTimePicker($wrap.children('input').first(), $widget);
+        });
+    };
+
     // On phones the create button lives in the footer below the month grid;
     // move it beside Today in the header so it stays above the fold.
     var relocateCreateButton = function() {
@@ -164,6 +240,50 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         }
     };
 
+    // On phones FullCalendar renders the view switcher in a footer below the
+    // grid; move it into the header toolbar above the grid (UI-0108).
+    var relocateViewSwitch = function() {
+        var $calendar = $('#calendar');
+        if (!$calendar.length) {
+            return;
+        }
+        var $header = $calendar.find('.fc-header-toolbar').first();
+        if (!$header.length) {
+            return;
+        }
+        var $group = $calendar.find(VIEW_BUTTONS).first().closest('.btn-group');
+        if (!$group.length) {
+            return;
+        }
+        var isPhone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+        if (isPhone) {
+            var $wrapper = $header.children('.mt2026-view-switch').first();
+            if (!$wrapper.length) {
+                $wrapper = $('<div class="mt2026-view-switch"></div>');
+                $header.append($wrapper);
+            }
+            if (!$group.parent().is($wrapper)) {
+                $wrapper.append($group);
+            }
+            return;
+        }
+        var $moved = $calendar.find('.mt2026-view-switch').first();
+        if ($moved.length) {
+            var $footerCenter = $calendar.find('.fc-footer-toolbar .fc-center').first();
+            if ($footerCenter.length) {
+                $footerCenter.append($group);
+            } else {
+                var $right = $header.find('.fc-right').first();
+                if ($right.length) {
+                    $right.append($group);
+                } else {
+                    $header.append($group);
+                }
+            }
+            $moved.remove();
+        }
+    };
+
     var setPressed = function() {
         $('#calendar').find(VIEW_BUTTONS).each(function() {
             var $button = $(this);
@@ -186,14 +306,11 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         }
     };
 
-    // Count only filters that deviate from the module defaults
-    // (My Calendars / All / no "show only" / no event types).
+    // Count only real filters; view mode (My Calendars / Entire Network) is not
+    // a filter and keeps its own default state (UI-0110).
     var countActiveFilters = function($bar) {
         var count = 0;
 
-        if (($bar.find('.calendar-select-view-mode').val() || 'mycalendars') !== 'mycalendars') {
-            count++;
-        }
         if (($bar.find('.calendar-select-calendars').val() || 'all') !== 'all') {
             count++;
         }
@@ -206,14 +323,25 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
             count++;
         }
 
+        var search = $bar.find('input[type="search"]:not(.select2-search__field), input[name="search"]').val();
+        if ($.trim(search || '')) {
+            count++;
+        }
+
         return count;
     };
 
     var updateFilterCount = function($bar) {
         var count = countActiveFilters($bar);
         var $toggle = $bar.find('.mt2026-calendar-filters__toggle');
+        var $resetWrap = $bar.find('.form-search-action-reset');
+        var $reset = $bar.find('.calendar-filter-reset');
 
         $toggle.find('.mt2026-calendar-filters__count').text(count > 0 ? ' ' + count : '').toggle(count > 0);
+        $resetWrap.toggleClass('d-none', count === 0);
+        $reset.prop('disabled', count === 0)
+            .attr('aria-disabled', count === 0 ? 'true' : 'false')
+            .toggleClass('btn-danger', count > 0);
     };
 
     // The filter fields stay exactly where the module rendered them; the toggle
@@ -241,6 +369,22 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                     .append($('<span class="mt2026-calendar-filters__count"></span>').hide());
 
                 $panel.before($toggle);
+            }
+
+            // The event-type picker opens with a min-length warning on an empty
+            // query; allow the empty query so it lists event types immediately.
+            var $typesSelect = $bar.find('.calendar-filter-types select').first();
+            if ($typesSelect.length) {
+                $typesSelect.attr('data-minimum-input-length', '0');
+                var picker = $typesSelect.data('select2');
+                if (picker) {
+                    if (picker.options) {
+                        picker.options.minimumInputLength = 0;
+                    }
+                    if (picker.dataAdapter) {
+                        picker.dataAdapter.minimumInputLength = 0;
+                    }
+                }
             }
 
             updateFilterCount($bar);
@@ -288,6 +432,160 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 .text('×')
         );
         $newNotice.insertAfter($toolbar);
+    };
+
+    // The core color-group wrapper hides its labels; keep every visible field
+    // named in the event form (UI-0109).
+    var ensureCalendarForm = function() {
+        var $modal = $('#globalModal.show');
+        var $form = $modal.find('#calendar-entry-form');
+        if (!$form.length) {
+            return;
+        }
+        $form.find('#calendarentry-color').attr('aria-label', 'Event color');
+        $form.find('#calendarentry-title').attr('aria-label', 'Event title');
+        $form.find('input, select, textarea').each(function() {
+            var el = this;
+            if (el.type === 'hidden') {
+                return;
+            }
+            if ($(el).closest('.d-none, [hidden]').length) {
+                return;
+            }
+            var cs = window.getComputedStyle(el);
+            var rect = el.getBoundingClientRect();
+            if (cs.display === 'none' || cs.visibility === 'hidden' || rect.width < 2 || rect.height < 2) {
+                return;
+            }
+            if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) {
+                return;
+            }
+            if (el.labels && el.labels.length) {
+                return;
+            }
+            var labelText = $.trim(el.getAttribute('placeholder') || '');
+            if (!labelText && el.id) {
+                var label = document.querySelector('label[for="' + el.id.replace(/"/g, '\\"') + '"]');
+                if (label) {
+                    labelText = $.trim($(label).text());
+                }
+            }
+            if (labelText) {
+                el.setAttribute('aria-label', labelText);
+            }
+        });
+    };
+
+    // Calendar settings modal: keep Color/Title labels visible, name the color
+    // control, and explain why a default calendar's title is locked (UI-0115).
+    var ensureEditCalendarModal = function() {
+        var $modal = $('#globalModal.show');
+        if (!$modal.length) {
+            return;
+        }
+        var $form = $modal.find('form').filter(function() {
+            return /edit-calendars/.test(this.getAttribute('action') || '') || this.querySelector('#calendarentrytypesetting-color');
+        }).first();
+        if (!$form.length) {
+            return;
+        }
+        $modal.addClass('mt2026-edit-calendar-modal');
+        $form.addClass('mt2026-edit-calendar-form');
+
+        var $color = $form.find('#calendarentrytypesetting-color');
+        if ($color.length) {
+            $color.attr('aria-label', 'Calendar color').attr('title', 'Calendar color');
+        }
+
+        var $title = $form.find('#calendarentrytypesetting-title');
+        if (!$title.length) {
+            return;
+        }
+        $title.attr('aria-label', 'Calendar title');
+        var noteId = 'mt2026-calendar-title-note';
+        var $note = $form.find('#' + noteId);
+        if ($title.is(':disabled')) {
+            if (!$note.length) {
+                $note = $('<p id="' + noteId + '" class="mt2026-calendar-title-note">This is a default calendar, so its title cannot be changed.</p>');
+                var $field = $title.closest('.field-calendarentrytypesetting-title');
+                if ($field.length) {
+                    $field.append($note);
+                } else {
+                    $title.after($note);
+                }
+            }
+            var ids = String($title.attr('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            if (ids.indexOf(noteId) === -1) {
+                ids.push(noteId);
+            }
+            $title.attr('aria-describedby', ids.join(' '));
+        } else {
+            $note.remove();
+            var remaining = String($title.attr('aria-describedby') || '').split(/\s+/).filter(function(id) {
+                return id && id !== noteId;
+            });
+            if (remaining.length) {
+                $title.attr('aria-describedby', remaining.join(' '));
+            } else {
+                $title.removeAttr('aria-describedby');
+            }
+        }
+    };
+
+    // Default calendars (Event and Birthday) can share the same swatch color;
+    // note that on the calendar settings list so the duplicate is explained.
+    var syncCalendarConfigNotes = function() {
+        var buttons = document.querySelectorAll('[data-action-click-url*="edit-calendars"]');
+        if (buttons.length < 2) {
+            return;
+        }
+        var rows = [];
+        var byColor = {};
+        buttons.forEach(function(button) {
+            var row = button.closest('.input-group');
+            if (!row) return;
+            var swatch = row.querySelector('i');
+            if (!swatch) return;
+            var color = window.getComputedStyle(swatch).backgroundColor;
+            rows.push({ row: row, color: color });
+            if (!byColor[color]) byColor[color] = [];
+            byColor[color].push(row);
+        });
+        var shared = Object.keys(byColor).filter(function(color) { return byColor[color].length > 1; });
+        var existing = document.querySelector('.mt2026-calendar-shared-color-note');
+        if (!shared.length) {
+            if (existing) existing.remove();
+            return;
+        }
+        if (existing) return;
+        var lastRow = rows.length ? rows[rows.length - 1].row : null;
+        if (!lastRow || !lastRow.parentElement) return;
+        var note = document.createElement('p');
+        note.className = 'mt2026-calendar-shared-color-note';
+        note.textContent = 'Some default calendars share the same color swatch. Change Color to tell them apart.';
+        lastRow.parentElement.insertBefore(note, lastRow.nextSibling);
+    };
+
+    // Event detail modals have no heading; name the dialog from the event title (UI-0112).
+    var syncDetailModalLabel = function() {
+        var $modal = $('#globalModal.show');
+        if (!$modal.length) {
+            return;
+        }
+        var isEventDetail = $modal.find('.wall_humhubmodulescalendarmodelsCalendarEntry, .calendar-entry-view, [data-view-context="fullCalendar"], .event-participation-buttons').length > 0;
+        if (!isEventDetail) {
+            if ($modal.attr('data-mt2026-calendar-event-detail') === '1') {
+                $modal.removeAttr('aria-label').removeAttr('data-mt2026-calendar-event-detail');
+            }
+            return;
+        }
+        var $title = $modal.find('.wall-entry-header-info h4 a, .wall-entry-header-info h4').first();
+        if (!$title.length) {
+            $title = $modal.find('.modal-body h4').first();
+        }
+        var title = $title.length ? $.trim($title.text().replace(/\s+/g, ' ')) : '';
+        $modal.attr('aria-label', title ? 'Event details: ' + title : 'Event details');
+        $modal.attr('data-mt2026-calendar-event-detail', '1');
     };
 
     var syncParticipationButtons = function() {
@@ -347,12 +645,160 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         sync();
     };
 
+    var parseLegendColor = function(value) {
+        var s = String(value || '').trim();
+        if (!s) {
+            return null;
+        }
+        if (s.charAt(0) === '#') {
+            var hex = s.slice(1);
+            if (hex.length === 3) {
+                hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
+            }
+            if (hex.length >= 6) {
+                var packed = parseInt(hex.slice(0, 6), 16);
+                if (!isNaN(packed)) {
+                    return [(packed >> 16) & 255, (packed >> 8) & 255, packed & 255];
+                }
+            }
+            return null;
+        }
+        var match = s.match(/^rgba?\(([^)]+)\)$/i);
+        if (!match) {
+            return null;
+        }
+        var parts = match[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+        if (parts.length < 3 || parts.slice(0, 3).some(function(v) { return isNaN(v); })) {
+            return null;
+        }
+        return [parts[0], parts[1], parts[2]];
+    };
+
+    var legendColorDistance = function(a, b) {
+        var dr = a[0] - b[0];
+        var dg = a[1] - b[1];
+        var db = a[2] - b[2];
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+    };
+
+    // Reconcile the Event Types legend with the colors the rendered events use (UI-0114).
+    var syncLegendColors = function() {
+        var $rows = $('.calendar-type-legend .calendar-type-item');
+        if (!$rows.length) {
+            return;
+        }
+        var rows = [];
+        $rows.each(function() {
+            var $row = $(this);
+            var $swatch = $row.find('.calendar-type-color').first();
+            if (!$swatch.length) {
+                return;
+            }
+            var original = $swatch.attr('data-mt2026-original-color');
+            if (!original) {
+                var style = $swatch.attr('style') || '';
+                var match = style.match(/background(?:-color)?\s*:\s*([^;]+)/i);
+                original = match ? match[1].trim() : $swatch.css('background-color');
+                $swatch.attr('data-mt2026-original-color', original);
+            }
+            rows.push({
+                $swatch: $swatch,
+                label: $.trim($row.text()),
+                original: original,
+                rgb: parseLegendColor(original),
+                assigned: false
+            });
+        });
+        if (!rows.length) {
+            return;
+        }
+        rows.forEach(function(row) {
+            row.assigned = false;
+            row.$swatch.css('background-color', row.original);
+        });
+        var events = [];
+        $('#calendar .fc-event').each(function() {
+            var $event = $(this);
+            var style = $event.attr('style') || '';
+            var match = style.match(/background(?:-color)?\s*:\s*([^;]+)/i);
+            var color = match ? match[1].trim() : window.getComputedStyle(this).backgroundColor;
+            var rgb = parseLegendColor(color);
+            if (!rgb) {
+                return;
+            }
+            var title = $event.attr('title') || $event.find('.fc-title').text() || $event.text() || '';
+            events.push({
+                color: color,
+                rgb: rgb,
+                title: $.trim(title).toLowerCase()
+            });
+        });
+        if (!events.length) {
+            return;
+        }
+        var seen = {};
+        events.forEach(function(ev) {
+            var key = ev.rgb.join(',');
+            if (seen[key]) {
+                return;
+            }
+            seen[key] = true;
+            var chosen = null;
+            var i;
+            for (i = 0; i < rows.length; i++) {
+                if (!rows[i].assigned && rows[i].rgb && rows[i].rgb.join(',') === key) {
+                    chosen = rows[i];
+                    break;
+                }
+            }
+            if (!chosen) {
+                for (i = 0; i < rows.length; i++) {
+                    if (rows[i].assigned) {
+                        continue;
+                    }
+                    var label = rows[i].label.toLowerCase();
+                    if (ev.title && label && (ev.title.indexOf(label) !== -1 || label.indexOf(ev.title) !== -1)) {
+                        chosen = rows[i];
+                        break;
+                    }
+                }
+            }
+            if (!chosen) {
+                var best = null;
+                var bestDist = Infinity;
+                for (i = 0; i < rows.length; i++) {
+                    if (rows[i].assigned || !rows[i].rgb) {
+                        continue;
+                    }
+                    var dist = legendColorDistance(rows[i].rgb, ev.rgb);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        best = rows[i];
+                    }
+                }
+                if (best && bestDist <= 200) {
+                    chosen = best;
+                }
+            }
+            if (chosen) {
+                chosen.assigned = true;
+                chosen.$swatch.css('background-color', ev.color);
+            }
+        });
+    };
+
     var run = function() {
         setPressed();
         setupFilters();
         relocateCreateButton();
+        relocateViewSwitch();
         syncEmptyNotice();
         syncParticipationButtons();
+        ensureCalendarForm();
+        ensureEditCalendarModal();
+        syncCalendarConfigNotes();
+        syncDetailModalLabel();
+        syncLegendColors();
     };
 
     var schedule = function() {
@@ -411,6 +857,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
         var calendar = document.getElementById('calendar');
 
         $(document).off('.mt2026Calendar');
+        $(window).off('resize.mt2026CalendarTimepicker').on('resize.mt2026CalendarTimepicker', repositionOpenTimePickers);
         bindAjaxEvents();
 
         $(document)
@@ -443,21 +890,42 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
                 $('.calendar-filter-bar').removeClass(FILTERS_OPEN)
                     .find('.mt2026-calendar-filters__toggle').attr('aria-expanded', 'false');
             })
+            .on('click.mt2026Calendar focusin.mt2026Calendar', '.bootstrap-timepicker > input', function() {
+                openTimePicker($(this));
+            })
+            .on('click.mt2026Calendar', '.bootstrap-timepicker .input-group-text.picker, .bootstrap-timepicker .addon', function() {
+                var $wrap = $(this).closest('.bootstrap-timepicker');
+                var $input = $wrap.children('input').first();
+                var $widget = $wrap.find('.bootstrap-timepicker-widget').first();
+                window.setTimeout(function() {
+                    positionTimePicker($input, $widget);
+                }, 0);
+            })
             .on('click.mt2026Calendar', '.calendar-filter-reset', schedule)
             .on('click.mt2026Calendar', VIEW_BUTTONS, schedule)
             .on('shown.bs.modal.mt2026Calendar', '#globalModal', function() {
                 setupTargetModal();
                 syncParticipationButtons();
+                ensureCalendarForm();
+                ensureEditCalendarModal();
+                syncDetailModalLabel();
             });
 
         syncParticipationButtons();
+        ensureEditCalendarModal();
+        syncCalendarConfigNotes();
         if (window.MutationObserver) {
             var modalEl = document.getElementById('globalModal');
             if (modalEl) {
                 if (modalObserver) {
                     modalObserver.disconnect();
                 }
-                modalObserver = new MutationObserver(syncParticipationButtons);
+                modalObserver = new MutationObserver(function() {
+                    syncParticipationButtons();
+                    ensureCalendarForm();
+                    ensureEditCalendarModal();
+                    syncDetailModalLabel();
+                });
                 modalObserver.observe(modalEl, { childList: true, subtree: true });
             }
         }
@@ -482,6 +950,7 @@ humhub.module('modernTheme.calendarPolish', function(module, require, $) {
 
     var unload = function() {
         $(document).off('.mt2026Calendar');
+        $(window).off('resize.mt2026CalendarTimepicker');
         $('#globalModal').removeClass('mt2026-calendar-target');
         $('#calendar').removeAttr('data-mt2026-loading');
         removeLoadError();

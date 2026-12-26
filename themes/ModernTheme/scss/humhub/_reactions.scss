@@ -50,12 +50,12 @@
   }
 }
 
-// The reaction emoji injected by reactionPicker.js when the user has reacted.
-.mt2026-trigger-emoji {
-  display: inline-block;
-  color: var(--color-text-primary, #0f172a) !important;
-  font-size: var(--font-size-sm);
-  line-height: 1;
+// Reacted state: highlight only. The trigger keeps the single React label so
+// the summary pill remains the one place the chosen reaction is displayed.
+.mt2026-reaction-trigger.reacted {
+  border-color: var(--color-primary-light, #a9c7ee);
+  color: var(--color-primary, #1e6ad6);
+  background: var(--color-primary-lightest, #e3eef9);
 }
 
 // Action-row pills are compact by design: they sit in a row with 8px gaps, so
@@ -283,21 +283,6 @@
   }
 }
 
-// Reacted state: the chosen emoji replaces the smiley and the label flips.
-.mt2026-reaction-trigger.reacted {
-  border-color: var(--color-primary-light, #a9c7ee);
-  color: var(--color-primary, #1e6ad6);
-  background: var(--color-primary-lightest, #e3eef9);
-
-  &::before {
-    display: none;
-  }
-
-  &::after {
-    content: 'Reacted';
-  }
-}
-
 [data-bs-theme="dark"] .mt2026-reaction-trigger.reacted {
   background: rgba(var(--color-primary-rgb, 30, 106, 214), 0.2);
 }
@@ -348,4 +333,21 @@
     min-height: 44px !important;
     min-width: 44px !important;
   }
+}
+
+// Keyboard focus inside the reaction menu and on its trigger.
+.mt2026-reaction-trigger:focus-visible,
+.mt2026-reaction-btn:focus-visible {
+  outline: 2px solid var(--color-focus-ring, var(--color-primary, #1e6ad6));
+  outline-offset: 2px;
+}
+
+.mt2026-reaction-btn:focus-visible,
+.mt2026-reaction-btn.selected {
+  background: var(--color-bg-secondary, #f3f4f6);
+}
+
+.mt2026-reaction-btn.selected .mt2026-reaction-label {
+  color: var(--color-text-primary, #111827);
+  font-weight: 600;
 }

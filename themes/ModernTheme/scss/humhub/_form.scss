@@ -1,6 +1,18 @@
 // Modern Theme - Forms
 // Modern form inputs with better focus states
 
+// HumHub base theme leaves these at 13px / 0.875em; pin to the 14px scale.
+.form-text,
+.text-body-secondary,
+.help-block,
+.form-search-field-info,
+.form-check-label,
+.form-label,
+.col-form-label,
+.control-label {
+  font-size: var(--font-size-sm);
+}
+
 // Exclude input[type="color"] — kartik ColorInput renders as type="text" with
 // a colored background swatch; our background-color override makes all swatches
 // appear the same color. Exclude by the kartik wrapper class and the native type.
@@ -312,4 +324,55 @@ html:not([data-bs-theme="dark"]) .form-group .help-block,
 html:not([data-bs-theme="dark"]) .module-list small,
 html:not([data-bs-theme="dark"]) .module-list .text-muted {
   color: #4b5563 !important;
+}
+
+// Core hardcodes a 6px radius on the global search input.
+#dropdown-search.dropdown-menu .dropdown-search-form .dropdown-search-keyword {
+  border-radius: var(--radius);
+}
+
+// Sticky save action for long account settings forms.
+.mt2026-sticky-save {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 880;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--color-bg-primary, #fff);
+  border-top: 1px solid var(--color-border, #e5e7eb);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+
+  &[hidden] {
+    display: none !important;
+  }
+
+  .btn {
+    min-width: 88px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .mt2026-sticky-save {
+    left: 8px;
+    right: 8px;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--mt2026-kb-height, 0px) + 8px);
+    padding: 8px 12px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: var(--radius, 12px);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
+  }
+}
+
+.form-check.mt2026-disabled {
+  opacity: 0.55;
+}
+
+.form-check.mt2026-disabled .form-check-label {
+  cursor: not-allowed;
 }

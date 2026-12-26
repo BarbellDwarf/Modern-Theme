@@ -14,7 +14,15 @@
         var $button = $(button);
         var form = $button.closest('form')[0];
 
-        if (!form || form.id.indexOf('post-edit-form') !== 0) {
+        if (!form) {
+            return;
+        }
+
+        var isPost = form.id.indexOf('post-edit-form') === 0;
+        var action = form.getAttribute('action') || '';
+        var isComment = !isPost && (/\/comment\/[^\/]+\/edit|\/comment\//.test(action) || $button.closest('.single-comment').length > 0);
+
+        if (!isPost && !isComment) {
             return;
         }
 
@@ -29,13 +37,30 @@
 
         $('<button type="button" class="btn btn-light mt2026-edit-cancel">Cancel</button>')
             .on('click', function () {
-                var $cancelLink = $(this)
-                    .closest('.wall-entry, .stream-entry')
-                    .find('a.stream-entry-cancel-edit-link[data-action-click="cancelEdit"]')
-                    .first();
+                var $btn = $(this);
+                var $cancelLink;
+
+                if (isPost) {
+                    $cancelLink = $btn
+                        .closest('.wall-entry, .stream-entry')
+                        .find('a.stream-entry-cancel-edit-link[data-action-click="cancelEdit"]')
+                        .first();
+                } else {
+                    $cancelLink = $btn
+                        .closest('.single-comment, .comment')
+                        .find('a.comment-cancel-edit-link')
+                        .first();
+                }
 
                 if ($cancelLink.length) {
                     $cancelLink[0].click();
+                    return;
+                }
+
+                if (isComment) {
+                    var $scope = $btn.closest('.single-comment, .comment');
+                    $scope.find('.content_edit').first().hide();
+                    $scope.find('.comment_edit_content, .comment-message').first().show();
                 }
             })
             .insertBefore($button);
@@ -50,7 +75,7 @@
         }
 
         var run = function () {
-            $('form[id^="post-edit-form"] [data-action-click="editSubmit"]').each(function () {
+            $('[data-action-click="editSubmit"]').each(function () {
                 enhance(this, $);
             });
         };

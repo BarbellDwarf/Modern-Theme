@@ -10,6 +10,7 @@ use humhub\modules\admin\components\Controller;
 use humhub\modules\modernTheme\Module;
 use humhub\modules\space\models\Space;
 use Yii;
+use yii\helpers\Url;
 
 class ConfigController extends Controller
 {
@@ -39,13 +40,16 @@ class ConfigController extends Controller
             if (Yii::$app->request->post('mobileNavSettingsSubmit') !== null) {
                 $labels = self::DEFAULT_MOBILE_NAV_LABELS;
                 foreach (array_keys($labels) as $key) {
+                    if ($key === 'people') {
+                        continue;
+                    }
                     $value = Yii::$app->request->post('mobileNavLabel_' . $key);
                     if ($value !== null && trim($value) !== '') {
                         $labels[$key] = trim($value);
                     }
                 }
+                $labels['people'] = self::getPeopleNavLabel();
 
-                $settings->set('peopleNavLabel', $labels['people']);
                 $settings->set('mobileNavLabels', json_encode($labels));
                 $settings->set('mobileMoreAutoModules', Yii::$app->request->post('mobileMoreAutoModules') ? 1 : 0);
                 $settings->set('mobileMoreHiddenModuleIds', trim((string)Yii::$app->request->post('mobileMoreHiddenModuleIds', '')));
@@ -58,7 +62,7 @@ class ConfigController extends Controller
                 // Short TTLs (60s/300s) mean minimal impact on config-save (rare operation).
                 Yii::$app->cache->flush();
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-navigation');
             }
 
             // ── Handler 2: People Nav Label ───────────────────────────────
@@ -67,7 +71,7 @@ class ConfigController extends Controller
                 $settings->set('peopleNavLabel', trim($peopleLabel));
                 Yii::$app->cache->flush();
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-navigation');
             }
 
             // ── Handler 3: Mail Settings ──────────────────────────────────
@@ -78,7 +82,7 @@ class ConfigController extends Controller
                 $settings->set('mailFormattingBar', Yii::$app->request->post('mailFormattingBar') ? '1' : '0');
                 Yii::$app->cache->flush();
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-messages');
             }
 
             // ── Handler 4: Dashboard Composer ─────────────────────────────
@@ -87,7 +91,22 @@ class ConfigController extends Controller
                 $settings->set('dashboardComposerSpaceId', max(0, $spaceId));
                 Yii::$app->cache->flush();
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-composer');
+            }
+
+            // ── Handler 5a: Undo Palette Application ──────────────────────
+            if (Yii::$app->request->post('undoPalette') !== null) {
+                $undo = Yii::$app->session->get('mt2026.paletteUndo');
+                if (is_array($undo) && isset($undo['settings']) && is_array($undo['settings'])) {
+                    foreach ($undo['settings'] as $name => $value) {
+                        $settings->set($name, $value === null ? '' : $value);
+                    }
+                    Module::rebuildThemeCss();
+                    Yii::$app->cache->flush();
+                    Yii::$app->session->remove('mt2026.paletteUndo');
+                    $this->view->saved();
+                }
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-palettes');
             }
 
             // ── Handler 5: Palette Application ────────────────────────────
@@ -110,6 +129,15 @@ class ConfigController extends Controller
                     'dark'      => 'Dark',
                 ];
 
+                $previousSettings = [];
+                foreach ($colorKeys as $titleKey) {
+                    $colorName = 'theme' . $titleKey . 'Color';
+                    $flagName = 'useDefaultTheme' . $titleKey . 'Color';
+                    $previousSettings[$colorName] = $settings->get($colorName);
+                    $previousSettings[$flagName] = $settings->get($flagName);
+                }
+                Yii::$app->session->set('mt2026.paletteUndo', ['settings' => $previousSettings]);
+
                 foreach ($colorKeys as $lcKey => $titleKey) {
                     if (isset($colors[$lcKey])) {
                         $settings->set('theme' . $titleKey . 'Color', $colors[$lcKey]);
@@ -122,7 +150,7 @@ class ConfigController extends Controller
                 Yii::$app->cache->flush();
 
                 $this->view->saved();
-                return $this->redirect(['/modern-theme/config']);
+                return $this->redirect(Url::to(['/modern-theme/config']) . '#mt2026-tab-palettes');
             }
         }
 
@@ -135,6 +163,7 @@ class ConfigController extends Controller
             'mobileMoreHiddenModuleIds' => self::getMobileMoreHiddenModuleIdsRaw(),
             'mobileHeaderTitle' => self::getMobileHeaderTitle(),
             'dashboardComposerSpaceId' => self::getDashboardComposerSpaceId(),
+            'paletteUndo' => Yii::$app->session->get('mt2026.paletteUndo'),
             'composerSpaces' => Space::find()
                 ->where(['status' => Space::STATUS_ENABLED])
                 ->orderBy(['name' => SORT_ASC])

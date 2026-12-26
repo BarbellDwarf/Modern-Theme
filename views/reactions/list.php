@@ -120,7 +120,7 @@ $title = '<strong>' . 'Reactions' . '</strong>&nbsp;' . $headerPills;
         }
         .mt2026-reaction-emoji {
             flex-shrink: 0;
-            font-size: 22px;
+            font-size: 24px;
             line-height: 1;
         }
     </style>

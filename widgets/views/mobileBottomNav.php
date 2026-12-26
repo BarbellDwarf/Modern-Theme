@@ -128,14 +128,37 @@ $this->registerJs("
             <?php if (!empty($spaces)): ?>
                 <ul class="mobile-spaces-list">
                     <?php foreach ($spaces as $space): ?>
+                    <?php
+                        // HumHub 1.19 ProfileImage has no hasImage(); getUrl() falls
+                        // back to the bundled default_space asset when none uploaded.
+                        $pi = $space->getProfileImage();
+                        $imageUrl = $pi ? $pi->getUrl() : '';
+                        $isDefaultImage = $imageUrl === ''
+                            || strpos($imageUrl, 'default_space') !== false
+                            || strpos($imageUrl, 'default_banner') !== false;
+                        $spaceInitials = '';
+                        foreach (preg_split('/\s+/u', trim((string)$space->name)) ?: [] as $word) {
+                            if ($word === '' || !preg_match('/^[\p{L}\p{N}]/u', $word)) {
+                                continue;
+                            }
+                            $spaceInitials .= mb_strtoupper(mb_substr($word, 0, 1));
+                            if (mb_strlen($spaceInitials) >= 2) {
+                                break;
+                            }
+                        }
+                        if ($spaceInitials === '') {
+                            $spaceInitials = mb_strtoupper(mb_substr((string)$space->name, 0, 2));
+                        } elseif (mb_strlen($spaceInitials) === 1) {
+                            $spaceInitials = mb_strtoupper(mb_substr((string)$space->name, 0, 2));
+                        }
+                    ?>
                     <li>
                         <a href="<?= $space->getUrl() ?>" class="mobile-space-item">
                             <span class="mobile-space-icon">
-                                <?php $pi = $space->getProfileImage(); /* HumHub 1.19 ProfileImage has no hasImage(); getUrl() falls back to the default asset. */ ?>
-                                <?php if (method_exists($pi, 'hasImage') ? $pi->hasImage() : true): ?>
-                                    <?= Html::img($pi->getUrl(), ['class' => 'mobile-space-img', 'alt' => Html::encode($space->name)]) ?>
+                                <?php if ($isDefaultImage): ?>
+                                    <span class="mobile-space-initials" aria-hidden="true"><?= Html::encode($spaceInitials) ?></span>
                                 <?php else: ?>
-                                    <span class="mobile-space-initials"><?= Html::encode(mb_strtoupper(mb_substr($space->name, 0, 2))) ?></span>
+                                    <?= Html::img($imageUrl, ['class' => 'mobile-space-img', 'alt' => Html::encode($space->name)]) ?>
                                 <?php endif; ?>
                             </span>
                             <span class="mobile-space-name"><?= Html::encode($space->name) ?></span>

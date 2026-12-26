@@ -247,7 +247,18 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
                 var instance = window.jQuery(select).data('select2');
                 var container = instance && instance.$container ? instance.$container[0] : null;
                 if (!container) return;
-                var label = (select.labels && select.labels[0] ? select.labels[0].textContent : '');
+                var selectName = select.getAttribute('name') || '';
+                var friendlyLabel = '';
+                if (select.classList.contains('calendar-select-view-mode') || selectName === 'viewMode') {
+                    friendlyLabel = 'Calendar view';
+                } else if (select.classList.contains('calendar-select-show') || selectName === 'show') {
+                    friendlyLabel = 'Show only';
+                } else if (selectName === 'filterType[]' || select.closest('.calendar-filter-types')) {
+                    friendlyLabel = 'Event types';
+                } else if (selectName === 'contentContainerId') {
+                    friendlyLabel = 'Calendar';
+                }
+                var label = friendlyLabel || (select.labels && select.labels[0] ? select.labels[0].textContent : '');
                 if (!label) {
                     var wrapper = select.closest('.form-group, .mb-3, [class*="field-"]');
                     var wrapperLabel = wrapper ? wrapper.querySelector('label') : null;
@@ -352,6 +363,15 @@ humhub.module('modernTheme.ariaPolish', function(module, require, $) {
         $('.mail-message-form .dropdown-toggle > .visually-hidden').each(function() {
             if ($.trim($(this).text()) === 'Toggle Dropdown') {
                 $(this).text('Attachment options');
+            }
+        });
+        $('.modal .btn-group .dropdown-toggle, .richtext-create-buttons .dropdown-toggle').each(function() {
+            var $toggle = $(this);
+            if (!$toggle.attr('aria-label') || /toggle dropdown/i.test($toggle.attr('aria-label'))) {
+                $toggle.attr('aria-label', 'More attachment options');
+            }
+            if (!$toggle.attr('title') || /toggle dropdown/i.test($toggle.attr('title'))) {
+                $toggle.attr('title', 'More attachment options');
             }
         });
         $('.author-label').each(function() {

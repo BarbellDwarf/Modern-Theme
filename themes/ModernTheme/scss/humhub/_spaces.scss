@@ -92,7 +92,7 @@
 
 .panel-profile-header {
     .profile-header-title {
-        font-size: 1.25rem;
+        font-size: var(--font-size-lg);
         font-weight: 600;
     }
 
@@ -558,6 +558,15 @@
   color: #111827 !important;
   text-shadow: none !important;
 }
+
+// Core sizes acronyms with container queries (10/15/45px computed); pin to the scale.
+.space-acronym span {
+  font-size: var(--font-size-xs);
+}
+
+.card-space .card-header .space-acronym span {
+  font-size: var(--font-size-3xl);
+}
 .panel-profile-header .img-profile-data h1,
 .panel-profile-header .img-profile-data h1 a {
   color: #fff !important;
@@ -602,6 +611,181 @@
     background-color: var(--color-bg-secondary) !important;
 }
 
+// ── Space settings subnav ─────────────────────────────────────────────────────
+// Core hides Settings/Security/Members/Modules inside the header gear dropdown.
+// Manage pages get a visible tab row and a section heading in the content column.
+.mt2026-space-settings-header {
+    margin-bottom: var(--space-4);
+
+    .mt2026-space-settings-title {
+        margin: 0 0 var(--space-3);
+        font-size: var(--font-size-xl);
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--color-text-primary);
+    }
+}
+
+.mt2026-space-settings-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 999px;
+        background: var(--color-bg-primary, #fff);
+        color: var(--color-text-secondary, #4b5563);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover {
+            background: var(--color-bg-secondary, #f3f4f6);
+            color: var(--color-text-primary, #111827);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, #1e6ad6));
+            outline-offset: 2px;
+        }
+
+        &.active,
+        &[aria-current="page"] {
+            background: var(--color-primary, #1e6ad6);
+            border-color: var(--color-primary, #1e6ad6);
+            color: #fff;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .mt2026-space-settings-header {
+        margin-bottom: var(--space-3);
+        padding: 0 2px;
+    }
+
+    .mt2026-space-settings-nav {
+        gap: 8px;
+
+        a {
+            flex: 1 1 calc(50% - 8px);
+            min-width: 0;
+            padding: 0 10px;
+        }
+    }
+}
+
+// ── Space directory cards: member badge + overflow actions ───────────────────
+.card.card-space {
+    .card-footer {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .mt2026-space-member-badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 999px;
+        background: var(--color-bg-secondary, #f3f4f6);
+        color: var(--color-text-secondary, #4b5563);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        line-height: 1;
+        cursor: default;
+    }
+
+    .mt2026-space-card-actions {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        margin-left: auto;
+    }
+
+    .mt2026-space-actions-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 999px;
+        background: var(--color-bg-primary, #fff);
+        color: var(--color-text-secondary, #4b5563);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--color-bg-secondary, #f3f4f6);
+            color: var(--color-text-primary, #111827);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--color-focus-ring, var(--color-primary-strong, #1e6ad6));
+            outline-offset: 2px;
+        }
+    }
+
+    .mt2026-space-card-menu {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 6px);
+        z-index: $z-mt2026-dropdown;
+        min-width: 170px;
+        padding: 6px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-md);
+        background: var(--color-bg-primary, #fff);
+        box-shadow: var(--shadow-lg);
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
+
+    .mt2026-space-card-menu-item {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        color: var(--color-text-secondary, #4b5563);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--color-bg-secondary, #f3f4f6);
+            color: var(--color-text-primary, #111827);
+        }
+
+        &.mt2026-danger {
+            color: var(--color-danger, #dc2626);
+        }
+    }
+}
+
 // ── Space About page officer roles ────────────────────────────────────────────
 .mt2026-role-row {
     h4,
@@ -627,4 +811,33 @@
         color: var(--color-text-secondary, #4b5563);
         overflow-wrap: anywhere;
     }
+}
+
+// ── Default space cover: branded gradient instead of the flat placeholder ──
+.panel-profile-header .profile-banner-image-container.mt2026-default-cover {
+  background-color: var(--color-bg-secondary, #f3f4f6) !important;
+  background-image:
+    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--color-primary) 26%, transparent) 0, transparent 42%),
+    radial-gradient(circle at 82% 12%, color-mix(in srgb, var(--color-accent, var(--color-secondary, #7c3aed)) 22%, transparent) 0, transparent 46%),
+    linear-gradient(120deg, color-mix(in srgb, var(--color-primary) 18%, var(--color-bg-secondary, #f3f4f6)) 0%, var(--color-bg-secondary, #f3f4f6) 52%, color-mix(in srgb, var(--color-primary) 12%, var(--color-bg-tertiary, #e5e7eb)) 100%) !important;
+  background-size: cover !important;
+  background-position: center !important;
+
+  > img.img-profile-header-background[src*="default_banner"] {
+    opacity: 0 !important;
+    filter: none !important;
+  }
+}
+
+[data-bs-theme="dark"] .panel-profile-header .profile-banner-image-container.mt2026-default-cover {
+  background-color: var(--color-bg-secondary, #1e293b) !important;
+  background-image:
+    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--color-primary) 34%, transparent) 0, transparent 48%),
+    radial-gradient(circle at 82% 12%, color-mix(in srgb, var(--color-accent, var(--color-secondary, #7c3aed)) 30%, transparent) 0, transparent 50%),
+    linear-gradient(120deg, color-mix(in srgb, var(--color-primary) 22%, var(--color-bg-secondary, #1e293b)) 0%, var(--color-bg-secondary, #1e293b) 55%, color-mix(in srgb, var(--color-primary) 14%, var(--color-bg-tertiary, #334155)) 100%) !important;
+
+  > img.img-profile-header-background[src*="default_banner"] {
+    opacity: 0 !important;
+    filter: none !important;
+  }
 }

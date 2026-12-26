@@ -94,7 +94,7 @@ html body #layout-content .fc {
     }
 
     .fc-toolbar-title {
-      font-size: 1rem;
+      font-size: var(--font-size-sm);
       line-height: 1.3;
       word-break: break-word;
     }
@@ -141,6 +141,17 @@ html body #layout-content .fc {
     .field-calendarentry-title {
       flex: 1 1 auto;
       min-width: 0;
+    }
+
+    > .field-calendarentry-color > label,
+    > .field-calendarentry-title > label,
+    > div > label {
+      display: block !important;
+      margin-bottom: 4px;
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
     }
 
     input[type="color"] {
@@ -237,7 +248,7 @@ html body #layout-content .fc {
         min-height: 16px !important;
         max-height: 16px !important;
         padding: 0 !important;
-        margin: 0.2rem 0 0 !important;
+        margin: 4px 0 0 !important;
         box-shadow: none !important;
         border-radius: 3px !important;
         background: transparent !important;
@@ -413,6 +424,7 @@ html body #layout-content .fc {
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
+    font-size: var(--font-size-sm);
     font-weight: $font-weight-semibold;
     text-align: left;
 
@@ -721,6 +733,91 @@ html body #layout-content .fc {
     align-items: center;
     gap: var(--space-1);
   }
+
+  // View switcher sits below the header row but above the grid (UI-0108).
+  .fc-header-toolbar .mt2026-view-switch {
+    flex: 0 0 100%;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    margin-top: var(--space-1, 4px);
+  }
+
+  .fc-header-toolbar .mt2026-view-switch .btn-group {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .fc-header-toolbar .mt2026-view-switch .btn {
+    flex: 1 1 auto;
+    min-width: 36px;
+    min-height: 44px;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: var(--font-size-xs);
+  }
+}
+
+// Keep the time picker clear of its field and the meridian input readable (UI-0107).
+.bootstrap-timepicker-widget {
+  max-width: calc(100vw - 8px);
+  box-sizing: border-box;
+
+  table {
+    width: auto;
+  }
+
+  td,
+  th {
+    padding: 2px 3px;
+  }
+
+  .meridian-column {
+    min-width: 44px;
+    width: auto;
+  }
+
+  input.bootstrap-timepicker-hour,
+  input.bootstrap-timepicker-minute,
+  input.bootstrap-timepicker-meridian {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    text-align: center;
+  }
+
+  input.bootstrap-timepicker-meridian {
+    width: 44px !important;
+    min-width: 44px !important;
+  }
+}
+
+// Dark mode calendar grid borders: the base theme's near-white cell borders
+// bleed through on dark panels; use the dark border token instead (UI-0113).
+[data-bs-theme="dark"] #calendar {
+  .fc-scrollgrid,
+  .fc-scrollgrid td,
+  .fc-scrollgrid th,
+  .fc-day,
+  .fc-day-header,
+  .fc-day-top,
+  .fc-timegrid-slot,
+  .fc-daygrid-day,
+  .fc-list,
+  .fc-list-day,
+  table,
+  td,
+  th,
+  .table-bordered,
+  .table-bordered td,
+  .table-bordered th,
+  .fc-head-container,
+  .fc-body,
+  .fc-row {
+    border-color: var(--color-border) !important;
+  }
 }
 
 // Keep the jQuery UI date picker inside narrow phone viewports (UI-0062).
@@ -733,4 +830,53 @@ html body #layout-content .fc {
   #ui-datepicker-div table.ui-datepicker-calendar {
     width: 100% !important;
   }
+}
+
+// Edit calendar settings modal (UI-0115): the base .input-color-group rule hides
+// field labels, so show Color and Title and keep the locked title explained.
+#event-type-color-field {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  background: transparent;
+
+  > .mb-3,
+  > [class*="field-"] {
+    margin-bottom: 0;
+  }
+
+  .field-calendarentrytypesetting-color {
+    flex: 0 0 64px;
+    max-width: 64px;
+  }
+
+  .field-calendarentrytypesetting-title {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  > div > label {
+    display: block !important;
+    margin-bottom: 4px;
+    color: var(--color-text-primary) !important;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  input[type="color"] {
+    width: 64px;
+    min-width: 64px;
+    height: 48px;
+  }
+}
+
+.mt2026-calendar-title-note,
+.mt2026-calendar-shared-color-note {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
 }

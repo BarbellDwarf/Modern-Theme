@@ -12,6 +12,7 @@
  * @var string $mobileMoreHiddenModuleIds
  * @var int $dashboardComposerSpaceId
  * @var \humhub\modules\space\models\Space[] $composerSpaces
+ * @var array|null $paletteUndo
  */
 
 use humhub\modules\modernTheme\controllers\ConfigController;
@@ -21,21 +22,74 @@ use yii\helpers\Url;
 $this->setPageTitle('Modern Theme Settings');
 
 $swatch = function (string $color, string $title = '') {
+    $label = $title ?: $color;
     return Html::tag('span', '', [
-        'title' => $title ?: $color,
+        'title' => $label,
         'class' => 'mt2026-config-swatch',
+        'role' => 'img',
+        'aria-label' => $label,
         'style' => "background:{$color};",
     ]);
 };
 
 $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
+
+$activePaletteKey = null;
+$activePaletteLabel = 'Custom colours';
+foreach ($palettes as $key => $palette) {
+    $matches = true;
+    foreach ($previewKeys as $colorKey) {
+        if (strcasecmp((string)($palette['colors'][$colorKey] ?? ''), (string)($currentColors[$colorKey] ?? '')) !== 0) {
+            $matches = false;
+            break;
+        }
+    }
+    if ($matches) {
+        $activePaletteKey = $key;
+        $activePaletteLabel = $palette['label'];
+        break;
+    }
+}
+
+$orderedPalettes = $palettes;
+if ($activePaletteKey !== null && isset($orderedPalettes[$activePaletteKey])) {
+    $activePalette = [$activePaletteKey => $orderedPalettes[$activePaletteKey]];
+    unset($orderedPalettes[$activePaletteKey]);
+    $orderedPalettes = $activePalette + $orderedPalettes;
+}
 ?>
 
 <h1 class="mt2026-config-page-title"><?= Yii::t('ModernTheme.config', 'Modern Theme Settings') ?></h1>
 
+<div class="mt2026-config-tabs">
+    <ul class="nav nav-tabs mt2026-config-tabs-nav" id="mt2026-config-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="mt2026-tab-palettes-btn" data-bs-toggle="tab" data-bs-target="#mt2026-tab-palettes" type="button" role="tab" aria-controls="mt2026-tab-palettes" aria-selected="true" tabindex="0">
+                <i class="fa fa-paint-brush" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Palettes') ?>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="mt2026-tab-navigation-btn" data-bs-toggle="tab" data-bs-target="#mt2026-tab-navigation" type="button" role="tab" aria-controls="mt2026-tab-navigation" aria-selected="false" tabindex="-1">
+                <i class="fa fa-mobile" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Navigation') ?>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="mt2026-tab-messages-btn" data-bs-toggle="tab" data-bs-target="#mt2026-tab-messages" type="button" role="tab" aria-controls="mt2026-tab-messages" aria-selected="false" tabindex="-1">
+                <i class="fa fa-envelope" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Messages') ?>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="mt2026-tab-composer-btn" data-bs-toggle="tab" data-bs-target="#mt2026-tab-composer" type="button" role="tab" aria-controls="mt2026-tab-composer" aria-selected="false" tabindex="-1">
+                <i class="fa fa-pencil-square-o" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Composer') ?>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content mt2026-config-tab-content">
+        <div class="tab-pane fade show active" id="mt2026-tab-palettes" role="tabpanel" aria-labelledby="mt2026-tab-palettes-btn" tabindex="0">
 <div class="panel panel-default">
     <div class="panel-heading">
-        <strong><i class="fa fa-paint-brush"></i> <?= Yii::t('ModernTheme.config', 'Modern Theme — Color Palettes') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-paint-brush" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Modern Theme — Color Palettes') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Select a predefined color palette to apply to the theme. Changes are applied immediately and rebuild the theme CSS.
         </div>
@@ -43,32 +97,51 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
 
     <div class="panel-body">
 
+        <?php if (!empty($paletteUndo)): ?>
+            <div class="alert alert-success mt2026-config-palette-undo">
+                <p><?= Yii::t('ModernTheme.config', 'Palette applied.') ?></p>
+                <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>">
+                    <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
+                    <input type="hidden" name="undoPalette" value="1">
+                    <button type="submit" class="btn btn-default btn-sm">
+                        <?= Yii::t('ModernTheme.config', 'Undo last palette change') ?>
+                    </button>
+                </form>
+            </div>
+        <?php endif; ?>
+
         <!-- Current colors indicator -->
         <div class="well well-sm mt2026-config-current-well">
-            <strong><?= Yii::t('ModernTheme.config', 'Current active colors:') ?></strong>
-            <span class="mt2026-config-current-colors">
+            <div class="mt2026-config-current-well-head">
+                <strong><?= Yii::t('ModernTheme.config', 'Current active colors:') ?></strong>
+                <span class="mt2026-config-active-palette"><?= Yii::t('ModernTheme.config', 'Active palette:') ?> <strong><?= Html::encode($activePaletteLabel) ?></strong></span>
+            </div>
+            <div class="mt2026-config-current-colors">
                 <?php foreach ($currentColors as $key => $hex): ?>
-                    <?= $swatch($hex, ucfirst($key) . ': ' . $hex) ?>
+                    <span class="mt2026-config-current-color">
+                        <?= $swatch($hex, ucfirst($key) . ' ' . $hex) ?>
+                        <span class="mt2026-config-current-color-label">
+                            <span><?= Html::encode(ucfirst($key)) ?></span>
+                            <code><?= Html::encode($hex) ?></code>
+                        </span>
+                    </span>
                 <?php endforeach; ?>
-            </span>
-            <small class="text-muted mt2026-config-current-colors"><?= Yii::t('ModernTheme.config', 'Primary · Accent · Secondary · Success · Danger') ?></small>
+            </div>
         </div>
 
         <!-- Palette grid -->
         <div class="mt2026-config-palette-grid">
-            <?php foreach ($palettes as $key => $palette): ?>
+            <?php foreach ($orderedPalettes as $key => $palette): ?>
                 <?php
                     $colors = $palette['colors'];
-                    $isActive = ($colors['primary'] === $currentColors['primary']
-                        && $colors['accent'] === ($currentColors['accent'] ?? '')
-                        && $colors['secondary'] === ($currentColors['secondary'] ?? ''));
+                    $isActive = ($activePaletteKey === $key);
                 ?>
-                <div class="panel panel-default mt2026-config-palette-card <?= $isActive ? 'active' : '' ?>">
+                <div class="panel panel-default mt2026-config-palette-card <?= $isActive ? 'active' : '' ?>" <?= $isActive ? 'aria-current="true"' : '' ?>>
                     <div class="panel-body mt2026-config-palette-body">
                         <div class="mt2026-config-palette-header">
                             <strong class="mt2026-config-palette-header-title"><?= Html::encode($palette['label']) ?></strong>
                             <?php if ($isActive): ?>
-                                <span class="label label-primary" style="font-size:10px;"><?= Yii::t('ModernTheme.config', 'Active') ?></span>
+                                <span class="label label-primary mt2026-config-active-badge" title="<?= Html::encode('Active: ' . $palette['label']) ?>"><?= Yii::t('ModernTheme.config', 'Active') ?></span>
                             <?php endif; ?>
                         </div>
 
@@ -82,9 +155,11 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                             <!-- light/dark preview strips -->
                             <span title="Light: <?= Html::encode($colors['light'] ?? '') ?>"
                                   class="mt2026-config-swatch--square"
+                                  aria-hidden="true"
                                   style="background:<?= Html::encode($colors['light'] ?? '#fff') ?>;"></span>
                             <span title="Dark: <?= Html::encode($colors['dark'] ?? '') ?>"
                                   class="mt2026-config-swatch--square"
+                                  aria-hidden="true"
                                   style="background:<?= Html::encode($colors['dark'] ?? '#000') ?>;"></span>
                         </div>
 
@@ -99,9 +174,17 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                             <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
                                 <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
                                 <input type="hidden" name="palette" value="<?= Html::encode($key) ?>">
-                                <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">
-                                    <i class="fa fa-check"></i> <?= Yii::t('ModernTheme.config', 'Apply Palette') ?>
+                                <button type="submit" class="btn btn-primary btn-sm mt2026-apply-palette-btn" style="width:100%;">
+                                    <i class="fa fa-check" aria-hidden="true"></i> <?= Html::encode(Yii::t('ModernTheme.config', 'Apply {palette}', ['palette' => $palette['label']])) ?>
                                 </button>
+                                <div class="mt2026-palette-confirm-actions" hidden style="margin-top:8px;">
+                                    <button type="submit" class="btn btn-warning btn-sm mt2026-confirm-palette-btn" style="width:100%;">
+                                        <?= Html::encode(Yii::t('ModernTheme.config', 'Confirm apply {palette}', ['palette' => $palette['label']])) ?>
+                                    </button>
+                                    <button type="button" class="btn btn-default btn-sm mt2026-cancel-palette-btn" style="width:100%; margin-top:6px;">
+                                        <?= Yii::t('ModernTheme.config', 'Cancel') ?>
+                                    </button>
+                                </div>
                             </form>
                         <?php else: ?>
                             <button class="btn btn-default btn-sm" style="width:100%;" disabled>
@@ -121,11 +204,13 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
 
     </div>
 </div>
+        </div>
 
+        <div class="tab-pane fade" id="mt2026-tab-navigation" role="tabpanel" aria-labelledby="mt2026-tab-navigation-btn" tabindex="0">
 <!-- Mobile Navigation Settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-mobile"></i> <?= Yii::t('ModernTheme.config', 'Mobile Navigation Settings') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-mobile" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Mobile Navigation Settings') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Customize mobile nav labels and control which module links are auto-added under More.
         </div>
@@ -150,16 +235,6 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                                value="<?= Html::encode($mobileNavLabels['spaces'] ?? 'Spaces') ?>" maxlength="24">
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="form-group">
-                        <label for="mobileNavLabel_people"><?= Yii::t('ModernTheme.config', 'People label') ?></label>
-                        <input type="text" id="mobileNavLabel_people" name="mobileNavLabel_people" class="form-control"
-                               value="<?= Html::encode($mobileNavLabels['people'] ?? $peopleNavLabel) ?>" maxlength="24">
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="mobileNavLabel_notifications"><?= Yii::t('ModernTheme.config', 'Notifications label') ?></label>
@@ -211,10 +286,46 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
     </div>
 </div>
 
+<!-- Navigation Labels Settings -->
+<div class="panel panel-default mt2026-config-section">
+    <div class="panel-heading">
+        <h2 class="mt2026-config-section-title"><i class="fa fa-tag" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Navigation Labels') ?></h2>
+        <div class="text-muted mt2026-config-meta-text">
+            Customize the label for the People/Directory navigation item in the topbar and mobile nav.
+        </div>
+    </div>
+    <div class="panel-body">
+        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
+            <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
+            <div class="form-group">
+                <label for="peopleNavLabel" class="control-label">
+                    <?= Yii::t('ModernTheme.config', '"People" tab label') ?>
+                </label>
+                <input type="text"
+                       id="peopleNavLabel"
+                       name="peopleNavLabel"
+                       class="form-control"
+                       style="max-width:320px;"
+                       value="<?= Html::encode($peopleNavLabel) ?>"
+                       placeholder="People"
+                       maxlength="40">
+                <p class="help-block">
+                    Leave blank or set to <strong>People</strong> to use the default. Example: <em>Directory</em>.
+                </p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fa fa-save"></i> <?= Yii::t('ModernTheme.config', 'Save Label') ?>
+            </button>
+        </form>
+    </div>
+</div>
+        </div>
+
+        <div class="tab-pane fade" id="mt2026-tab-messages" role="tabpanel" aria-labelledby="mt2026-tab-messages-btn" tabindex="0">
 <!-- Message settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-envelope"></i> <?= Yii::t('ModernTheme.config', 'Message settings') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-envelope" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Message settings') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Configure the messaging experience.
         </div>
@@ -263,11 +374,13 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
         </form>
     </div>
 </div>
+        </div>
 
+        <div class="tab-pane fade" id="mt2026-tab-composer" role="tabpanel" aria-labelledby="mt2026-tab-composer-btn" tabindex="0">
 <!-- Dashboard Composer Settings -->
 <div class="panel panel-default mt2026-config-section">
     <div class="panel-heading">
-        <strong><i class="fa fa-pencil-square-o"></i> <?= Yii::t('ModernTheme.config', 'Dashboard Composer') ?></strong>
+        <h2 class="mt2026-config-section-title"><i class="fa fa-pencil-square-o" aria-hidden="true"></i> <?= Yii::t('ModernTheme.config', 'Dashboard Composer') ?></h2>
         <div class="text-muted mt2026-config-meta-text">
             Choose where posts made from the dashboard composer are published.
         </div>
@@ -302,37 +415,6 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
         </form>
     </div>
 </div>
-
-<!-- Navigation Labels Settings -->
-<div class="panel panel-default mt2026-config-section">
-    <div class="panel-heading">
-        <strong><i class="fa fa-tag"></i> <?= Yii::t('ModernTheme.config', 'Navigation Labels') ?></strong>
-        <div class="text-muted mt2026-config-meta-text">
-            Customize the label for the People/Directory navigation item in the topbar and mobile nav.
         </div>
-    </div>
-    <div class="panel-body">
-        <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>" data-ui-addition="acknowledgeForm">
-            <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
-            <div class="form-group">
-                <label for="peopleNavLabel" class="control-label">
-                    <?= Yii::t('ModernTheme.config', '"People" tab label') ?>
-                </label>
-                <input type="text"
-                       id="peopleNavLabel"
-                       name="peopleNavLabel"
-                       class="form-control"
-                       style="max-width:320px;"
-                       value="<?= Html::encode($peopleNavLabel) ?>"
-                       placeholder="People"
-                       maxlength="40">
-                <p class="help-block">
-                    Leave blank or set to <strong>People</strong> to use the default. Example: <em>Directory</em>.
-                </p>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">
-                <i class="fa fa-save"></i> <?= Yii::t('ModernTheme.config', 'Save Label') ?>
-            </button>
-        </form>
     </div>
 </div>

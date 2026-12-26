@@ -146,9 +146,9 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
     // ── Build picker HTML ─────────────────────────────────────────────────────
 
     function buildPickerHtml() {
-        var html = '<div class="mt2026-reaction-picker" role="listbox" aria-label="Choose reaction">';
+        var html = '<div class="mt2026-reaction-picker" role="menu" aria-label="Choose reaction">';
         REACTIONS.forEach(function(r) {
-            html += '<button class="mt2026-reaction-btn" type="button" data-reaction="' + r.type + '" title="' + r.label + '" aria-pressed="false">'
+            html += '<button class="mt2026-reaction-btn" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-reaction="' + r.type + '" title="' + r.label + '" aria-pressed="false">'
                 + '<span class="mt2026-reaction-emoji">' + r.emoji + '</span>'
                 + '<span class="mt2026-reaction-label">' + r.label + '</span>'
                 + '</button>';
@@ -216,19 +216,16 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
 
     // ── Per-container state ───────────────────────────────────────────────────
 
-    // The trigger pill shows the chosen emoji plus the word "Reacted" so the
-    // state reads at a glance; the summary chips still carry the counts.
+    // The summary chips carry the chosen emoji and count. The trigger stays a
+    // single neutral add-reaction control so the same reaction is not shown twice.
     function setTrigger($container, reactionType) {
         var $btn = $container.find('.mt2026-reaction-trigger');
         $btn.find('.mt2026-trigger-emoji').remove();
+        $btn.attr('aria-label', 'React').attr('title', 'React');
         if (!reactionType) {
             $btn.removeClass('reacted').removeAttr('data-active');
-            $btn.attr('aria-label', 'React');
         } else {
-            var r = getReactionByType(reactionType) || {};
             $btn.addClass('reacted').attr('data-active', reactionType);
-            $btn.attr('aria-label', 'Reacted with ' + r.label);
-            $btn.prepend('<span class="mt2026-trigger-emoji" aria-hidden="true">' + (r.emoji || '') + '</span>');
         }
     }
 
@@ -269,7 +266,7 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
             $c.data('mt2026-cid', cid);
 
             // 1. Prepend trigger button
-            $c.prepend('<button type="button" class="mt2026-reaction-trigger" title="React" aria-label="React" aria-haspopup="true">'
+            $c.prepend('<button type="button" class="mt2026-reaction-trigger" title="React" aria-label="React" aria-haspopup="menu" aria-expanded="false">'
                 + '<i class="fa fa-smile-o" aria-hidden="true"></i>'
                 + '</button>');
 
@@ -310,7 +307,7 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
 
     // ── Picker show/hide ──────────────────────────────────────────────────────
 
-    function showPicker($c) {
+    function showPicker($c, focusFirst) {
         var $trigger = $c.find('.mt2026-reaction-trigger');
         // Reuse the teleported body picker. Make it measurable (visible class +
         // layout box) while keeping it visually hidden, then position it.
@@ -318,19 +315,33 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
         hoverSuppressed = false;
         $picker.removeClass('d-none').addClass('visible').css({ display: 'flex', visibility: 'hidden' });
         positionBodyPicker($trigger);
+        if ($activeTrigger && $activeTrigger[0] !== $trigger[0]) {
+            $activeTrigger.removeClass('active').attr('aria-expanded', 'false');
+        }
         $activeContainer = $c;
         $activeTrigger   = $trigger;
-        $trigger.addClass('active');
+        $trigger.addClass('active').attr('aria-expanded', 'true');
         // Ensure reaction buttons reflect active state of THIS container
         var currentReaction = $trigger.attr('data-active');
-        $picker.find('.mt2026-reaction-btn').removeClass('selected');
-        $picker.find('.mt2026-reaction-btn').attr('aria-pressed', 'false');
-        if (currentReaction) {
-            $picker.find('.mt2026-reaction-btn').filter(function() {
-                return $(this).data('reaction') === currentReaction;
-            }).addClass('selected').attr('aria-pressed', 'true');
-        }
+        var $options = $picker.find('.mt2026-reaction-btn');
+        $options.each(function() {
+            var selected = currentReaction && $(this).data('reaction') === currentReaction;
+            $(this).toggleClass('selected', !!selected)
+                .attr('aria-checked', selected ? 'true' : 'false')
+                .attr('aria-pressed', selected ? 'true' : 'false');
+        });
         $picker.css('visibility', 'visible');
+        if (focusFirst && $options.length) {
+            var $initial = $options.filter('.selected').first();
+            if (!$initial.length) {
+                $initial = $options.first();
+            }
+            try {
+                $initial[0].focus({ preventScroll: true });
+            } catch (e) {
+                $initial[0].focus();
+            }
+        }
     }
 
     function hidePicker() {
@@ -341,7 +352,9 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
         if ($bodyPicker) {
             $bodyPicker.removeClass('visible').removeClass('d-none').hide();
         }
-        if ($activeTrigger) { $activeTrigger.removeClass('active'); }
+        if ($activeTrigger) {
+            $activeTrigger.removeClass('active').attr('aria-expanded', 'false');
+        }
         $activeContainer = null;
         $activeTrigger   = null;
     }
@@ -370,7 +383,7 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
             if ($activeContainer && $activeContainer[0] === $c[0] && $bodyPicker && $bodyPicker.hasClass('visible')) {
                 hidePicker();
             } else {
-                showPicker($c);
+                showPicker($c, true);
             }
         });
 
@@ -380,7 +393,7 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
             var $c = $(this);
             clearTimeout(hoverTimer);
             clearTimeout(hideTimer);
-            hoverTimer = setTimeout(function() { showPicker($c); }, 400);
+            hoverTimer = setTimeout(function() { showPicker($c, false); }, 400);
         }).on('mouseleave.mt2026picker', CONTAINER_SELECTOR, function() {
             hoverSuppressed = false;
             clearTimeout(hoverTimer);
@@ -453,15 +466,66 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
             }
         });
 
-        // Close on Escape
+        // Close on Escape and provide arrow-key navigation inside the menu.
         $(document).on('keydown.mt2026picker', function(e) {
-            if (e.key === 'Escape') {
+            var pickerOpen = $bodyPicker && $bodyPicker.hasClass('visible');
+            if (!pickerOpen) {
+                if (e.key === 'Escape' || e.key === 'Esc') {
+                    hoverSuppressed = true;
+                    clearTimeout(hoverTimer);
+                    clearTimeout(hideTimer);
+                }
+                return;
+            }
+            if (e.key === 'Escape' || e.key === 'Esc') {
+                e.preventDefault();
+                e.stopPropagation();
                 hoverSuppressed = true;
                 clearTimeout(hoverTimer);
                 clearTimeout(hideTimer);
-                if ($bodyPicker && $bodyPicker.hasClass('visible')) {
-                    hidePicker();
+                var $returnTrigger = $activeTrigger;
+                hidePicker();
+                if ($returnTrigger && $returnTrigger.length && $returnTrigger[0].focus) {
+                    try {
+                        $returnTrigger[0].focus({ preventScroll: true });
+                    } catch (err) {
+                        $returnTrigger[0].focus();
+                    }
                 }
+                return;
+            }
+            if (e.key === 'Tab') {
+                hoverSuppressed = true;
+                clearTimeout(hoverTimer);
+                clearTimeout(hideTimer);
+                hidePicker();
+                return;
+            }
+            var navKeys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
+            if (navKeys.indexOf(e.key) === -1) {
+                return;
+            }
+            var $options = $bodyPicker.find('.mt2026-reaction-btn:not(:disabled)');
+            if (!$options.length) {
+                return;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+            var current = $options.index(document.activeElement);
+            var next = current === -1 ? 0 : current;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                next = current === -1 ? 0 : (current + 1) % $options.length;
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                next = current === -1 ? $options.length - 1 : (current - 1 + $options.length) % $options.length;
+            } else if (e.key === 'Home') {
+                next = 0;
+            } else if (e.key === 'End') {
+                next = $options.length - 1;
+            }
+            try {
+                $options.eq(next)[0].focus({ preventScroll: true });
+            } catch (err) {
+                $options.eq(next)[0].focus();
             }
         });
 

@@ -174,6 +174,10 @@
 // small; the space name shrinks and ellipsizes instead of wrapping the row.
 // Core gives every link a 44px touch floor, which alone made this row 44 tall
 // and pushed the header to 78px. 24px keeps the WCAG 2.2 AA target size.
+.wall-entry-header-info > h4 > a {
+  font-size: var(--font-size-base);
+}
+
 .wall-entry-header-info {
   min-width: 0 !important;
 
@@ -281,6 +285,9 @@
     > h5 .wall-entry-icons {
       margin-left: 4px;
       font-size: var(--font-size-xs);
+      // Privacy/status glyphs are tooltip-only on phones; keep the date line
+      // readable instead of an unexplained icon.
+      display: none !important;
     }
   }
 }
@@ -509,6 +516,9 @@
     .comment-count {
       color: var(--color-primary, #1e6ad6);
       font-size: var(--font-size-xs) !important;
+      // The flex pill blockifies the count span and collapses its leading
+      // space; the margin carries the gap between "Comments" and "(2)".
+      margin-left: 4px;
     }
   }
 
@@ -571,9 +581,130 @@
   line-height: 1;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 991px) {
   .wallFilterPanel {
     margin-bottom: 8px;
+
+    // When the filter list is open it becomes one bounded sheet that clears
+    // the sticky topbar and the fixed bottom nav; rows inside stay tappable.
+    &:has(.wall-stream-filter-body:not(.d-none)) {
+      position: fixed;
+      top: calc(var(--mt2026-topbar-height, 54px) + 8px);
+      left: 8px;
+      right: 8px;
+      width: auto;
+      max-height: calc(100vh - var(--mt2026-topbar-height, 54px) - 72px - env(safe-area-inset-bottom, 0px));
+      max-height: calc(100dvh - var(--mt2026-topbar-height, 54px) - 72px - env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 16px;
+      margin-bottom: 0;
+      background: var(--color-bg-primary, #fff);
+      border: 1px solid var(--color-border, #e5e7eb);
+      border-radius: var(--radius-lg, 12px);
+      box-shadow: var(--shadow-lg, 0 10px 25px rgba(0, 0, 0, 0.15));
+      z-index: 950;
+
+      .wall-stream-filter-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .wall-stream-filter-body {
+        width: 100% !important;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block;
+      }
+
+      .filter-root.container {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .filter-root > .row {
+        display: block !important;
+        margin: 0 !important;
+      }
+
+      .filter-panel.col {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        float: none !important;
+        margin: 0 0 12px !important;
+        padding: 0 !important;
+      }
+
+      .filter-block {
+        margin-bottom: 12px;
+
+        > strong {
+          display: block;
+          margin-bottom: 6px;
+          font-size: var(--font-size-sm, 14px);
+          color: var(--color-text-secondary, #4b5563);
+        }
+      }
+
+      .filter-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        > li {
+          display: flex;
+          align-items: center;
+          min-height: 44px;
+          margin: 0;
+          padding: 0;
+        }
+      }
+
+      .filterInput {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-md, 8px);
+        background: var(--color-bg-primary, #fff);
+        color: var(--color-text-primary, #111827);
+        font-size: var(--font-size-base, 14px) !important;
+        line-height: 1.3;
+        white-space: normal;
+        text-decoration: none;
+
+        i {
+          flex: 0 0 auto;
+          font-size: 16px;
+        }
+      }
+
+      .filter-root .btn,
+      .filter-root button,
+      .filter-root input[type="submit"],
+      .filter-root .filter-submit,
+      .filter-root .filter-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 8px;
+      }
+    }
   }
 }
 
@@ -733,5 +864,114 @@
     align-items: center !important;
     min-height: 44px !important;
     height: auto !important;
+  }
+}
+
+// ── Stream post composer footer ────────────────────────────────────────────
+// Submit, attachment, and post-options controls stay on one row at 320px.
+.contentForm_options .btn_container {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+
+  > * {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  > .float-end {
+    float: none !important;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    min-width: 0;
+
+    .nav-pills {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  }
+
+  .btn-group {
+    display: inline-flex;
+    flex-wrap: nowrap;
+  }
+
+  #post_submit_button {
+    min-height: 44px;
+    padding-left: 12px;
+    padding-right: 12px;
+    white-space: nowrap;
+  }
+
+  .fileinput-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 !important;
+    line-height: 1;
+  }
+
+  .btn-group > .dropdown-toggle,
+  .nav-item.dropdown > .dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .contentForm_options .btn_container {
+    gap: 4px;
+
+    .mt2026-formatting-toggle {
+      min-width: 44px;
+      padding: 0 8px;
+      font-size: var(--font-size-xs);
+      white-space: nowrap;
+    }
+
+    #post_submit_button {
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+  }
+}
+
+@media (max-width: 359px) {
+  .contentForm_options .btn_container {
+    gap: 3px;
+
+    .mt2026-formatting-toggle {
+      width: 44px;
+      min-width: 44px;
+      padding: 0;
+      font-size: 0;
+
+      &::before {
+        content: "Aa";
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+      }
+    }
+
+    #post_submit_button {
+      padding-left: 8px;
+      padding-right: 8px;
+    }
   }
 }

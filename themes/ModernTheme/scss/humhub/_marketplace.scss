@@ -1,0 +1,52 @@
+// Modern Theme - Marketplace cards
+// HumHub base theme fixes card text at 13px; keep it on the DESIGN.md scale.
+
+.container-modules .card-module .card-body {
+  font-size: var(--font-size-sm);
+}
+
+.container-cards .card .card-status {
+  font-size: var(--font-size-xs);
+}
+
+// Dark mode: the base marketplace rule paints each card panel child with
+// --hh-background-color-main (#222). Use the theme dark surface instead.
+[data-bs-theme="dark"] {
+  .card.card-module {
+    --hh-background-color-main: var(--color-bg-secondary);
+    --bs-card-bg: var(--color-bg-secondary);
+    background-color: var(--color-bg-secondary) !important;
+    color: var(--color-text-primary);
+
+    .card-panel > div:not(.card-status),
+    .card-header,
+    .card-body,
+    .card-footer {
+      background-color: var(--color-bg-secondary) !important;
+      color: var(--color-text-primary);
+      border-color: var(--color-border);
+    }
+  }
+}
+
+// Progressive disclosure for the 124-module marketplace listing (UI-0142).
+.card-module.mt2026-marketplace-hidden {
+  display: none !important;
+}
+
+.mt2026-marketplace-more {
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.mt2026-marketplace-count {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.mt2026-marketplace-load-more {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-6);
+  font-size: var(--font-size-sm);
+}

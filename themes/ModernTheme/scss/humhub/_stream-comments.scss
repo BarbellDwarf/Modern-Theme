@@ -767,17 +767,20 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
         border-radius: 0 999px 999px 0;
     }
 
-    // Post header: author and date on one line.
+    // Post header: author and date wrap instead of truncating at 320px.
     html body .wall-entry-header .wall-entry-header-info {
         display: flex;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         align-items: center;
         gap: 6px;
+        row-gap: 2px;
         min-width: 0;
 
         > h4,
         > h5 {
             margin: 0;
+            flex: 0 0 auto;
+            max-width: 100%;
             min-width: 0;
             white-space: nowrap;
             overflow: hidden;
@@ -817,19 +820,22 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
         margin-left: -66px;
     }
 
-    // Author and date share one line.
+    // Author and date wrap onto separate lines when they cannot both fit.
     html body .wall-entry .d-flex.wall-entry-header > .wall-entry-header-info {
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         align-items: center;
         gap: 6px;
+        row-gap: 2px;
         min-width: 0;
 
         > h4,
         > h5 {
             margin: 0 !important;
             padding: 0 !important;
+            flex: 0 0 auto;
+            max-width: 100%;
             min-width: 0;
             min-height: 24px;
             white-space: nowrap;
@@ -940,5 +946,60 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
       position: absolute;
       inset: -8px;
     }
+  }
+}
+
+// ── Dark comment cards: sit on the post's surface family, not the page pit ──
+[data-bs-theme="dark"] .comment .single-comment:not(.nested-comments-root .single-comment) {
+  background: color-mix(in srgb, var(--color-bg-secondary) 94%, #fff) !important;
+  border-color: var(--color-border) !important;
+  box-shadow: none !important;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-bg-secondary) 90%, #fff) !important;
+    border-color: var(--color-border-dark) !important;
+  }
+}
+
+[data-bs-theme="dark"] .comment_create,
+[data-bs-theme="dark"] .comment_create.show-on-mobile,
+[data-bs-theme="dark"] .nested-comments-root .comment_create.show-on-mobile {
+  background-color: color-mix(in srgb, var(--color-bg-secondary) 94%, #fff) !important;
+  border-color: var(--color-border) !important;
+}
+
+[data-bs-theme="dark"] .comment_create .ProseMirror,
+[data-bs-theme="dark"] .nested-comments-root .comment_create .ProseMirror {
+  background-color: color-mix(in srgb, var(--color-bg-secondary) 94%, #fff) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+// ── Phone comment hierarchy: parents lead, menus align with the header row ──
+@media (max-width: 767.98px) {
+  html body .comment .single-comment:not(.nested-comments-root .single-comment) .comment-header-image {
+    width: 32px !important;
+    flex: 0 0 32px !important;
+
+    img,
+    .media-object {
+      display: block !important;
+      width: 32px !important;
+      height: 32px !important;
+      margin: 0 !important;
+    }
+  }
+
+  html body .comment-container .comment .single-comment > .nav-pills.preferences {
+    position: absolute !important;
+    top: var(--space-1) !important;
+    bottom: auto !important;
+    right: 0 !important;
+    margin: 0 !important;
+    z-index: 2;
+  }
+
+  html body .comment-container .comment .single-comment .comment-heading {
+    padding-right: 48px;
   }
 }

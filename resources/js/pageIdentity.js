@@ -18,6 +18,24 @@ humhub.module('modernTheme.pageIdentity', function(module, require, $) {
         admin: 'Administration'
     };
 
+    var ACCOUNT_LABELS = {
+        '/user/account/edit': 'Edit account',
+        '/user/account/change-username': 'Change Username',
+        '/user/account/change-email': 'Change Email',
+        '/user/account/change-password': 'Change Password',
+        '/user/account/delete': 'Delete Account',
+        '/user/account/edit-settings': 'Basic Settings',
+        '/user/account/edit-modules': 'Modules',
+        '/activity/user': 'E-Mail Summaries',
+        '/notification/user': 'Notifications',
+        '/dark-mode/user': 'Dark Mode'
+    };
+
+    var ACCOUNT_NAV_LABELS = {
+        '/user/account/edit': 'Edit account',
+        '/user/account/edit-settings': 'Basic Settings'
+    };
+
     var clean = function(text) {
         return String(text || '').replace(/\s+/g, ' ').trim();
     };
@@ -35,6 +53,123 @@ humhub.module('modernTheme.pageIdentity', function(module, require, $) {
             node.parentNode.removeChild(node);
         });
         return clean(clone.textContent);
+    };
+
+    var normalizePath = function(path) {
+        path = String(path || '');
+        if (!path) return '/';
+        path = path.replace(/\/+$/, '');
+        return path || '/';
+    };
+
+    var currentPath = function() {
+        return normalizePath(window.location.pathname);
+    };
+
+    var pathOf = function(link) {
+        if (!link) return '';
+        var href = link.getAttribute('href');
+        if (!href || href.charAt(0) === '#') return '';
+        try {
+            return normalizePath(new URL(href, window.location.origin).pathname);
+        } catch (e) {
+            return '';
+        }
+    };
+
+    var setLinkText = function(link, label) {
+        if (!link || clean(link.textContent) === label) return;
+        var icon = link.querySelector('i, svg, img');
+        if (icon) {
+            var nodes = link.childNodes;
+            for (var i = nodes.length - 1; i >= 0; i--) {
+                if (nodes[i].nodeType === 3) link.removeChild(nodes[i]);
+            }
+            link.appendChild(document.createTextNode(' ' + label));
+        } else {
+            link.textContent = label;
+        }
+    };
+
+    var syncTopbarAccount = function(path) {
+        var links = document.querySelectorAll('#topbar .dropdown.account a.dropdown-item[href], #topbar a.dropdown-item[href]');
+        for (var i = 0; i < links.length; i++) {
+            var link = links[i];
+            if (pathOf(link) !== '/user/account/edit') continue;
+            setLinkText(link, 'Edit account');
+            if (path === '/user/account/edit') link.setAttribute('aria-current', 'page');
+            else if (link.getAttribute('aria-current') === 'page') link.removeAttribute('aria-current');
+        }
+    };
+
+    var mainHeading = function() {
+        var headings = document.querySelectorAll('#layout-content .panel-heading');
+        for (var i = 0; i < headings.length; i++) {
+            var heading = headings[i];
+            if (!isVisible(heading)) continue;
+            if (heading.closest('.left-navigation, .layout-nav-container, #admin-menu')) continue;
+            return heading;
+        }
+        return null;
+    };
+
+    var setMainHeading = function(label) {
+        var heading = mainHeading();
+        if (!heading) return;
+        var desc = heading.querySelector('.text-body-secondary');
+        var strong = heading.querySelector('strong');
+        if (desc && strong) {
+            var stray = false;
+            var nodes = heading.childNodes;
+            for (var n = 0; n < nodes.length; n++) {
+                if (nodes[n].nodeType === 3 && clean(nodes[n].textContent)) stray = true;
+            }
+            if (clean(strong.textContent) !== label || stray) {
+                strong.textContent = label;
+                for (var i = nodes.length - 1; i >= 0; i--) {
+                    if (nodes[i].nodeType === 3) heading.removeChild(nodes[i]);
+                }
+                heading.insertBefore(document.createTextNode(' '), desc);
+            }
+            return;
+        }
+        if (!desc && clean(heading.textContent) === label) return;
+        heading.textContent = '';
+        var headingStrong = document.createElement('strong');
+        headingStrong.textContent = label;
+        heading.appendChild(headingStrong);
+        if (desc) {
+            heading.appendChild(document.createTextNode(' '));
+            heading.appendChild(desc);
+        }
+    };
+
+    var syncAccountNav = function(path) {
+        var links = document.querySelectorAll('#layout-content .left-navigation a.list-group-item, #layout-content .layout-nav-container a.list-group-item, #layout-content .tab-menu a.nav-link[href]');
+        for (var i = 0; i < links.length; i++) {
+            var link = links[i];
+            var linkPath = pathOf(link);
+            if (!ACCOUNT_LABELS[linkPath]) continue;
+            if (ACCOUNT_NAV_LABELS[linkPath]) setLinkText(link, ACCOUNT_NAV_LABELS[linkPath]);
+            var active = linkPath === path;
+            if (active) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.classList.remove('active');
+                if (link.getAttribute('aria-current') === 'page') link.removeAttribute('aria-current');
+            }
+        }
+    };
+
+    var fixDarkModeIntro = function() {
+        var bodies = document.querySelectorAll('#layout-content .panel-body');
+        for (var i = 0; i < bodies.length; i++) {
+            if (/Define basic settings for your profile/i.test(bodies[i].textContent || '')) {
+                bodies[i].textContent = 'Choose between light and dark mode, or follow your system setting.';
+                return;
+            }
+        }
     };
 
     var normaliseLabel = function(text) {
@@ -79,7 +214,7 @@ humhub.module('modernTheme.pageIdentity', function(module, require, $) {
         return PREFIX_LABELS[segment] || '';
     };
 
-    var updateH1 = function(label, site) {
+    var updateH1 = function(label, site, force) {
         var h1s = document.querySelectorAll('#layout-content h1, main h1, h1');
         var generated = [];
         var real = [];
@@ -89,18 +224,22 @@ humhub.module('modernTheme.pageIdentity', function(module, require, $) {
         }
 
         if (real.length) {
-            var weak = real.every(function(h) {
+            var weak = force || real.every(function(h) {
                 var text = clean(h.textContent);
                 var srOnly = h.classList.contains('sr-only') || h.classList.contains('visually-hidden');
                 return srOnly && (!text || text === 'Administration' || text === site);
             });
             if (!weak) return;
-            real.forEach(function(h) { h.textContent = label; });
+            real.forEach(function(h) {
+                if (clean(h.textContent) !== label) h.textContent = label;
+            });
             return;
         }
 
         if (generated.length) {
-            generated.forEach(function(h) { h.textContent = label; });
+            generated.forEach(function(h) {
+                if (clean(h.textContent) !== label) h.textContent = label;
+            });
             return;
         }
 
@@ -114,6 +253,9 @@ humhub.module('modernTheme.pageIdentity', function(module, require, $) {
     };
 
     var apply = function() {
+        var path = currentPath();
+        syncTopbarAccount(path);
+
         var meta = document.querySelector('meta[name="application-name"], meta[property="og:site_name"]');
         var site = meta ? clean(meta.getAttribute('content')) : '';
         if (!site) return;
@@ -122,13 +264,26 @@ humhub.module('modernTheme.pageIdentity', function(module, require, $) {
         var prefixMatch = current.match(/^\s*\(\d+\)\s*/);
         var prefix = prefixMatch ? prefixMatch[0] : '';
         var rest = clean(current.slice(prefix.length));
+
+        var accountLabel = ACCOUNT_LABELS[path];
+        if (accountLabel) {
+            var accountTitle = prefix + accountLabel + ' - ' + site;
+            if (document.title !== accountTitle) document.title = accountTitle;
+            updateH1(accountLabel, site, true);
+            setMainHeading(accountLabel);
+            syncAccountNav(path);
+            if (path === '/dark-mode/user') fixDarkModeIntro();
+            return;
+        }
+
         var weak = rest === site || rest === 'Administration - ' + site || rest === 'Administration';
         if (!weak) return;
 
         var label = routeLabel();
         if (!label) return;
 
-        document.title = prefix + label + ' - ' + site;
+        var nextTitle = prefix + label + ' - ' + site;
+        if (document.title !== nextTitle) document.title = nextTitle;
         updateH1(label, site);
     };
 

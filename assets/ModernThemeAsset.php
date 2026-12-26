@@ -30,6 +30,7 @@ class ModernThemeAsset extends AssetBundle
         'js/dropdownManager.js',
         'js/composerFocus.js',
         'js/commentSubmit.js',
+        'js/streamComposerPolish.js',
         'js/commentThreads.js',
         'js/streamEditActions.js',
         'js/spacePolish.js',
@@ -38,9 +39,14 @@ class ModernThemeAsset extends AssetBundle
         'js/ariaPolish.js',
         'js/unsavedGuard.js',
         'js/profileInitials.js',
+        'js/profileActions.js',
+        'js/stickySave.js',
+        'js/emailSummary.js',
         'js/calendarPolish.js',
         'js/mobileHeader.js',
         'js/adminPolish.js',
+        'js/marketplacePagination.js',
+        'js/configPage.js',
     ];
 
     public $depends = [
