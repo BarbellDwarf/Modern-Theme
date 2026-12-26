@@ -4524,4 +4524,58 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0072',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForSelector('#mobile-spaces-btn', { state: 'visible', timeout: 15000 });
+      await page.click('#mobile-spaces-btn');
+      await page.waitForSelector('#mobile-spaces-sheet.open .mobile-space-item', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const items = Array.from(document.querySelectorAll('#mobile-spaces-sheet .mobile-space-item')).map((a) => {
+          const name = (a.querySelector('.mobile-space-name') || a).textContent.replace(/\s+/g, ' ').trim();
+          const img = a.querySelector('img.mobile-space-img');
+          const initialsEl = a.querySelector('.mobile-space-initials');
+          const initials = initialsEl ? initialsEl.textContent.trim() : '';
+          return {
+            name,
+            hasImg: !!img,
+            imgSrc: img ? img.getAttribute('src') || '' : '',
+            imgVisible: visible(img),
+            initials,
+            initialsVisible: visible(initialsEl),
+          };
+        });
+        return {
+          items,
+          defaultImgs: document.querySelectorAll('#mobile-spaces-sheet img.mobile-space-img[src*="default_space"]').length,
+          emptyImgs: Array.from(document.querySelectorAll('#mobile-spaces-sheet img.mobile-space-img'))
+            .filter((img) => !visible(img) || /default_space|default_banner/.test(img.getAttribute('src') || '')).length,
+        };
+      });
+      const failures = [];
+      if (!r.items.length) failures.push('noItems');
+      for (const item of r.items) {
+        if (item.hasImg) {
+          if (!item.imgVisible || /default_space|default_banner/.test(item.imgSrc)) failures.push('badImg:' + item.name);
+        } else if (!item.initialsVisible || !/^[A-Z0-9]{1,2}$/.test(item.initials)) {
+          failures.push('badInitials:' + item.name + ':' + item.initials);
+        }
+        if (item.name === 'Grace Baptist Church' && item.initials !== 'GB') failures.push('graceInitials:' + item.initials);
+        if (item.name === 'Pickleball Club' && item.initials !== 'PC') failures.push('pickleballInitials:' + item.initials);
+      }
+      if (r.defaultImgs > 0 || r.emptyImgs > 0) failures.push('defaultSpaceImage');
+      return { ok: failures.length === 0, detail: JSON.stringify({ failures, items: r.items, defaultImgs: r.defaultImgs }) };
+    },
+  },
 ];
