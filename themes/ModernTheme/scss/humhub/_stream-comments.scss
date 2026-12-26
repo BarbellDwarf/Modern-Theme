@@ -974,3 +974,32 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
   border-color: var(--color-border) !important;
   color: var(--color-text-primary) !important;
 }
+
+// ── Phone comment hierarchy: parents lead, menus align with the header row ──
+@media (max-width: 767.98px) {
+  html body .comment .single-comment:not(.nested-comments-root .single-comment) .comment-header-image {
+    width: 32px !important;
+    flex: 0 0 32px !important;
+
+    img,
+    .media-object {
+      display: block !important;
+      width: 32px !important;
+      height: 32px !important;
+      margin: 0 !important;
+    }
+  }
+
+  html body .comment-container .comment .single-comment > .nav-pills.preferences {
+    position: absolute !important;
+    top: var(--space-1) !important;
+    bottom: auto !important;
+    right: 0 !important;
+    margin: 0 !important;
+    z-index: 2;
+  }
+
+  html body .comment-container .comment .single-comment .comment-heading {
+    padding-right: 48px;
+  }
+}

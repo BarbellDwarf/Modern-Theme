@@ -6929,4 +6929,83 @@ module.exports = [
       return { ok, detail: JSON.stringify({ opened, moved, closed }) };
     },
   },
+  {
+    id: 'UI-0086',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light'],
+    check: async (page) => {
+      await openDashboardComments(page);
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0;
+        };
+        const rect = (el) => {
+          if (!el) return null;
+          const b = el.getBoundingClientRect();
+          return { left: b.left, right: b.right, top: b.top, width: b.width, height: b.height };
+        };
+        const parents = [...document.querySelectorAll('.single-comment')].filter((el) => visible(el) && !el.closest('.nested-comments-root'));
+        const parent = parents.find((el) => [...el.querySelectorAll('.nested-comments-root .single-comment')].some(visible));
+        if (!parent) {
+          const first = parents[0];
+          return { noThread: true, firstAvatar: first?.querySelector('.comment-header-image img')?.getBoundingClientRect().width || null };
+        }
+        const reply = [...parent.querySelectorAll('.nested-comments-root .single-comment')].find(visible);
+        const parentAvatar = parent.querySelector('.comment-header-image img');
+        const replyAvatar = reply.querySelector('.comment-header-image img');
+        const menuOf = (el) => el.querySelector(':scope > .nav-pills.preferences .dropdown-toggle, :scope > .nav-pills.preferences > .dropdown > .dropdown-toggle, :scope > .nav-pills.preferences');
+        const controlsOf = (el) => el.querySelector(':scope .flex-grow-1 > .wall-entry-controls, :scope > .flex-grow-1 > .wall-entry-controls');
+        const pr = rect(parent);
+        const rr = rect(reply);
+        const pMenu = menuOf(parent);
+        const rMenu = menuOf(reply);
+        const pControls = controlsOf(parent);
+        const rControls = controlsOf(reply);
+        const pMenuRect = rect(pMenu);
+        const rMenuRect = rect(rMenu);
+        const pControlsRect = rect(pControls);
+        const rControlsRect = rect(rControls);
+        const parentMenuTopDelta = pMenuRect && pr ? pMenuRect.top - pr.top : null;
+        const replyMenuTopDelta = rMenuRect && rr ? rMenuRect.top - rr.top : null;
+        const parentMenuControlsDelta = pMenuRect && pControlsRect ? Math.abs(pMenuRect.top - pControlsRect.top) : null;
+        const replyMenuControlsDelta = rMenuRect && rControlsRect ? Math.abs(rMenuRect.top - rControlsRect.top) : null;
+        return {
+          noThread: false,
+          parentAvatarWidth: parentAvatar ? parentAvatar.getBoundingClientRect().width : null,
+          replyAvatarWidth: replyAvatar ? replyAvatar.getBoundingClientRect().width : null,
+          parentRect: pr,
+          replyRect: rr,
+          parentMenuRect: pMenuRect,
+          replyMenuRect: rMenuRect,
+          parentMenuTopDelta,
+          replyMenuTopDelta,
+          parentMenuControlsDelta,
+          replyMenuControlsDelta,
+          menuHitOk: !!pMenuRect && !!rMenuRect && pMenuRect.width >= 43 && pMenuRect.height >= 43 && rMenuRect.width >= 43 && rMenuRect.height >= 43,
+          indent: pr && rr ? rr.left - pr.left : null,
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        };
+      });
+      if (r.noThread) return { ok: true, detail: JSON.stringify({ ...r, note: 'no visible nested reply' }) };
+      const topAligned = r.parentMenuTopDelta !== null && r.replyMenuTopDelta !== null
+        && Math.abs(r.parentMenuTopDelta) <= 8 && Math.abs(r.replyMenuTopDelta) <= 8;
+      const inlineRow = r.parentMenuControlsDelta !== null && r.replyMenuControlsDelta !== null
+        && r.parentMenuControlsDelta <= 8 && r.replyMenuControlsDelta <= 8;
+      const ok = r.parentAvatarWidth !== null && r.replyAvatarWidth !== null
+        && r.parentAvatarWidth >= r.replyAvatarWidth
+        && (topAligned || inlineRow)
+        && r.menuHitOk
+        && r.indent !== null && r.indent > 0
+        && r.scrollWidth <= r.innerWidth + 1
+        && r.parentRect && r.parentRect.right <= r.innerWidth + 1
+        && r.replyRect && r.replyRect.right <= r.innerWidth + 1;
+      return { ok, detail: JSON.stringify({ ...r, topAligned, inlineRow }) };
+    },
+  },
 ];
