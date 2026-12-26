@@ -211,6 +211,7 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 | UI-0144 | 2026-12-25 | `UI-0144` in `tests/playwright/regressions.js` | `fc31c73` |
 | UI-0145 | 2026-12-25 | `UI-0145` in `tests/playwright/regressions.js` | `bfc210c` |
 | UI-0146 | 2026-12-25 | `UI-0146` in `tests/playwright/regressions.js` | `9843909` |
+| UI-0147 | 2026-12-26 | `UI-0147` in `tests/playwright/regressions.js` | `e807df7` |
 
 - UI-0001 (High, Mail — New message modal, 320×640, both themes): root cause was HumHub's `<form>` wrapper between `.modal-content` and the modal body, which stopped the column flex layout so the footer was clipped below the dialog. After the fix at 320×640 the body scrolls internally (461px visible, 573px content), the footer ends at 616px inside the 616px dialog, Cancel and Send are in the viewport and hit-testable, Attach Files is reachable by scrolling the body, and Escape closes the modal and returns focus to the opener. 390×844 and 1440×900 unchanged.
 - UI-0005 (Low, Stream reply avatar link, 390×844): reply avatar stays 28×28 visual; an `::after` hit area at -8px gives 44×44 hit coverage with no overlap against visible comment actions. Live: all 9 sampled hit points resolve to the avatar link, no overflow. Regression `UI-0005`.
@@ -350,3 +351,4 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 - UI-0144 (Medium, fixed 2026-12-25 in v1.2.9): Directory autofocus steals first Tab — fixed; regression `UI-0144` (fc31c73).
 - UI-0145 (Medium, fixed 2026-12-25 in v1.2.9): Messages — heading order on desktop — fixed; regression `UI-0145` (bfc210c).
 - UI-0146 (Low, fixed 2026-12-25 in v1.2.9): Checkboxes — 24px tap targets — fixed; regression `UI-0146` (9843909).
+- UI-0147 (High, fixed 2026-12-26 in v1.2.10): Comment and reply avatars sat against the author name (0px phone gap; 8–10px desktop) because the mobile avatar column shrank to 32px while its link kept a 44px touch target; the column now owns 44px and centers the 32px photo, replies center 28px in 32px, and the post header gap is 16px — fixed; regression `UI-0147` (e807df7).
