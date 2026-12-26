@@ -311,6 +311,11 @@ module.exports = [
       await page.click('#mail-conversation-create-button');
       await page.waitForSelector('.modal.show .modal-dialog');
       await page.waitForTimeout(400);
+      // The reply composer keeps Send disabled until there is content; type so the hit test targets an enabled button.
+      const modalEditor = page.locator('.modal.show .ProseMirror, .modal.show textarea').first();
+      await modalEditor.click();
+      await page.keyboard.type('Hello');
+      await page.waitForTimeout(250);
       const r = await page.evaluate(() => {
         const body = document.querySelector('.modal.show .modal-body');
         const content = document.querySelector('.modal.show .modal-content');
