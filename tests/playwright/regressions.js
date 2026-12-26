@@ -6283,6 +6283,7 @@ module.exports = [
         let hiddenAtBottom = null;
         if (barOk) {
           await page.evaluate(() => {
+            document.documentElement.style.scrollBehavior = 'auto';
             const orig = document.querySelector('#layout-content form button[type="submit"], #layout-content form input[type="submit"]');
             if (orig) orig.scrollIntoView({ block: 'center' });
           });

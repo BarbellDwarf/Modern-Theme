@@ -207,6 +207,10 @@ html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {
 }
 
 
+.panel-profile .panel-profile-header .profile-user-photo-container.mt2026-has-initials {
+  position: relative !important;
+}
+
 .profile-user-photo-container.mt2026-has-initials {
   display: flex !important;
   align-items: center !important;
