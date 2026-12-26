@@ -6599,4 +6599,67 @@ module.exports = [
       };
     },
   },
+  {
+    id: 'UI-0081',
+    route: '/dashboard',
+    widths: [390],
+    themes: ['light', 'dark'],
+    check: async (page) => {
+      await page.waitForSelector('.s2_streamContent > .wall-entry .wall-entry-header-info > h5', { timeout: 15000 });
+      await page.waitForTimeout(400);
+      const res = await page.evaluate(() => {
+        const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0 && r.width > 1 && r.height > 1;
+        };
+        const metas = [...document.querySelectorAll('.s2_streamContent > .wall-entry')].slice(0, 8)
+          .map((post) => ({ post, h5: post.querySelector('.wall-entry-header-info > h5') }))
+          .filter((entry) => entry.h5);
+        if (!metas.length) return { error: 'no post meta' };
+        const first = metas[0].h5;
+        const firstIcons = [...first.querySelectorAll('i.fa, i[role="img"], .wall-entry-icons i')].filter(visible);
+        const iconProblems = firstIcons.filter((icon) => {
+          const hidden = icon.getAttribute('aria-hidden') === 'true';
+          const sib = icon.nextElementSibling;
+          const hasSibling = !!(sib && /(visually-hidden|sr-only)/.test(sib.className || '') && clean(sib.textContent) && getComputedStyle(sib).display !== 'none');
+          const name = clean(icon.getAttribute('aria-label') || icon.getAttribute('title') || icon.getAttribute('data-bs-title') || '');
+          return !(hidden && (hasSibling || name)) && !(!hidden && name);
+        }).map((icon) => clean(icon.outerHTML).slice(0, 120));
+        const metaEls = [...first.children].filter(visible);
+        const emptyMeta = metaEls.filter((el) => {
+          const text = clean(el.innerText);
+          const sr = [...el.querySelectorAll('.visually-hidden, .sr-only')].some((s) => visible(s) && clean(s.textContent));
+          const name = clean(el.getAttribute('aria-label') || el.getAttribute('title') || '');
+          return !(text || sr || name);
+        }).map((el) => `${el.tagName}.${el.className}`);
+        const iconBox = first.querySelector('.wall-entry-icons');
+        const iconBoxHasVisibleLabel = iconBox
+          ? [...iconBox.querySelectorAll('span')].some((s) => !/visually-hidden|sr-only/.test(s.className || '') && visible(s) && clean(s.textContent))
+          : false;
+        // On phones an icon-only privacy row must be removed or carry a visible label.
+        const phoneIconOnly = window.innerWidth <= 767 && iconBox && visible(iconBox) && !iconBoxHasVisibleLabel
+          && ![...iconBox.querySelectorAll('span')].some((s) => /(^|\s)(visually-hidden|sr-only)(\s|$)/.test(s.className || '') && clean(s.textContent) && getComputedStyle(s).clipPath === 'auto' && s.getBoundingClientRect().width > 8);
+        const duplicateLastUpdated = [];
+        metas.forEach(({ h5 }) => {
+          const dateText = clean(h5.querySelector('time[datetime]')?.textContent);
+          const text = clean(h5.innerText);
+          if (dateText && /last updated/i.test(text) && text.includes(dateText)) duplicateLastUpdated.push(dateText);
+        });
+        const firstDate = clean(first.querySelector('time[datetime]')?.textContent);
+        const firstText = clean(first.innerText);
+        const firstDateRepeats = firstDate ? firstText.split(firstDate).length - 1 > 1 : false;
+        return { firstIcons: firstIcons.length, iconProblems, emptyMeta, phoneIconOnly: !!phoneIconOnly, duplicateLastUpdated, firstDateRepeats, firstText };
+      });
+      const ok = !res.error
+        && res.iconProblems.length === 0
+        && res.emptyMeta.length === 0
+        && !res.phoneIconOnly
+        && res.duplicateLastUpdated.length === 0
+        && !res.firstDateRepeats;
+      return { ok, detail: JSON.stringify(res) };
+    },
+  },
 ];

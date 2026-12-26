@@ -285,6 +285,9 @@
     > h5 .wall-entry-icons {
       margin-left: 4px;
       font-size: var(--font-size-xs);
+      // Privacy/status glyphs are tooltip-only on phones; keep the date line
+      // readable instead of an unexplained icon.
+      display: none !important;
     }
   }
 }

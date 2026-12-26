@@ -132,6 +132,68 @@ humhub.module('modernTheme.copyPolish', function(module, require, $) {
         });
     };
 
+    // Post header meta: privacy/edited glyphs need an exposed text name, and
+    // "Last updated" must not repeat the creation date as noise.
+    var normalisePostMeta = function() {
+        var fallbackLabel = function($icon) {
+            var cls = $icon.attr('class') || '';
+            if (/fa-clock/.test(cls)) return 'Last updated';
+            if (/fa-users|fa-globe|fa-lock|fa-unlock/.test(cls)) return 'Visible to all Space members';
+            return 'Post information';
+        };
+
+        var sameCreationDate = function(label, $postTime) {
+            if (!$postTime.length) return false;
+            var shown = $.trim($postTime.text());
+            if (shown && label.indexOf(shown) !== -1) return true;
+            var dt = $postTime.attr('datetime') || '';
+            var match = dt.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!match) return false;
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var month = months[parseInt(match[2], 10) - 1];
+            if (!month) return false;
+            var day = parseInt(match[3], 10);
+            var datePattern = new RegExp('\\b' + month + '\\s+' + day + ',?\\s+' + match[1] + '\\b', 'i');
+            return datePattern.test(label);
+        };
+
+        $('.wall-entry-header-info > h5, .stream-entry-header-info > h5').each(function() {
+            var $meta = $(this);
+            var $postTime = $meta.find('time[datetime]').first();
+
+            $meta.find('.wall-entry-icons i, .wall-entry-icons [role="img"]').each(function() {
+                var $icon = $(this);
+                $icon.attr('aria-hidden', 'true').removeAttr('role');
+
+                var $label = $icon.next('.visually-hidden, .sr-only');
+                var label = $.trim($label.text() || $icon.attr('data-bs-title') || $icon.attr('title') || '');
+                if (!label) {
+                    label = fallbackLabel($icon);
+                }
+                if (!$label.length) {
+                    $label = $('<span class="visually-hidden mt2026-meta-label"></span>').text(label);
+                    $icon.after($label);
+                } else {
+                    $label.addClass('mt2026-meta-label');
+                }
+
+                if (/^last updated/i.test(label)) {
+                    if (sameCreationDate(label, $postTime)) {
+                        $icon.add($label).hide();
+                        return;
+                    }
+                    var edited = label.replace(/^last updated\s*/i, 'Edited ');
+                    $label.text(edited);
+                    $icon.attr({
+                        'data-bs-title': edited,
+                        'title': edited,
+                        'data-bs-original-title': edited
+                    }).addClass('mt2026-meta-edited');
+                }
+            });
+        });
+    };
+
     // Guide/checklist entries render a completed-looking check-circle that
     // reads as status rather than a link. Swap for a chevron so they read as
     // navigable items. (Work package 34 C2)
@@ -144,6 +206,7 @@ humhub.module('modernTheme.copyPolish', function(module, require, $) {
         normaliseCounters();
         normaliseIdentity();
         normaliseBylines();
+        normalisePostMeta();
         normaliseTimes();
         normaliseGuideIcons();
     };
