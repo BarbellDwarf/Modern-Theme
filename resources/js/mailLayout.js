@@ -125,8 +125,16 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         }
     }
 
+    function hasRenderedConversation() {
+        var root = document.getElementById('mail-conversation-root');
+        if (root) {
+            return !!root.querySelector('.mt2026-mail-shell, #mail-conversation-header, .mail-message-form, .conversation-entry-container, .mail-conversation-entry');
+        }
+        return !!document.querySelector('.mt2026-mail-shell, #mail-conversation-header, .mail-message-form, .mail-conversation-entry');
+    }
+
     function hasActiveConversation() {
-        if (hasConversationIdInUrl()) return true;
+        if (hasConversationIdInUrl()) return hasRenderedConversation();
         if (document.querySelectorAll('.conversation-entry-list .mail-conversation-entry').length > 0) return true;
         return !!(
             document.getElementById('mail-conversation-header')
@@ -134,8 +142,56 @@ humhub.module('modernTheme.mailLayout', function(module, require, $) {
         );
     }
 
+    function isMissingConversation() {
+        return isMailPage() && hasConversationIdInUrl() && !hasRenderedConversation();
+    }
+
+    function renderConversationNotFound() {
+        var root = document.getElementById('mail-conversation-root');
+        if (!root) {
+            var main = document.querySelector('.mt2026-mail-main-col');
+            if (!main) return;
+            root = document.createElement('div');
+            root.id = 'mail-conversation-root';
+            main.appendChild(root);
+        }
+        if (root.querySelector('.mt2026-mail-conversation-not-found')) return;
+        root.innerHTML = '<div class="mt2026-mail-empty-state mt2026-mail-conversation-not-found">'
+            + '<div class="mt2026-mail-empty-state__icon" aria-hidden="true">&#128172;</div>'
+            + '<h2 class="mt2026-mail-empty-state__title">Conversation not found</h2>'
+            + '<div class="mt2026-mail-empty-state__text">This conversation doesn\'t exist or you don\'t have access to it.</div>'
+            + '<a class="btn btn-primary mt2026-mail-back-to-messages" href="/mail/mail/index">Back to messages</a>'
+            + '</div>';
+    }
+
+    function clearConversationNotFound() {
+        document.body.classList.remove('mt2026-mail-missing-conversation');
+        document.querySelectorAll('.mt2026-mail-conversation-not-found').forEach(function(el) {
+            el.remove();
+        });
+    }
+
+    function showMissingConversationState() {
+        document.body.classList.remove('mt2026-mail-has-conversation', 'mail-list-open', 'mt2026-mail-fullscreen', 'mt2026-mail-scroll-lock');
+        document.body.classList.add('mt2026-mail-page', 'mt2026-mail-missing-conversation');
+        revealInboxWrappers();
+        renderConversationNotFound();
+    }
+
+    function syncMissingConversationState() {
+        if (!isMailPage()) return;
+        if (isMissingConversation()) {
+            showMissingConversationState();
+        } else if (hasRenderedConversation()) {
+            var wasMissing = document.body.classList.contains('mt2026-mail-missing-conversation');
+            clearConversationNotFound();
+            if (wasMissing && isMailPage()) setConversationActive(true);
+        }
+    }
+
     function setConversationActive(active) {
         if (active) {
+            clearConversationNotFound();
             document.body.classList.add('mt2026-mail-has-conversation');
         } else {
             document.body.classList.remove('mt2026-mail-has-conversation');
@@ -727,6 +783,7 @@ function restructureNativeFilter() {
 
     $(document).on('ajaxComplete.mt2026Mail', function() {
         if (isMailPage()) {
+            syncMissingConversationState();
             ensureConversationSettingsMenuItem();
             ensureBackButton();
             labelComposeButton();
@@ -996,6 +1053,7 @@ function restructureNativeFilter() {
         } else {
             setConversationActive(false);
         }
+        syncMissingConversationState();
         watchDesktopConversationActivation();
 
         var sidebar = document.getElementById('mail-conversation-overview');

@@ -5158,4 +5158,50 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0096',
+    route: '/mail/mail/index?id=99999999',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      await page.waitForSelector('.mt2026-mail-main-col', { timeout: 15000 });
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 1 && b.height > 1;
+        };
+        const main = document.querySelector('.mt2026-mail-main-col');
+        const mainText = main ? (main.innerText || '') : '';
+        const textHit = [...document.querySelectorAll('#layout-content h1, #layout-content h2, #layout-content h3, #layout-content .mt2026-mail-empty-state__title, #layout-content .mt2026-mail-empty-state__text, #layout-content .mt2026-mail-conversation-not-found')]
+          .some((el) => visible(el) && !el.closest('.mt2026-toast') && /Conversation not found|could not be found|not be found/i.test(el.textContent || ''));
+        const links = [...document.querySelectorAll('a[href="/mail/mail/index"], a[href$="/mail/mail/index"]')]
+          .filter(visible)
+          .map((a) => {
+            const b = a.getBoundingClientRect();
+            return { href: a.getAttribute('href'), w: Math.round(b.width), h: Math.round(b.height), text: (a.textContent || '').trim() };
+          });
+        const listVisible = [...document.querySelectorAll('.messagePreviewEntry, #inbox, .mt2026-mail-sidebar')].some(visible);
+        return {
+          bodyHasConversation: document.body.classList.contains('mt2026-mail-has-conversation'),
+          bodyClasses: document.body.className,
+          mainVisible: visible(main),
+          mainText: mainText.slice(0, 200),
+          textHit,
+          links,
+          listVisible,
+        };
+      });
+      const back = r.links.find((l) => /back to messages/i.test(l.text) && l.w >= 44 && l.h >= 44);
+      const ok = !r.bodyHasConversation
+        && r.textHit
+        && /Conversation not found/i.test(r.mainText)
+        && r.links.length > 0
+        && !!back
+        && (r.listVisible || !!back);
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
