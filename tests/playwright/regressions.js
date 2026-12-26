@@ -7168,4 +7168,45 @@ module.exports = [
       return { ok, detail: JSON.stringify({ initial, afterRecipient, afterMessage }) };
     },
   },
+  {
+    id: 'UI-0102',
+    route: '/mail/mail/index',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page) => {
+      await page.waitForSelector('.messagePreviewEntry', { timeout: 15000 });
+      await page.waitForTimeout(500);
+      const hasHeader = await page.locator('#mail-conversation-header h1:visible').count();
+      if (!hasHeader) {
+        await page.locator('.messagePreviewEntry').first().click();
+        await page.waitForSelector('#mail-conversation-header h1', { state: 'visible', timeout: 15000 });
+      }
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const h1 = document.querySelector('#mail-conversation-header h1');
+        const sidebarTitle = document.querySelector('.mt2026-mail-sidebar-title');
+        if (!h1) return { missing: true };
+        const hCs = getComputedStyle(h1);
+        const sCs = sidebarTitle ? getComputedStyle(sidebarTitle) : null;
+        const hr = h1.getBoundingClientRect();
+        return {
+          h1Size: parseFloat(hCs.fontSize),
+          sidebarSize: sCs ? parseFloat(sCs.fontSize) : null,
+          h1Font: hCs.fontSize,
+          sidebarFont: sCs ? sCs.fontSize : null,
+          h1Text: (h1.textContent || '').trim().slice(0, 80),
+          h1Rect: { left: hr.left, right: hr.right, width: hr.width },
+          innerWidth: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      if (r.missing) return { ok: false, detail: JSON.stringify(r) };
+      const ok = r.h1Size >= 20
+        && (r.sidebarSize === null || r.h1Size >= r.sidebarSize)
+        && r.h1Rect.width > 0
+        && r.h1Rect.right <= r.innerWidth + 1
+        && r.scrollWidth <= r.innerWidth + 1;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];
