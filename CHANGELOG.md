@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.9] - 2026-12-25
+
+### Fixed
+- Deep-dive UI fixes (batch 2): Medium and Low findings from the 2026-12-25 review.
+
 ## [1.2.8] - 2026-12-25
 
 ### Fixed
