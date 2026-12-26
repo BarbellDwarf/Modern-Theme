@@ -6005,4 +6005,40 @@ module.exports = [
       return { ok, detail: JSON.stringify({ eventColors, legend: r.legend.map((l) => ({ label: l.label, color: l.color })), staleBd, badDuplicates }) };
     },
   },
+  {
+    id: 'UI-0117',
+    route: '/u/rook-qa/about',
+    widths: [390, 320],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/u/rook-qa/about');
+      await page.waitForSelector('.profile-user-photo-container.mt2026-has-initials .mt2026-profile-initials', { timeout: 10000 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const avatar = document.querySelector('.profile-user-photo-container.mt2026-has-initials');
+        const initials = avatar ? avatar.querySelector('.mt2026-profile-initials') : null;
+        if (!avatar || !initials) return { missing: true };
+        const ar = avatar.getBoundingClientRect();
+        const ir = initials.getBoundingClientRect();
+        const cs = getComputedStyle(initials);
+        return {
+          text: (initials.textContent || '').trim(),
+          avatar: { left: ar.left, right: ar.right, top: ar.top, bottom: ar.bottom, width: ar.width, height: ar.height },
+          initials: { left: ir.left, right: ir.right, top: ir.top, bottom: ir.bottom, width: ir.width, height: ir.height },
+          fontSize: parseFloat(cs.fontSize),
+          whiteSpace: cs.whiteSpace,
+          scrollWidth: initials.scrollWidth,
+          clientWidth: initials.clientWidth,
+        };
+      });
+      const scale = [12, 14, 16, 18, 20, 24, 30, 36, 48];
+      const ok = !r.missing
+        && r.initials.height <= r.fontSize * 1.3 + 0.5
+        && r.scrollWidth <= r.clientWidth + 1
+        && r.whiteSpace === 'nowrap'
+        && r.initials.left >= r.avatar.left - 1
+        && r.initials.right <= r.avatar.right + 1
+        && scale.includes(Math.round(r.fontSize));
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

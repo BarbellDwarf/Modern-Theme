@@ -103,10 +103,12 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
+  white-space: nowrap;
 
-  // Phone header shrinks the avatar to 60px.
+  // Phone header shrinks the avatar to 56px.
   @media (max-width: 767px) {
     font-size: var(--font-size-xl);
+    letter-spacing: 0;
   }
 }
 
@@ -207,14 +209,18 @@ html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {
     display: none !important;
   }
   .mt2026-profile-initials {
-    position: relative !important;
+    position: static !important;
     inset: auto !important;
-    display: flex !important;
+    display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 100% !important;
-    height: 100% !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
     margin: 0 !important;
+    white-space: nowrap !important;
+    line-height: 1 !important;
     z-index: 2;
   }
 }
