@@ -1,6 +1,6 @@
 # Modern Theme UI Findings Ledger
 
-Last updated: 2026-12-25 (v1.2.9 fixes all remaining deep-dive findings; v1.2.8 batch 1 fixed: UI-0066–0069, 0074, 0075, 0087, 0088, 0095, 0104–0106, 0116, 0125, 0126, 0132; deep-dive review: UI-0066–UI-0146 open, see `docs/ui-review-2026-12-25.md`; comprehensive read-only audit, see `docs/ui-audit-2026-12-23.md`; fix `7001e47`, regression `d4dd074`; Batch B fix `907593a`, regression `cd9dcce`; Batch C fix `095040a`, regression `aa7294e`; Batch D fix `3ba4a13`, regression `18b0d21`; Batch E fix `5b1b975`, regression `d071b70`; Batch F fix `e2f5bc5`, regression `41380ed`; Batch G fix `606dc4a`, regression `3f483b2`; UI-0029 ops gzip fix, regression `e5b250e`; UI-0038 fix `6ff764d`, regression `edf1388`; UI-0039/UI-0040 fixes `3571660`, regressions `0bf4c2f`; UI-0041 fix `b207261`, test `e709ae6`; UI-0042 fix `7e4d385`, test `62b8718`; UI-0043/UI-0044/UI-0045 fixes `1844bd7`, UI-0046 fixes `7fcf17a` `dd50d86`, tests `183525f`; UI-0047 fixes `8dadf8f` `0ae1c1d`, UI-0048/UI-0049/UI-0050 fix `8dadf8f`, tests `ae174cc`; UI-0051 fixes `8bced16` `8e926e6` `c09f414`, tests `e627251` `fe7b8e0` `7894ad4`; UI-0052–UI-0056 fixes `cfb84e2` `e0090e9` `a1dfd21` (tests `94ac13d`); UI-0057–UI-0060 fixes `09d790f` `25d6bff` (tests `ff2d897`, UI-0034 test `35dff10`; UI-0061 fix `30d0f0f`, UI-0062 fix `897a451`, tests `e4e1fd4` `102a395`)).
+Last updated: 2026-12-26 (fresh v1.2.9 audit adds 32 open findings UI-0148–UI-0179, see `docs/ui-review-2026-12-26.md`; v1.2.9 fixed all prior deep-dive findings UI-0066–UI-0146; comprehensive audit 2026-12-23 fixed UI-0001–UI-0065).
 
 This is the single list of open, accepted, and fixed UI findings for the Modern Theme. Review passes add new rows here before touching code. New reviews do not re-discover items already in this ledger unless a regression test fails.
 
@@ -10,12 +10,42 @@ This is the single list of open, accepted, and fixed UI findings for the Modern 
 
 ## Open findings
 
-0 open findings — all 81 rows from the 2026-12-25 deep-dive review are fixed (16 in v1.2.8, 65 in v1.2.9).
-
-Deep-dive review 2026-12-25 (8 area reviews across global chrome, stream/comments, spaces, Messages, calendar, profile/account, admin/theme config, cross-cutting). Detail and method: `docs/ui-review-2026-12-25.md`.
+32 open findings from the 2026-12-26 fresh v1.2.9 audit — 3 High, 12 Medium, 17 Low. Detail and method: `docs/ui-review-2026-12-26.md`.
 
 | ID | Severity | Status | Surface | Width × theme | Evidence | Regression / test | Commit |
 |---|---|---|---|---|---|---|---|
+| UI-0148 | High | open | Marketplace — pagination wrapper + count inside orange updates container | 390/1440 × both | `mt2026-marketplace-more` is inside `.container-module-updates` (`rgb(195,73,10)`); count 1.54:1 light / 3.31:1 dark; `marketplacePagination.js` picks the update card grid | — | — |
+| UI-0149 | High | open | Marketplace — status badges white 12px on Official/Partner/Featured | all widths × both | Official/Partner white on `rgb(144,161,170)` = 2.67:1; Featured white on `rgb(234,88,12)` = 3.56:1 | — | — |
+| UI-0150 | High | open | Sticky Save bar overlaps fixed bottom nav at 768–991px | 768×1024 / 1024×768 light | Bar bottom 1008 overlaps nav 968–1024; Save centre hit-tests `More`; nav z 900 > bar 880; offset only applied ≤767px | — | — |
+| UI-0151 | Medium | open | Space settings active subnav pill | all widths × both | Active pill white on `#ea580c` = 3.55:1 on manage/member/module/security; `.mt2026-space-settings-nav a.active` uses `--color-primary` | — | — |
+| UI-0152 | Medium | open | Dark mode Marketplace warning banner full-brightness yellow slab | dark all widths | `.directory-filters-footer-warning` `rgb(255,193,7)` full width (1058×79 desktop, 322×133 phone) on dark page | — | — |
+| UI-0153 | Medium | open | Module rows clip action buttons at tablet widths | 768×1024, 1024×768 | Space modules Enabled clipped 45px at 768 / 39px at 1024; admin modules action clipped 8px at 768; wrap only ≤767px | — | — |
+| UI-0154 | Medium | open | Theme config tab bar hides Composer on phones | 320/390 | Nav scrollWidth 497 vs 292–362; Composer 5px visible at 390 and 0px at 320; no scroll cue | — | — |
+| UI-0155 | Medium | open | Mail conversation direct load/reload loses fullscreen | 320/390/1440 | Direct `?id=6` misses `mt2026-mail-fullscreen`; composer bottom 902 at 390 (viewport 844), 262px below at 320 | — | — |
+| UI-0156 | Medium | open | Messages phone inbox no accessible H1 | 390 × both | Only H1 `QA 1193 mail` inside hidden `.mt2026-mail-main-col`; visible inbox has no heading | — | — |
+| UI-0157 | Medium | open | Space About desktop duplicate “Sidebar” landmarks | 1440 × both | Two visible `aside[aria-label="Sidebar"]` (space nav + right sidebar) fail `landmark-unique` | — | — |
+| UI-0158 | Medium | open | E-Mail Summaries at Never leaves space picker active | `/activity/user` | `select[name="MailSummaryForm[limitSpaces][]"]` and select2 search enabled/aria-disabled=false while 14 other controls disabled | — | — |
+| UI-0159 | Medium | open | Messenger “Subject” label not associated with radiogroup | `/mail/config` | `#config-titlestatus[role=radiogroup]` has no aria-label/labelledby; label has no for/id | — | — |
+| UI-0160 | Medium | open | Space member Role select2 named “Group id” and clips label on phone | 390/1440 | All 14 role comboboxes `aria-label="Group id"`; selected labels Administrators/Moderators clip 34px at 390 | — | — |
+| UI-0161 | Medium | open | New message modal Escape closes open attachment dropdown and modal | 1440 both, 390 | One Escape runs Dropdown.hide then Modal.hide; draft lost; expected first Escape closes dropdown only | — | — |
+| UI-0162 | Medium | open | Message settings drawer focus not moved inside phone; close drops to body | 390/1440 | Phone activeElement BODY on open (hidden checkbox focus target); Escape/× leaves BODY, not settings trigger | — | — |
+| UI-0163 | Low | open | Calendar empty-month hint truncated at 320 | 320×640 | `.mt2026-calendar-empty` clientWidth 254 / scrollWidth 302; “Add one with th…” clipped by nowrap+ellipsis | — | — |
+| UI-0164 | Low | open | Marketplace card footer Install overhangs card panel 8px | all widths | `.card-footer` negative -24px margins inside `.card-panel` overflow hidden; Install right +8px past panel on 23 cards | — | — |
+| UI-0165 | Low | open | Dashboard composer placeholder ellipsized at 320 | 320×640 | Placeholder clientWidth 98 / scrollWidth 137; renders “Share som…” | — | — |
+| UI-0166 | Low | open | Context switcher dialog lets Tab focus escape behind overlay | 1440 light | After menu items, Tab lands topbar Directory/Calendar while dialog stays visible; no trap/focusout close | — | — |
+| UI-0167 | Low | open | Empty `h2.profile` / `h2.space` headings in headers | profile/space both | Empty H2 directly after H1 exposed in heading tree (`empty-heading`) | — | — |
+| UI-0168 | Low | open | Empty table headers in admin/member grids | admin user/space, member | Avatar/action `<th>` have no text; axe `empty-table-header` 2–3 nodes per table | — | — |
+| UI-0169 | Low | open | Theme palette confirmation drops keyboard focus to body | `/modern-theme/config` | After Apply Cancel, activeElement BODY; confirmation not announced | — | — |
+| UI-0170 | Low | open | Message settings checkbox names swallow help paragraph | `/modern-theme/config` | Checkbox names include full help text; help should be aria-describedby | — | — |
+| UI-0171 | Low | open | Messenger settings spelling “Seperate restrictions for new users” | `/mail/config` | Visible label misspelling at both widths | — | — |
+| UI-0172 | Low | open | `/mail/config` heading says “Messenger Settings” vs Message settings | `/mail/config` | h1/title/intro use Messenger; theme drawer/config use Messages/Message settings | — | — |
+| UI-0173 | Low | open | Create Event Start/End Date visually required but no required/aria-required | calendar create | `.field-*.required` shows asterisk; inputs required=false, aria-required=null | — | — |
+| UI-0174 | Low | open | Account edit empty disabled Title field with no explanation | `/user/account/edit` | `#profile-title` disabled/readOnly/value empty; only label “Title”, no help/description | — | — |
+| UI-0175 | Low | open | Space Security help text not associated with three selects | `/space/manage/security` | Three help paragraphs no id; selects/comboboxes aria-describedby null | — | — |
+| UI-0176 | Low | open | Notification settings lock three checkboxes without explanation | `/notification/user`, admin defaults | `mail_web`, `mail_conversation_web`, `space_member_web` checked+disabled with title="" and no description | — | — |
+| UI-0177 | Low | open | Marketplace tag filter buttons no aria-pressed | `/marketplace/browse` | Seven tag buttons toggle `.active` only; aria-pressed/current all null | — | — |
+| UI-0178 | Low | open | Calendar config Calendars has four identical “Edit” buttons | `/calendar/config/calendars` | Four Edit buttons aria-label="Edit" with no calendar name | — | — |
+| UI-0179 | Low | open | Appearance state desyncs between topbar and account menu | `/dashboard` | Topbar Light leaves account clones on Default; account Dark leaves all topbar items inactive | — | — |
 
 ## Accepted (do not re-open without new evidence)
 
@@ -181,6 +211,7 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 | UI-0144 | 2026-12-25 | `UI-0144` in `tests/playwright/regressions.js` | `fc31c73` |
 | UI-0145 | 2026-12-25 | `UI-0145` in `tests/playwright/regressions.js` | `bfc210c` |
 | UI-0146 | 2026-12-25 | `UI-0146` in `tests/playwright/regressions.js` | `9843909` |
+| UI-0147 | 2026-12-26 | `UI-0147` in `tests/playwright/regressions.js` | `e807df7` |
 
 - UI-0001 (High, Mail — New message modal, 320×640, both themes): root cause was HumHub's `<form>` wrapper between `.modal-content` and the modal body, which stopped the column flex layout so the footer was clipped below the dialog. After the fix at 320×640 the body scrolls internally (461px visible, 573px content), the footer ends at 616px inside the 616px dialog, Cancel and Send are in the viewport and hit-testable, Attach Files is reachable by scrolling the body, and Escape closes the modal and returns focus to the opener. 390×844 and 1440×900 unchanged.
 - UI-0005 (Low, Stream reply avatar link, 390×844): reply avatar stays 28×28 visual; an `::after` hit area at -8px gives 44×44 hit coverage with no overlap against visible comment actions. Live: all 9 sampled hit points resolve to the avatar link, no overflow. Regression `UI-0005`.
@@ -320,3 +351,4 @@ Fixed rows move here, keep their evidence and regression id, and are never delet
 - UI-0144 (Medium, fixed 2026-12-25 in v1.2.9): Directory autofocus steals first Tab — fixed; regression `UI-0144` (fc31c73).
 - UI-0145 (Medium, fixed 2026-12-25 in v1.2.9): Messages — heading order on desktop — fixed; regression `UI-0145` (bfc210c).
 - UI-0146 (Low, fixed 2026-12-25 in v1.2.9): Checkboxes — 24px tap targets — fixed; regression `UI-0146` (9843909).
+- UI-0147 (High, fixed 2026-12-26 in v1.2.10): Comment and reply avatars sat against the author name (0px phone gap; 8–10px desktop) because the mobile avatar column shrank to 32px while its link kept a 44px touch target; the column now owns 44px and centers the 32px photo, replies center 28px in 32px, and the post header gap is 16px — fixed; regression `UI-0147` (e807df7).

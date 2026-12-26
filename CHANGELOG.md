@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and this project uses Semantic Versioning.
 
+## [1.2.10] - 2026-12-26
+
+### Fixed
+- Comment and reply avatars now keep a clear gutter before the author name: 12px on desktop and 10px on phones. On phones the avatar column owns the 44px touch target and centers the photo inside it instead of letting the link overlap the name. Post header avatar gap increased from 12px to 16px. Regression `UI-0147`.
+
+### Documentation
+- Added the 2026-12-26 fresh v1.2.9 audit report (`docs/ui-review-2026-12-26.md`) with 32 open findings (UI-0148–UI-0179) to the ledger.
+
 ## [1.2.9] - 2026-12-25
 
 ### Fixed

@@ -56,7 +56,7 @@
   // Phase C: Reduced padding
   .single-comment {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     align-items: flex-start;
     background: var(--color-bg-primary);
     border-radius: var(--radius-md);
@@ -462,7 +462,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
     height: 28px;
   }
   .single-comment {
-    gap: 6px !important;
+    gap: 10px !important;
   }
 }
 
@@ -470,7 +470,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
 @media (max-width: 576px) {
   .single-comment {
     padding: var(--space-2);
-    gap: var(--space-2);
+    gap: 10px;
   }
 }
 
@@ -533,7 +533,7 @@ a.mt2026-thread-open .mt2026-thread-chevron {
 
 .nested-comments-root .single-comment,
 .nested-comments-root .single-comment.p-2 {
-  gap: 8px;
+  gap: 12px;
   margin: 0 !important;
   padding: 6px 0 !important;
   background: transparent !important;
@@ -689,7 +689,8 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
             min-height: 36px !important;
             padding: 0 !important;
             display: flex;
-            align-items: flex-start;
+            align-items: center;
+            justify-content: center;
         }
 
         .comment-heading {
@@ -978,14 +979,60 @@ html body .comment-container .comment .single-comment .nav-pills.preferences .dr
 // ── Phone comment hierarchy: parents lead, menus align with the header row ──
 @media (max-width: 767.98px) {
   html body .comment .single-comment:not(.nested-comments-root .single-comment) .comment-header-image {
-    width: 32px !important;
-    flex: 0 0 32px !important;
+    width: 44px !important;
+    flex: 0 0 44px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    > span {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+
+    a {
+      width: 44px !important;
+      min-width: 44px !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
 
     img,
     .media-object {
       display: block !important;
       width: 32px !important;
       height: 32px !important;
+      margin: 0 !important;
+    }
+  }
+
+  // Replies keep their smaller 28px avatar inside a 32px column and center it.
+  html body .comment .nested-comments-root .comment .single-comment > .comment-header-image.comment-header-image {
+    width: 32px !important;
+    flex: 0 0 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    > span {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 32px !important;
+    }
+
+    a {
+      width: 32px !important;
+      min-width: 32px !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+
+    img,
+    .media-object {
+      width: 28px !important;
+      height: 28px !important;
       margin: 0 !important;
     }
   }
