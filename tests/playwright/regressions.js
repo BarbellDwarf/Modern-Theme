@@ -7476,4 +7476,53 @@ module.exports = [
       return { ok: failures.length === 0, detail: JSON.stringify({ failures, details }) };
     },
   },
+  {
+    id: 'UI-0146',
+    route: '/activity/user',
+    widths: [390],
+    themes: ['light', 'dark'],
+    check: async (page, helpers) => {
+      const checkRoute = async (route) => {
+        await helpers.gotoRoute(page, route);
+        await page.waitForSelector('input[type="checkbox"]', { timeout: 10000 });
+        await page.waitForTimeout(400);
+        return page.evaluate(async () => {
+          const boxes = [...document.querySelectorAll('input[type="checkbox"]')].filter((input) => {
+            if (input.offsetParent === null || input.disabled && !input.labels.length) return false;
+            const rect = input.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          });
+          const bad = [];
+          for (const input of boxes) {
+            input.scrollIntoView({ block: 'center', behavior: 'instant' });
+            await new Promise((resolve) => setTimeout(resolve, 30));
+            const rect = input.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const misses = [];
+            for (const dx of [-20, -14, 0, 14, 20]) {
+              const el = document.elementFromPoint(cx + dx, cy);
+              const label = el && el.closest ? el.closest('label') : null;
+              const allowed = el === input
+                || (label && (label.control === input || label.htmlFor === input.id || label.contains(input)));
+              if (!allowed) {
+                misses.push({ dx, tag: el ? el.tagName : null, cls: el ? String(el.className || '').slice(0, 40) : null });
+              }
+            }
+            if (misses.length) bad.push({ id: input.id, name: input.name, misses });
+          }
+          return {
+            count: boxes.length,
+            bad,
+            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          };
+        });
+      };
+      const activity = await checkRoute('/activity/user');
+      const advanced = await checkRoute('/admin/setting/advanced');
+      const ok = activity.count > 0 && activity.bad.length === 0 && !activity.overflow
+        && advanced.count > 0 && advanced.bad.length === 0 && !advanced.overflow;
+      return { ok, detail: JSON.stringify({ activity, advanced }) };
+    },
+  },
 ];

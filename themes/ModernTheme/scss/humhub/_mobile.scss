@@ -3206,3 +3206,27 @@ body:has(#mt2026-search-overlay.open) .mt2026-search-fab {
 [data-bs-theme="dark"] .wall-entry-container-link.link-accent {
   color: var(--color-text-muted) !important;
 }
+
+/* mt2026 checkbox touch targets: 24px control, label pseudo pads hit area to 44px */
+@media (max-width: 991px) {
+  .form-check,
+  .checkbox {
+    position: relative;
+  }
+  .form-check > .form-check-label::before,
+  .checkbox > label::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .checkbox > label:has(> input[type="checkbox"]:not(.form-check-input))::before,
+  .checkbox > label:has(> input[type="radio"]:not(.form-check-input))::before {
+    left: -8px;
+    top: 0;
+    transform: none;
+  }
+}
