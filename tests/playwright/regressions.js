@@ -7697,7 +7697,7 @@ module.exports = [
       await page.waitForTimeout(200);
       const closeState = await page.evaluate(() => {
         const trigger = document.getElementById('conversation-settings-button');
-        const triggerBtn = trigger ? (trigger.tagName === 'BUTTON' ? trigger : trigger.closest('button')) : null;
+        const triggerBtn = trigger ? (trigger.tagName === 'BUTTON' ? trigger : (trigger.closest('button') || trigger)) : null;
         const active = document.activeElement;
         return {
           triggerFound: !!triggerBtn,

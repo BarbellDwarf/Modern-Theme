@@ -1073,7 +1073,7 @@ function restructureNativeFilter() {
         if (!target || !document.documentElement.contains(target) || !target.getClientRects().length) {
             target = document.getElementById('conversation-settings-button');
             if (target && target.tagName !== 'BUTTON') {
-                target = target.closest('button');
+                target = target.closest('button') || target;
             }
         }
         if (target && document.documentElement.contains(target) && target.getClientRects().length) {
