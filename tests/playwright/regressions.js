@@ -4986,4 +4986,67 @@ module.exports = [
       return { ok, detail: JSON.stringify({ before, after }) };
     },
   },
+  {
+    id: 'UI-0078',
+    route: '/dashboard',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/dashboard');
+      await page.waitForTimeout(1800);
+      const r = await page.evaluate(() => {
+        const visible = (el) => {
+          if (!el) return false;
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        const posts = Array.from(document.querySelectorAll('.wall-entry'));
+        let post = null;
+        for (const p of posts) {
+          const pills = Array.from(p.querySelectorAll('.mt2026-reaction-count'))
+            .filter((el) => visible(el) && /👍\s*\d+/.test((el.textContent || '').trim()));
+          if (pills.length) {
+            post = p;
+            break;
+          }
+        }
+        if (!post) return { missing: true, posts: posts.length };
+        const allEls = Array.from(post.querySelectorAll('*')).filter(visible);
+        const leafEmoji = allEls.filter((el) => /👍/.test(el.textContent || '')
+          && !Array.from(el.children).some((c) => /👍/.test(c.textContent || '')));
+        const trigger = Array.from(post.querySelectorAll('.mt2026-reaction-trigger')).filter(visible)[0] || null;
+        const triggerText = trigger ? (trigger.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        const triggerFontAwesome = trigger ? !!trigger.querySelector('.fa-smile-o, .fa-smile') : false;
+        const pills = Array.from(post.querySelectorAll('.mt2026-reaction-count'))
+          .filter(visible)
+          .map((el) => (el.textContent || '').replace(/\s+/g, ' ').trim());
+        const reactedEls = allEls.filter((el) => /Reacted/i.test(el.textContent || '')
+          && !Array.from(el.children).some((c) => /Reacted/i.test(c.textContent || '')));
+        return {
+          pillCount: pills.length,
+          pills,
+          leafEmojiCount: leafEmoji.length,
+          leafEmojiTexts: leafEmoji.map((el) => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40)),
+          trigger: trigger ? {
+            label: trigger.getAttribute('aria-label') || '',
+            haspopup: trigger.getAttribute('aria-haspopup') || '',
+            expanded: trigger.getAttribute('aria-expanded') || '',
+            text: triggerText,
+            fa: triggerFontAwesome,
+          } : null,
+          reactedCount: reactedEls.length,
+        };
+      });
+      if (r.missing) return { ok: false, detail: JSON.stringify(r) };
+      const triggerOk = !r.trigger || (
+        /^(React|Add reaction)$/.test(r.trigger.label)
+        && r.trigger.fa
+        && !/[👍❤😂😮😢🙏]/.test(r.trigger.text)
+        && !/Reacted/i.test(r.trigger.text)
+      );
+      const ok = r.pillCount >= 1 && r.leafEmojiCount === 1 && r.reactedCount === 0 && triggerOk;
+      return { ok, detail: JSON.stringify(r) };
+    },
+  },
 ];

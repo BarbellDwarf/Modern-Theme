@@ -216,19 +216,16 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
 
     // ── Per-container state ───────────────────────────────────────────────────
 
-    // The trigger pill shows the chosen emoji plus the word "Reacted" so the
-    // state reads at a glance; the summary chips still carry the counts.
+    // The summary chips carry the chosen emoji and count. The trigger stays a
+    // single neutral add-reaction control so the same reaction is not shown twice.
     function setTrigger($container, reactionType) {
         var $btn = $container.find('.mt2026-reaction-trigger');
         $btn.find('.mt2026-trigger-emoji').remove();
+        $btn.attr('aria-label', 'React').attr('title', 'React');
         if (!reactionType) {
             $btn.removeClass('reacted').removeAttr('data-active');
-            $btn.attr('aria-label', 'React');
         } else {
-            var r = getReactionByType(reactionType) || {};
             $btn.addClass('reacted').attr('data-active', reactionType);
-            $btn.attr('aria-label', 'Reacted with ' + r.label);
-            $btn.prepend('<span class="mt2026-trigger-emoji" aria-hidden="true">' + (r.emoji || '') + '</span>');
         }
     }
 
@@ -269,7 +266,7 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
             $c.data('mt2026-cid', cid);
 
             // 1. Prepend trigger button
-            $c.prepend('<button type="button" class="mt2026-reaction-trigger" title="React" aria-label="React" aria-haspopup="true">'
+            $c.prepend('<button type="button" class="mt2026-reaction-trigger" title="React" aria-label="React" aria-haspopup="true" aria-expanded="false">'
                 + '<i class="fa fa-smile-o" aria-hidden="true"></i>'
                 + '</button>');
 
@@ -318,9 +315,12 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
         hoverSuppressed = false;
         $picker.removeClass('d-none').addClass('visible').css({ display: 'flex', visibility: 'hidden' });
         positionBodyPicker($trigger);
+        if ($activeTrigger && $activeTrigger[0] !== $trigger[0]) {
+            $activeTrigger.removeClass('active').attr('aria-expanded', 'false');
+        }
         $activeContainer = $c;
         $activeTrigger   = $trigger;
-        $trigger.addClass('active');
+        $trigger.addClass('active').attr('aria-expanded', 'true');
         // Ensure reaction buttons reflect active state of THIS container
         var currentReaction = $trigger.attr('data-active');
         $picker.find('.mt2026-reaction-btn').removeClass('selected');
@@ -341,7 +341,9 @@ humhub.module('modernTheme.reactionPicker', function(module, require, $) {
         if ($bodyPicker) {
             $bodyPicker.removeClass('visible').removeClass('d-none').hide();
         }
-        if ($activeTrigger) { $activeTrigger.removeClass('active'); }
+        if ($activeTrigger) {
+            $activeTrigger.removeClass('active').attr('aria-expanded', 'false');
+        }
         $activeContainer = null;
         $activeTrigger   = null;
     }
