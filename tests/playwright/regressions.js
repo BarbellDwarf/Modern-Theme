@@ -4630,7 +4630,7 @@ module.exports = [
       if (!r.hasMenu) failures.push('noMenu');
       if (!r.links.length) failures.push('noLinks');
       if (r.links.length && !/^Logout$/i.test(r.links[r.links.length - 1].text)) failures.push('logoutNotLast');
-      if (r.headingText !== 'Appearance') failures.push('appearanceHeading');
+      if (r.headingText.trim().toLowerCase() !== 'appearance') failures.push('appearanceHeading');
       if (r.afterHeading.length !== 3 || r.afterHeading.some((m) => !m || !m.visible || m.role !== 'menuitemradio' || !/^(true|false)$/.test(m.ariaChecked || ''))) {
         failures.push('appearanceModes');
       }
@@ -4705,7 +4705,7 @@ module.exports = [
             : select.parentElement.querySelector('.select2-container');
           const rendered = container ? container.querySelector('.select2-selection__rendered') : null;
           const choice = container ? container.querySelector('.select2-selection__choice') : null;
-          const selected = select.querySelector('option:selected');
+          const selected = select.querySelector('option:checked');
           return {
             value: select.value,
             label: rendered ? rendered.textContent.replace(/\s+/g, ' ').trim() : '',

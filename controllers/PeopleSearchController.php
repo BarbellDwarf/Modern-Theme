@@ -4,6 +4,7 @@ namespace humhub\modules\modernTheme\controllers;
 
 use humhub\components\Controller;
 use humhub\modules\user\models\User;
+use humhub\modules\user\models\Profile;
 use Yii;
 use yii\helpers\Url;
 use yii\web\ForbiddenHttpException;
@@ -29,12 +30,15 @@ class PeopleSearchController extends Controller
 
         try {
             $users = User::find()
-                ->where(['status' => User::STATUS_ENABLED])
+                ->alias('u')
+                ->innerJoin(Profile::tableName() . ' p', 'p.user_id = u.id')
+                ->where(['u.status' => User::STATUS_ENABLED])
                 ->andWhere(['or',
-                    ['like', 'username', $keyword],
-                    ['like', 'display_name', $keyword],
+                    ['like', 'u.username', $keyword],
+                    ['like', 'p.firstname', $keyword],
+                    ['like', 'p.lastname', $keyword],
                 ])
-                ->orderBy(['display_name' => SORT_ASC, 'username' => SORT_ASC])
+                ->orderBy(['p.firstname' => SORT_ASC, 'p.lastname' => SORT_ASC, 'u.username' => SORT_ASC])
                 ->limit(8)
                 ->all();
         } catch (\Exception $e) {

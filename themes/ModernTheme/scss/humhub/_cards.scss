@@ -51,7 +51,7 @@
 
 // HumHub base CSS (.panel .panel-body) sets 10px padding; keep the theme's 4px grid.
 .panel .panel-body, .card .card-body {
-  padding: var(--space-6);
+  padding: var(--space-6) !important;
 }
 
 .panel-footer, .card-footer {
