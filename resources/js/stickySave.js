@@ -34,8 +34,13 @@ humhub.module('modernTheme.stickySave', function(module, require, $) {
     };
 
     var schedule = function() {
-        window.clearTimeout(updateTimer);
-        updateTimer = window.setTimeout(update, 50);
+        if (updateTimer) {
+            return;
+        }
+        updateTimer = window.setTimeout(function() {
+            updateTimer = null;
+            update();
+        }, 30);
     };
 
     var teardown = function() {

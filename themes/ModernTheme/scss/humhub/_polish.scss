@@ -217,7 +217,7 @@ html:not([data-bs-theme="dark"]) #layout-content .modules-updates-info {
   img {
     display: none !important;
   }
-  position: relative;
+  position: relative !important;
 
   .mt2026-profile-initials {
     position: absolute !important;
