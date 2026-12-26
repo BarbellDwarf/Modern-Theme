@@ -665,8 +665,8 @@
 
         &.active,
         &[aria-current="page"] {
-            background: var(--color-primary, #1e6ad6);
-            border-color: var(--color-primary, #1e6ad6);
+            background: var(--color-primary-strong, #1e6ad6);
+            border-color: var(--color-primary-strong, #1e6ad6);
             color: #fff;
         }
     }
