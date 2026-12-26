@@ -3960,4 +3960,45 @@ module.exports = [
       return { ok, detail: JSON.stringify({ ...r, width }) };
     },
   },
+  {
+    id: 'UI-0127',
+    route: '/modern-theme/config',
+    widths: [1440],
+    check: async (page, helpers) => {
+      await helpers.gotoRoute(page, '/modern-theme/config');
+      await page.waitForSelector('.mt2026-apply-palette-btn', { state: 'visible', timeout: 10000 });
+      const urlBefore = page.url();
+      await page.locator('.mt2026-apply-palette-btn').first().click();
+      await page.waitForTimeout(250);
+      const afterClick = await page.evaluate(() => {
+        const confirm = [...document.querySelectorAll('.mt2026-confirm-palette-btn')]
+          .find((b) => !b.hidden && b.offsetParent !== null);
+        return {
+          url: location.href,
+          confirmVisible: !!confirm && getComputedStyle(confirm).visibility !== 'hidden',
+          confirmName: confirm ? (confirm.textContent || '').trim().replace(/\s+/g, ' ') : '',
+          cancelVisible: [...document.querySelectorAll('.mt2026-cancel-palette-btn')]
+            .some((b) => !b.hidden && b.offsetParent !== null),
+        };
+      });
+      const cancel = page.locator('.mt2026-palette-confirm-actions:not([hidden]) .mt2026-cancel-palette-btn').first();
+      if (await cancel.count()) {
+        await cancel.click();
+      }
+      await page.waitForTimeout(100);
+      const afterCancel = await page.evaluate(() => ({
+        applyVisible: [...document.querySelectorAll('.mt2026-apply-palette-btn')]
+          .some((b) => !b.hidden && b.offsetParent !== null),
+        confirmVisible: [...document.querySelectorAll('.mt2026-confirm-palette-btn')]
+          .some((b) => !b.hidden && b.offsetParent !== null),
+      }));
+      const ok = afterClick.url === urlBefore
+        && afterClick.confirmVisible
+        && /Confirm/i.test(afterClick.confirmName)
+        && afterClick.cancelVisible
+        && afterCancel.applyVisible
+        && !afterCancel.confirmVisible;
+      return { ok, detail: JSON.stringify({ urlBefore, afterClick, afterCancel }) };
+    },
+  },
 ];

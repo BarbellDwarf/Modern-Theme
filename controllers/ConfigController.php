@@ -93,6 +93,21 @@ class ConfigController extends Controller
                 return $this->redirect(['/modern-theme/config']);
             }
 
+            // ── Handler 5a: Undo Palette Application ──────────────────────
+            if (Yii::$app->request->post('undoPalette') !== null) {
+                $undo = Yii::$app->session->get('mt2026.paletteUndo');
+                if (is_array($undo) && isset($undo['settings']) && is_array($undo['settings'])) {
+                    foreach ($undo['settings'] as $name => $value) {
+                        $settings->set($name, $value === null ? '' : $value);
+                    }
+                    Module::rebuildThemeCss();
+                    Yii::$app->cache->flush();
+                    Yii::$app->session->remove('mt2026.paletteUndo');
+                    $this->view->saved();
+                }
+                return $this->redirect(['/modern-theme/config']);
+            }
+
             // ── Handler 5: Palette Application ────────────────────────────
             $palette = Yii::$app->request->post('palette');
             $palettes = self::getPalettes();
@@ -112,6 +127,15 @@ class ConfigController extends Controller
                     'light'     => 'Light',
                     'dark'      => 'Dark',
                 ];
+
+                $previousSettings = [];
+                foreach ($colorKeys as $titleKey) {
+                    $colorName = 'theme' . $titleKey . 'Color';
+                    $flagName = 'useDefaultTheme' . $titleKey . 'Color';
+                    $previousSettings[$colorName] = $settings->get($colorName);
+                    $previousSettings[$flagName] = $settings->get($flagName);
+                }
+                Yii::$app->session->set('mt2026.paletteUndo', ['settings' => $previousSettings]);
 
                 foreach ($colorKeys as $lcKey => $titleKey) {
                     if (isset($colors[$lcKey])) {
@@ -138,6 +162,7 @@ class ConfigController extends Controller
             'mobileMoreHiddenModuleIds' => self::getMobileMoreHiddenModuleIdsRaw(),
             'mobileHeaderTitle' => self::getMobileHeaderTitle(),
             'dashboardComposerSpaceId' => self::getDashboardComposerSpaceId(),
+            'paletteUndo' => Yii::$app->session->get('mt2026.paletteUndo'),
             'composerSpaces' => Space::find()
                 ->where(['status' => Space::STATUS_ENABLED])
                 ->orderBy(['name' => SORT_ASC])

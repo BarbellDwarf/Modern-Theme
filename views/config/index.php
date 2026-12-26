@@ -12,6 +12,7 @@
  * @var string $mobileMoreHiddenModuleIds
  * @var int $dashboardComposerSpaceId
  * @var \humhub\modules\space\models\Space[] $composerSpaces
+ * @var array|null $paletteUndo
  */
 
 use humhub\modules\modernTheme\controllers\ConfigController;
@@ -69,6 +70,19 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
     </div>
 
     <div class="panel-body">
+
+        <?php if (!empty($paletteUndo)): ?>
+            <div class="alert alert-success mt2026-config-palette-undo">
+                <p><?= Yii::t('ModernTheme.config', 'Palette applied.') ?></p>
+                <form method="post" action="<?= Url::to(['/modern-theme/config']) ?>">
+                    <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
+                    <input type="hidden" name="undoPalette" value="1">
+                    <button type="submit" class="btn btn-default btn-sm">
+                        <?= Yii::t('ModernTheme.config', 'Undo last palette change') ?>
+                    </button>
+                </form>
+            </div>
+        <?php endif; ?>
 
         <!-- Current colors indicator -->
         <div class="well well-sm mt2026-config-current-well">
@@ -131,6 +145,14 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
                                 <button type="submit" class="btn btn-primary btn-sm mt2026-apply-palette-btn" style="width:100%;">
                                     <i class="fa fa-check" aria-hidden="true"></i> <?= Html::encode(Yii::t('ModernTheme.config', 'Apply {palette}', ['palette' => $palette['label']])) ?>
                                 </button>
+                                <div class="mt2026-palette-confirm-actions" hidden style="margin-top:8px;">
+                                    <button type="submit" class="btn btn-warning btn-sm mt2026-confirm-palette-btn" style="width:100%;">
+                                        <?= Html::encode(Yii::t('ModernTheme.config', 'Confirm apply {palette}', ['palette' => $palette['label']])) ?>
+                                    </button>
+                                    <button type="button" class="btn btn-default btn-sm mt2026-cancel-palette-btn" style="width:100%; margin-top:6px;">
+                                        <?= Yii::t('ModernTheme.config', 'Cancel') ?>
+                                    </button>
+                                </div>
                             </form>
                         <?php else: ?>
                             <button class="btn btn-default btn-sm" style="width:100%;" disabled>
@@ -364,3 +386,35 @@ $previewKeys = ['primary', 'accent', 'secondary', 'success', 'danger'];
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    'use strict';
+
+    document.addEventListener('click', function (event) {
+        var apply = event.target.closest('.mt2026-apply-palette-btn');
+        if (apply) {
+            event.preventDefault();
+            var form = apply.closest('form');
+            var confirmBox = form ? form.querySelector('.mt2026-palette-confirm-actions') : null;
+            if (confirmBox) {
+                apply.hidden = true;
+                confirmBox.hidden = false;
+            }
+            return;
+        }
+
+        var cancel = event.target.closest('.mt2026-cancel-palette-btn');
+        if (cancel) {
+            event.preventDefault();
+            var cancelForm = cancel.closest('form');
+            var cancelBox = cancelForm ? cancelForm.querySelector('.mt2026-palette-confirm-actions') : null;
+            var applyBtn = cancelForm ? cancelForm.querySelector('.mt2026-apply-palette-btn') : null;
+            if (cancelBox && applyBtn) {
+                cancelBox.hidden = true;
+                applyBtn.hidden = false;
+            }
+        }
+    });
+})();
+</script>
