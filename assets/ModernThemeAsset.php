@@ -39,6 +39,7 @@ class ModernThemeAsset extends AssetBundle
         'js/unsavedGuard.js',
         'js/profileInitials.js',
         'js/profileActions.js',
+        'js/stickySave.js',
         'js/calendarPolish.js',
         'js/mobileHeader.js',
         'js/adminPolish.js',

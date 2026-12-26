@@ -6221,4 +6221,91 @@ module.exports = [
       return { ok, detail: JSON.stringify(r) };
     },
   },
+  {
+    id: 'UI-0121',
+    route: '/user/account/edit',
+    widths: [390, 1440],
+    themes: ['light'],
+    check: async (page, helpers) => {
+      const routes = ['/user/account/edit', '/activity/user', '/notification/user'];
+      const results = [];
+      for (const route of routes) {
+        await helpers.gotoRoute(page, route);
+        await page.waitForTimeout(500);
+        const top = await page.evaluate(() => {
+          const isVisible = (el) => {
+            if (!el) return false;
+            const cs = getComputedStyle(el);
+            const rect = el.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+          };
+          const nav = document.querySelector('.mobile-bottom-nav');
+          const navVisible = isVisible(nav);
+          const navRect = navVisible ? nav.getBoundingClientRect() : null;
+          const bars = [...document.querySelectorAll('.mt2026-sticky-save')].filter(isVisible);
+          const bar = bars[0] || null;
+          const button = bar ? bar.querySelector('button') : null;
+          const br = button ? button.getBoundingClientRect() : null;
+          const orig = document.querySelector('#layout-content form button[type="submit"], #layout-content form input[type="submit"]');
+          const origRect = orig ? orig.getBoundingClientRect() : null;
+          return {
+            scrollY: window.scrollY,
+            pageHeight: document.documentElement.scrollHeight,
+            innerHeight: window.innerHeight,
+            innerWidth: window.innerWidth,
+            barCount: bars.length,
+            barHidden: bar ? bar.hidden : null,
+            buttonText: button ? (button.textContent || '').replace(/\s+/g, ' ').trim() : '',
+            buttonRect: br ? { left: br.left, right: br.right, top: br.top, bottom: br.bottom, width: br.width, height: br.height } : null,
+            navVisible,
+            navTop: navRect ? navRect.top : null,
+            formExists: !!document.querySelector('#layout-content form'),
+            originalSubmitExists: !!orig,
+            originalBelowFold: origRect ? origRect.top > window.innerHeight : false,
+          };
+        });
+        const b = top.buttonRect;
+        const barOk = top.barCount > 0
+          && top.barHidden === false
+          && top.buttonText === 'Save'
+          && top.formExists
+          && top.originalSubmitExists
+          && top.pageHeight > top.innerHeight
+          && top.scrollY === 0
+          && !!b
+          && b.left >= 0
+          && b.right <= top.innerWidth + 1
+          && b.top >= 0
+          && b.bottom <= top.innerHeight + 1
+          && (!top.navVisible || b.bottom <= top.navTop + 1)
+          && b.width >= 44
+          && b.height >= 44;
+        let hiddenAtBottom = null;
+        if (barOk) {
+          await page.evaluate(() => {
+            const orig = document.querySelector('#layout-content form button[type="submit"], #layout-content form input[type="submit"]');
+            if (orig) orig.scrollIntoView({ block: 'center' });
+          });
+          await page.waitForTimeout(350);
+          hiddenAtBottom = await page.evaluate(() => {
+            const orig = document.querySelector('#layout-content form button[type="submit"], #layout-content form input[type="submit"]');
+            const rect = orig ? orig.getBoundingClientRect() : null;
+            const stickyVisible = [...document.querySelectorAll('.mt2026-sticky-save')].some((bar) => {
+              if (bar.hidden) return false;
+              const cs = getComputedStyle(bar);
+              const r = bar.getBoundingClientRect();
+              return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+            });
+            return {
+              originalVisible: !!rect && rect.top < window.innerHeight && rect.bottom > 0,
+              stickyVisible,
+            };
+          });
+        }
+        results.push({ route, top, barOk, hiddenAtBottom, hiddenOk: hiddenAtBottom ? (!hiddenAtBottom.stickyVisible && hiddenAtBottom.originalVisible) : true });
+      }
+      const ok = results.every((r) => r.barOk && r.hiddenOk);
+      return { ok, detail: JSON.stringify(results) };
+    },
+  },
 ];
